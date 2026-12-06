@@ -22,7 +22,7 @@
    Add this site's domain under Settings > Domains in the Privy dashboard.
    While it is left as YOUR_PRIVY_APP_ID, "Connect wallet" uses the browser wallet (MetaMask, Rabby…). */
 window.HALCYON_CONFIG = {
-  privyAppId: 'YOUR_PRIVY_APP_ID',
+  privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   loginMethods: ['wallet', 'email']
 };
 </script>
@@ -1556,10 +1556,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 46274, "ch": 6.069, "v": 45817103152}, "ETH": {"p": 1436.91, "ch": 7.256, "v": 16178199511}, "USDC": {"p": 1, "ch": 0.009, "v": 14848315274}, "SOL": {"p": 61.29, "ch": 7.581, "v": 4460169749}, "HYPE": {"p": 62.75, "ch": 5.556, "v": 1011191590}, "ARB": {"p": 0.109501, "ch": 7.384, "v": 123971339}, "KITE": {"p": 0.092064, "ch": -6.052, "v": 12052379}, "PURR": {"p": 0.060177, "ch": -5.029, "v": 67400}, "DRIFT": {"p": 0.00729254, "ch": 11.031, "v": 2077627}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 45873, "ch": 5.798, "v": 45885427956}, "ETH": {"p": 1430.53, "ch": 7.489, "v": 16142214449}, "USDC": {"p": 1, "ch": 0.001, "v": 14876036016}, "SOL": {"p": 60.75, "ch": 7.35, "v": 4493884667}, "HYPE": {"p": 62.23, "ch": 4.956, "v": 1015166782}, "ARB": {"p": 0.10929, "ch": 8.179, "v": 124129394}, "KITE": {"p": 0.091476, "ch": -6.857, "v": 11571689}, "PURR": {"p": 0.059065, "ch": -6.447, "v": 866874}, "DRIFT": {"p": 0.0072524, "ch": 11.631, "v": 2052774}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796595943588;
+  window.HPRICE_AT = 1796597218125;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };

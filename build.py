@@ -81,7 +81,7 @@ CONFIG = '''<script>
    Add this site's domain under Settings > Domains in the Privy dashboard.
    While it is left as YOUR_PRIVY_APP_ID, "Connect wallet" uses the browser wallet (MetaMask, Rabby…). */
 window.HALCYON_CONFIG = {
-  privyAppId: 'YOUR_PRIVY_APP_ID',
+  privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   loginMethods: ['wallet', 'email']
 };
 </script>'''
