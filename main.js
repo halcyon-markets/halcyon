@@ -321,7 +321,7 @@
     $('#oval').textContent = '$' + fmt(val, 2);
     $('#marg').textContent = '$' + fmt(val / lev, 2);
     $('#fee1').textContent = '$' + fmt(val * .00045, 2);
-    $('#fee2').textContent = '$' + fmt(val * .00015, 2);
+    $('#fee2').textContent = '$0.00';
   }
   if (size) {
     size.addEventListener('input', ticket); ticket();

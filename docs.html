@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs — Halcyon</title>
+<title>Docs · Halcyon</title>
 <meta name="description" content="Perps, swaps, OTC and on-chain credit in one terminal.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161B1F'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFF7D6'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23EEF0EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,44 +17,42 @@
   <div class="in">
     <a class="logo" href="index.html"><svg width="38" height="22" viewBox="0 0 38 22" aria-hidden="true"><path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFF7D6"/><rect x="1" y="12.5" width="36" height="1.6" rx=".8" fill="#EEF0EE"/><rect x="8" y="16.5" width="22" height="1.4" rx=".7" fill="#AAB4BA"/><rect x="14" y="20" width="10" height="1.2" rx=".6" fill="#6E7A82"/></svg>halcyon</a><span class="crumb">Docs</span>
     <div class="links"><a href="index.html">Home</a><a href="app.html#markets">Markets</a></div>
-    <div class="acts" style="margin-left:0"><a class="xk" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a><a class="cta" href="app.html">Launch app</a><button class="menu" aria-label="Menu" aria-expanded="false"><i></i></button></div>
+    <div class="acts" style="margin-left:0"><a class="xk" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a><a class="cta" href="app.html">Open app</a><button class="menu" aria-label="Menu" aria-expanded="false"><i></i></button></div>
   </div>
 </nav>
 <header class="dhero"><div class="hz"></div><div class="wrap">
   <h1><span class="ln"><span>How Halcyon works.</span></span></h1>
-  <p>One terminal to trade perps, swap, trade OTC, borrow and earn. This page walks through each part: what happens, in what order, and what it costs.</p>
+  <p>What happens when you click a button, who is on the other side, and what it costs. Short version: Hyperliquid runs the perps, LI.FI finds the swap routes, your wallet signs, and we add no fee.</p>
   <small>Updated <span id="upd"></span></small>
 </div></header>
 <div class="wrap dbody">
-  <aside class="toc"><p>On this page</p><a href="#overview">Overview</a><a href="#perps">Perps</a><a href="#positions">Position credit</a><a href="#swap">Swap</a><a href="#otc">OTC</a><a href="#borrow">Borrow</a><a href="#earn">Earn</a><a href="#rewards">Rewards</a><a href="#fees">Fees</a><a href="#questions">Questions</a></aside>
-  <article class="doc"><section id="overview" class="rv"><h2>Overview.</h2><p>Halcyon brings five markets onto one screen: perps, swaps, OTC, borrowing and earning. Each works on its own, and all of them share a single wallet connection.</p>
-<table><tr><th>Product</th><th>What you do</th><th>Counterparty</th></tr>
-<tr><td>Perps</td><td>Trade perpetual futures from your own account.</td><td>The venue's central limit order book.</td></tr>
-<tr><td>Position credit</td><td>Borrow USDC against an open perp without closing it.</td><td>The Halcyon Vault or a fixed-rate lender.</td></tr>
-<tr><td>Swap</td><td>Exchange one token for another on the best route.</td><td>On-chain liquidity venues, split for best output.</td></tr>
-<tr><td>OTC</td><td>Sell or buy any size of any token at a set price.</td><td>Another user, through escrow.</td></tr>
-<tr><td>Borrow</td><td>Lock a token and borrow USDC, flexible or fixed.</td><td>The Vault (flexible) or a lender (fixed).</td></tr>
-<tr><td>Earn</td><td>Supply USDC to the Vault, or lend to one borrower.</td><td>Borrowers, with collateral held in escrow.</td></tr></table>
-<h3>Before you start</h3>
-<dl><dt>A wallet</dt><dd>Any EVM-compatible wallet. The app prompts a network switch when you connect.</dd>
-<dt>An invite code</dt><dd>Access opens by invite. Enter a code on first sign-in and you get your own to share.</dd>
-<dt>Gas</dt><dd>Each signed step is one on-chain transaction, paid in the network's gas token.</dd>
-<dt>USDC</dt><dd>Loans are made and repaid in USDC, and perp margin is held in USDC.</dd></dl></section><section id="perps" class="rv"><h2>Perps.</h2><p>Orders go straight to the venue's order book from your own account. Halcyon never takes custody of margin; it relays signed orders and shows the result.</p>
-<h3>Placing an order</h3><ol><li>Pick a market and choose Long or Short.</li><li>Set leverage and margin mode (cross or isolated).</li><li>Choose an order type: market, limit, stop, TWAP or scale.</li><li>Review the estimated price, margin and fees, then confirm.</li></ol>
-<div class="callout"><b>Fees.</b> The venue's own taker or maker fee applies, plus a Halcyon fee of 0.015% of order value.</div></section><section id="positions" class="rv"><h2>Position credit.</h2><p>An open perp position can back a USDC loan. The position stays open, and the credit limit is computed from live order book depth, so it moves as liquidity moves.</p>
-<p>If the position's value falls toward the loan, the loan is repaid from the position first. Keep a margin of room and check the health figure in the app.</p></section><section id="swap" class="rv"><h2>Swap.</h2><p>Every swap request is quoted across several on-chain venues at once. The router can split a single trade across venues when that yields more output.</p>
-<ol><li>Choose the tokens and amount.</li><li>Set slippage tolerance (default 0.50%).</li><li>Approve the token if asked, then sign the swap.</li></ol>
-<div class="callout"><b>Fee.</b> 0.10% of the output, shown on the ticket before you sign.</div></section><section id="otc" class="rv"><h2>OTC.</h2><p>Post an offer to sell or buy any amount of a token at a fixed price. Tokens move into escrow and stay there until a counterparty fills the offer or you cancel.</p>
-<h3>How fills work</h3><p>A buyer can take the whole offer or part of it. Tokens and payment change hands in the same transaction, so neither side is ever exposed.</p></section><section id="borrow" class="rv"><h2>Borrow.</h2><p>Lock collateral and borrow USDC in one of two ways.</p>
-<dl><dt>Flexible</dt><dd>Borrow from the Vault pool. The rate moves with utilisation and there is no end date. Repay any time.</dd>
-<dt>Fixed</dt><dd>Take one or more lender offers at a locked rate to a set date. Repay principal plus interest on or before maturity.</dd></dl>
-<h3>Health and liquidation</h3><p>Each loan has a liquidation price. If the collateral price reaches it, the collateral is sold to repay the loan. Add collateral or repay to move further from it.</p></section><section id="earn" class="rv"><h2>Earn.</h2><p>Supply USDC and earn the interest borrowers pay.</p>
-<dl><dt>Vault</dt><dd>Deposit into the Halcyon Vault. Yield varies with demand; withdraw whenever USDC is not lent out. A safety fund absorbs losses first.</dd>
-<dt>Fixed lending</dt><dd>Post an offer at your own rate and date, or fill a borrower's request. Every loan is overcollateralised.</dd></dl>
-<div class="callout"><b>Protocol share.</b> Halcyon keeps 10% of interest paid. The rates shown are after this share.</div></section><section id="rewards" class="rv"><h2>Rewards.</h2><p>Every action on Halcyon earns points, credited each Friday at 12:00 UTC. Your invite code earns a share of your friends' fees and a bonus on their points.</p>
-<table><tr><th>Tier</th><th>Requirement</th><th>Share of friends' fees</th></tr>
-<tr><td>Dawn</td><td>1+ active friend</td><td>10%</td></tr><tr><td>Noon</td><td>10+ active friends</td><td>15%</td></tr><tr><td>Dusk</td><td>25+ active friends</td><td>25%</td></tr></table></section><section id="fees" class="rv"><h2>Fees.</h2><table><tr><th>Product</th><th>Halcyon fee</th></tr><tr><td>Perps</td><td>0.015% of order value, on top of venue fees</td></tr><tr><td>Swap</td><td>0.10% of output</td></tr><tr><td>OTC</td><td>None to post; 0.10% on fill</td></tr><tr><td>Borrow / Earn</td><td>10% of interest paid</td></tr></table></section><section id="questions" class="rv"><h2>Questions.</h2><h3>Is this live?</h3><p>This site is a design demo. Figures are illustrative and no app is connected.</p>
-<h3>Can contracts be upgraded?</h3><p>The intended design uses immutable contracts with no admin path to user funds.</p></section></article>
+  <aside class="toc"><p>On this page</p><a href="#overview">Overview</a><a href="#perps">Perps</a><a href="#swap">Swap</a><a href="#wallet">Signing in</a><a href="#planned">Not live yet</a><a href="#fees">Fees</a><a href="#risks">Risks</a><a href="#about">About</a><a href="#changelog">Changelog</a><a href="#questions">Questions</a></aside>
+  <article class="doc"><section id="overview" class="rv"><h2>Overview.</h2><p>Halcyon is a website. It has no server of its own and no smart contract. Everything you see is fetched straight from public services, and everything you do is signed by your own wallet.</p>
+<table><tr><th>Part</th><th>Status</th><th>Who is on the other side</th></tr>
+<tr><td>Perps</td><td>Live, mainnet</td><td>Hyperliquid's order book.</td></tr>
+<tr><td>Swap</td><td>Live, mainnet</td><td>Whichever DEX or aggregator LI.FI picks for the route you sign.</td></tr>
+<tr><td>OTC</td><td>Preview</td><td>Nobody yet. Needs an escrow contract.</td></tr>
+<tr><td>Borrow and Earn</td><td>Preview</td><td>Nobody yet. Needs lending contracts.</td></tr>
+<tr><td>Rewards</td><td>Preview</td><td>No program exists yet.</td></tr></table>
+<h3>What you need</h3>
+<dl><dt>A wallet, or an email address</dt><dd>MetaMask, Rabby, Coinbase Wallet and most others work. With email, Privy creates a wallet for you.</dd>
+<dt>USDC on Hyperliquid, for perps</dt><dd>Deposit on <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid's own page</a>. Send at least 5 USDC: Hyperliquid does not credit smaller deposits.</dd>
+<dt>Some ETH, for swaps</dt><dd>Or HYPE on HyperEVM. Every swap is an on-chain transaction and needs gas.</dd></dl></section><section id="perps" class="rv"><h2>Perps.</h2><p>Halcyon draws the chart, the book and the order ticket. The orders themselves go to Hyperliquid, from your own Hyperliquid account. If Halcyon disappeared tomorrow, your positions would still be there on app.hyperliquid.xyz.</p>
+<h3>The first time</h3><ol><li>Connect your wallet.</li><li>Click <b>Enable trading</b> and sign once. This creates a trading key that lives only in your browser. It can place and cancel orders. It cannot withdraw.</li><li>Pick a market, a side and a size, and send the order.</li></ol>
+<h3>Order types</h3><p>Market, limit (good-til-cancelled or post-only) and stop, with an optional take profit and stop loss attached on entry. The minimum order is $10, which is Hyperliquid's rule, not ours.</p>
+<h3>Keyboard</h3><table><tr><th>Key</th><th>Does</th></tr><tr><td><code>B</code> / <code>S</code></td><td>Long / short</td></tr><tr><td><code>M</code> / <code>L</code> / <code>T</code></td><td>Market / limit / stop</td></tr><tr><td><code>/</code></td><td>Jump to the size field</td></tr><tr><td><code>Esc</code></td><td>Leave the field you are in</td></tr></table>
+<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div></section><section id="swap" class="rv"><h2>Swap.</h2><p>When you type an amount, we ask LI.FI for every route it can find on that chain and list the best few. LI.FI does the searching; we just show you the result and hand the transaction to your wallet.</p>
+<ol><li>Pick a chain, two tokens and an amount.</li><li>The first time you sell a token, your wallet asks you to approve it. We ask for the exact amount you are swapping, never an unlimited approval.</li><li>Sign the swap. Quotes refresh every 20 seconds and expire after 25, so you never sign a stale price.</li></ol>
+<p>Swaps stay on one chain for now. Cross-chain may come later.</p></section><section id="wallet" class="rv"><h2>Signing in.</h2><p>Sign-in is handled by <a href="https://privy.io" target="_blank" rel="noopener">Privy</a>. You can connect a wallet you already have or use an email address, in which case Privy creates and secures a wallet for you. Halcyon never sees your keys or your email password.</p></section><section id="planned" class="rv"><h2>Not live yet.</h2><p>OTC, Borrow, Earn and Rewards have pages in the app so you can see where this is going. None of them can move money. Every button that would is switched off.</p>
+<dl><dt>OTC</dt><dd>Post a size and a price for a token, and a buyer fills it from escrow. Waiting on the escrow contract.</dd>
+<dt>Borrow</dt><dd>Lock HYPE and borrow USDC, either from a shared pool at a floating rate or from one lender at a fixed rate. Waiting on the lending contracts.</dd>
+<dt>Earn</dt><dd>The lending side of Borrow. Same contracts, same wait.</dd>
+<dt>Rewards</dt><dd>Nothing to announce. If a points program starts, the rules will be published here first.</dd></dl>
+<p>Contracts will go live after an audit. We won't put a date on it until there is one.</p></section><section id="fees" class="rv"><h2>Fees.</h2><table><tr><th>What</th><th>You pay</th><th>Halcyon takes</th></tr><tr><td>Perps</td><td>Hyperliquid's fee: 0.045% taker, 0.015% maker at the base tier</td><td>Nothing</td></tr><tr><td>Swap</td><td>The DEX fee inside the route, plus gas</td><td>Nothing</td></tr><tr><td>Deposits, withdrawals</td><td>Whatever Hyperliquid charges</td><td>Nothing</td></tr></table>
+<p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="about" class="rv"><h2>About.</h2><p>Halcyon is an independent project. It is not affiliated with Hyperliquid, LI.FI or Privy; it simply uses them.</p><p>We built it because we wanted one calm screen for the two things we actually do on-chain: trade perps and swap tokens. No feeds, no banners, no fee tucked into the price. The sea in the background is there because staring at red candles all day is bad enough.</p></section><section id="changelog" class="rv"><h2>Changelog.</h2>
+<dl><dt>6 Dec 2026</dt><dd>Live at enterhalcyon.markets. Perps on Hyperliquid mainnet, swaps through LI.FI on five chains, sign-in with Privy. Keyboard shortcuts on the order ticket. OTC, Borrow, Earn and Rewards open as previews.</dd></dl></section><section id="questions" class="rv"><h2>Questions.</h2><h3>Is any of this live?</h3><p>Perps and Swap are, on mainnet, with real money. Everything else is a preview.</p>
+<h3>Can Halcyon move my funds?</h3><p>No. There is no Halcyon contract, and the trading key can't withdraw. The only transactions that happen are the ones your wallet shows you and you sign.</p>
+<h3>Something broke. Who do I tell?</h3><p>Send a message on X. Include what you clicked and what the error said.</p></section></article>
 </div>
 <footer class="foot">
   <div class="wrap">
@@ -66,7 +64,7 @@
         <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="index.html#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent project. Borrowing against a token can end in liquidation if its price falls. Perps trade on Hyperliquid and swaps route through LI.FI; figures in the illustrations on this page are examples.</p>
+    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live yet.</p>
   </div>
 </footer>
 <script src="main.js"></script>

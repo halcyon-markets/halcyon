@@ -98,6 +98,7 @@ THEME = os.environ.get('HALCYON_THEME', 'senja')  # 'senja' (dusk, default) or '
 if THEME == 'pagi':
     open(os.path.join(SITE, 'index.html'), 'w').write(out)
 open(os.path.join(SITE, 'CNAME'), 'w').write('enterhalcyon.markets\n')
+shutil.copy(os.path.join(D, '404.html'), os.path.join(SITE, '404.html'))
 
 # ---------------- dusk variant ----------------
 h = out
@@ -123,8 +124,8 @@ R("'  c=mix(c,c*1.1+vec3(.05,.045,.02),DAY);',",
 R("'  c=mix(c,c*1.08+vec3(.03,.03,.02),DAY*.6);',", "'  c*=1.-.35*DAY;',", 1)
 R("'R T HZ SX EL U DAY DEPTH FADE GAIN'", "'R T HZ SX EL U DAY DEPTH FADE GAIN ST'", 1)
 R("gl.uniform1f(U.GAIN, s.gain);", "gl.uniform1f(U.GAIN, s.gain); gl.uniform1f(U.ST, s.star || 0);", 1)
-R("s.elev = -1.7 + 1.7 * e + 1.05 * heroP - ptr.y * .12;", "s.elev = 2.1 - 1.4 * e - 1.9 * heroP - ptr.y * .12;", 1)
-R("s.day = .14 * heroP;", "s.day = .4 * heroP; s.star = .6 * heroP;", 1)
+R("s.elev = -1.7 + 1.7 * e + 1.05 * heroP - ptr.y * .12;", "s.elev = 2.1 + (window.HSKY || 0) - 1.4 * e - 1.9 * heroP - ptr.y * .12;", 1)
+R("s.day = .14 * heroP;", "s.day = .4 * heroP; s.star = Math.max(.6 * heroP, window.HSTAR || 0);", 1)
 R("step: function (s) { s.elev = .15 + 2.25 * accP; s.day = .22 + .5 * accP; }",
   "step: function (s) { s.elev = 1.6 - 1.85 * accP; s.day = .04 + .28 * accP; s.star = clamp((accP - .3) / .6, 0, 1); }", 1)
 R("var s = { elev: -1.7,", "var s = { elev: 2.1, star: 0,", 1)
@@ -144,8 +145,6 @@ pal = [('#161B1F', '#16151C'), ('#1B2126', '#1C1A23'), ('#20272C', '#23202B'), (
        ('%23161B1F', '%2316151C'), ('%23FFF7D6', '%23FFC98A'), ('%23EEF0EE', '%23F4EEEA')]
 for a, b in pal: h = h.replace(a, b)
 h = h.replace('<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFE2B8"/>', '<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFC98A"/>')
-R('<h2 class="rv">Rise with the tide.</h2>', '<h2 class="rv">Trade in the golden hour.</h2>', 1)
-h = h.replace(title, 'Halcyon — trade in the golden hour')
 if THEME != 'pagi':
     open(os.path.join(SITE, 'index.html'), 'w').write(h)
 print('built', len(out), len(h))

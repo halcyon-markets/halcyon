@@ -339,10 +339,20 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 
 /* ---- scroll animations ---- */
-.sa-on .sa{opacity:0;transition:opacity .9s var(--ease) var(--sd,0ms),transform 1s var(--ease) var(--sd,0ms),filter .9s var(--ease) var(--sd,0ms);will-change:opacity,transform}
-.sa-on .sa-up{transform:translateY(34px);filter:blur(4px)}
-.sa-on .sa-left{transform:translateY(10px);clip-path:inset(0 100% 0 0);transition-property:opacity,transform,clip-path;transition-duration:.9s,1s,1.1s}
-.sa-on .sa-zoom{transform:translateY(18px) scale(.96)}
-.sa-on .sa-fade{transform:none}
-.sa-on .sa.sa-in{opacity:1;transform:none;filter:none;clip-path:inset(0 0 0 0)}
-.sa-on .sa.sa-in{will-change:auto}
+.sa-on .sa{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease) var(--sd,0ms),transform .8s var(--ease) var(--sd,0ms)}
+.sa-on .sa.sa-in{opacity:1;transform:none}
+.hwipe{position:fixed;left:0;right:0;top:0;height:1px;z-index:200;pointer-events:none;background:linear-gradient(90deg,transparent,var(--light) 20%,var(--light) 80%,transparent);transform:scaleX(0);transform-origin:0 50%;opacity:0}
+.hwipe.go{animation:hwipe .75s var(--ease) both}
+@keyframes hwipe{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.enter{animation:enter .45s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tick-up{animation:tickup 1.1s ease-out}.tick-dn{animation:tickdn 1.1s ease-out}
+@keyframes tickup{0%{color:var(--up);text-shadow:0 0 18px rgba(127,221,176,.45)}100%{text-shadow:0 0 0 transparent}}
+@keyframes tickdn{0%{color:var(--down);text-shadow:0 0 18px rgba(255,154,144,.45)}100%{text-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.hwipe,.enter,.tick-up,.tick-dn{animation:none!important}}
+
+/* film grain, very faint, over everything */
+body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* wordmark: tighter, hand-kerned pairs */
+.logo{letter-spacing:-.02em}

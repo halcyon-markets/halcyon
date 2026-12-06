@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halcyon — trade, borrow and earn at the horizon</title>
-<meta name="description" content="Perps, swaps, OTC and on-chain credit in one terminal.">
+<title>Halcyon · Hyperliquid perps and LI.FI swaps</title>
+<meta name="description" content="A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Your wallet signs every order. No added fee.">
 <link rel="canonical" href="https://enterhalcyon.markets/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Halcyon">
 <meta property="og:url" content="https://enterhalcyon.markets/">
-<meta property="og:title" content="Halcyon — trade, borrow and earn at the horizon">
-<meta property="og:description" content="Perps on Hyperliquid and swaps through LI.FI, in one terminal.">
+<meta property="og:title" content="Halcyon · Hyperliquid perps and LI.FI swaps">
+<meta property="og:description" content="Trade Hyperliquid perps and swap tokens through LI.FI. Your wallet signs every order, and we don't add a fee.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161B1F'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFF7D6'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23EEF0EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     </div>
     <div class="acts">
       <a class="xk" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a>
-      <a class="cta" href="app.html">Launch app</a>
+      <a class="cta" href="app.html">Open app</a>
       <button class="menu" aria-label="Menu" aria-expanded="false"><i></i></button>
     </div>
   </div>
@@ -41,17 +41,17 @@
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="wrap copy">
-    <h1><span class="ln"><span>Trade perps at the source.</span></span><span class="ln"><span>Borrow while you hold.</span></span></h1>
-    <p class="sub">Perpetuals, swaps, OTC and lending in a single terminal.<br>Self-custodial, settled on-chain.</p>
-    <div class="btns"><a class="cta" href="app.html#perps">Start trading</a><a class="ghost" href="docs.html">Read the docs</a></div>
+    <h1><span class="ln"><span>The Hyperliquid order book,</span></span><span class="ln"><span>with nothing in the way.</span></span></h1>
+    <p class="sub">A front end for Hyperliquid perps and LI.FI swaps.<br>Your wallet signs every order, and we don't take a cut.</p>
+    <div class="btns"><a class="cta" href="app.html#perps">Open the app</a><a class="ghost" href="docs.html">How it works</a></div>
   </div>
   <div class="wrap">
     <div class="strip">
-      <a href="#perps"><h3>Perps</h3><p>Deep order books, every market.</p><span class="ul">Open Perps</span></a>
-      <a href="#swap"><h3>Swap</h3><p>Any pair, the sharpest route.</p><span class="ul">Open Swap</span></a>
-      <a href="#otc"><h3>OTC</h3><p>Any amount, your price.</p><span class="ul">Open OTC</span></a>
-      <a href="#borrow"><h3>Borrow</h3><p>Against tokens and live positions.</p><span class="ul">Open Borrow</span></a>
-      <a href="#earn"><h3>Earn</h3><p>USDC yield, flexible or fixed.</p><span class="ul">Open Earn</span></a>
+      <a href="#perps"><h3>Perps</h3><p>Every Hyperliquid market, live.</p><span class="ul">Open Perps</span></a>
+      <a href="#swap"><h3>Swap</h3><p>LI.FI routing on five chains.</p><span class="ul">Open Swap</span></a>
+      <a href="#otc"><h3>OTC</h3><p>Fixed-price deals. Not live yet.</p><span class="ul">What's planned</span></a>
+      <a href="#borrow"><h3>Borrow</h3><p>USDC against HYPE. Not live yet.</p><span class="ul">What's planned</span></a>
+      <a href="#earn"><h3>Earn</h3><p>Lend USDC. Not live yet.</p><span class="ul">What's planned</span></a>
     </div>
   </div>
 </header>
@@ -61,8 +61,8 @@
 <section class="sec hl" id="perps">
   <div class="dawn" aria-hidden="true"></div>
   <div class="wrap">
-    <h2 class="rv">Perps, straight from<br>the deepest book.</h2>
-    <p class="lede rv">Every market and every order type, routed to the order book directly, from an account that stays yours.</p>
+    <h2 class="rv">Orders go straight<br>to Hyperliquid.</h2>
+    <p class="lede rv">We don't run an exchange. An order placed here lands on Hyperliquid's book, in your own account, at Hyperliquid's fees. The only thing we built is the screen.</p>
     <a class="ul rv" href="app.html#perps">Open Perps</a>
 
     <div class="stage rv">
@@ -96,7 +96,7 @@
           <div class="row"><span>Order value</span><b class="num" id="oval">$5,000.00</b></div>
           <div class="row"><span>Margin required</span><b class="num" id="marg">$500.00</b></div>
           <div class="row"><span>Venue fee <span class="q">0.045%</span></span><b class="num" id="fee1">$2.25</b></div>
-          <div class="row"><span>Halcyon fee <span class="q">0.015%</span></span><b class="num" id="fee2">$0.75</b></div>
+          <div class="row"><span>Halcyon fee <span class="q">0%</span></span><b class="num" id="fee2">$0.00</b></div>
         </div>
       </div>
       <div class="card tbl">
@@ -109,10 +109,10 @@
     </div>
 
     <div class="feat rv">
-      <div><h4>Shared liquidity</h4><p>One order book, every market on it.</p></div>
-      <div><h4>Your account</h4><p>Margin never leaves your control.</p></div>
-      <div><h4>Full order set</h4><p>Market, limit, stop, TWAP and scale.</p></div>
-      <div><h4>One record</h4><p>Positions, PnL and funding side by side.</p></div>
+      <div><h4>Same liquidity</h4><p>You trade against the whole Hyperliquid book, not a copy of it.</p></div>
+      <div><h4>Your account</h4><p>Deposits and withdrawals happen on Hyperliquid. We never hold them.</p></div>
+      <div><h4>Order types</h4><p>Market, limit, post-only and stop, with TP/SL on entry.</p></div>
+      <div><h4>Keyboard</h4><p>B and S pick a side. M, L and T switch the order type.</p></div>
     </div>
   </div>
 </section>
@@ -120,9 +120,9 @@
 <!-- POSITIONS -->
 <section class="sec pos" id="positions">
   <div class="wrap">
-    <h2 class="rv">Hold the trade.<br>Use the margin.</h2>
-    <p class="lede rv">An open position becomes collateral. Draw USDC against it while the trade keeps running.</p>
-    <p class="note rv">Credit limits are priced from live order book depth.</p>
+    <h2 class="rv">Borrowing against<br>an open position.</h2>
+    <p class="lede rv">Not live yet. The idea is simple: keep a winning trade open and draw USDC against it, instead of closing it to free up cash. It ships when the contracts are audited, not before.</p>
+    <p class="note rv">A sketch of how it will look. The numbers are made up.</p>
 
     <div class="stage rv">
       <div class="pgrid">
@@ -155,9 +155,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Credit on open positions</h4><p>USDC against a live position, flexible or fixed rate.</p></div>
-      <div><h4>Stay in the trade</h4><p>Nothing is closed while the loan is open.</p></div>
-      <div><h4>Limits that breathe</h4><p>Computed live from book depth.</p></div>
+      <div><h4>Status</h4><p>Designed. Not deployed, not audited.</p></div>
+      <div><h4>The catch</h4><p>If the position falls far enough, it is closed to repay the loan.</p></div>
+      <div><h4>Sizing</h4><p>How much you can draw will depend on how deep the book is.</p></div>
     </div>
   </div>
 </section>
@@ -166,8 +166,8 @@
 <section class="sec" id="swap">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Swaps on the<br>sharpest route.</h2>
-      <div class="rv"><p>Every swap is priced across the DEXs LI.FI connects, and you sign the best route.</p><a class="ul" href="app.html#swap">Open Swap</a></div>
+      <h2 class="rv">Swaps that shop<br>around first.</h2>
+      <div class="rv"><p>Before you sign, we ask LI.FI for every route it knows on that chain and put the best few side by side. You pay gas and the DEX fee. Nothing else.</p><a class="ul" href="app.html#swap">Open Swap</a></div>
     </div>
     <div class="stage rv">
       <div class="sgrid">
@@ -212,8 +212,8 @@
 <section class="sec" id="otc">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Sell any token,<br>at any size.</h2>
-      <div class="rv"><p>Post any amount of any token at the price you set.</p><a class="ul" href="app.html#otc">Open OTC</a></div>
+      <h2 class="rv">Big trades,<br>off the book.</h2>
+      <div class="rv"><p>Post a size and a price, then wait for a buyer. The escrow contract is still being written, so this is a preview.</p><a class="ul" href="app.html#otc">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="otc">
@@ -226,10 +226,10 @@
       </div>
     </div>
     <div class="feat rv">
-      <div><h4>Fixed price</h4><p>Your offer ignores market swings.</p></div>
-      <div><h4>Escrowed</h4><p>Held until filled or cancelled.</p></div>
-      <div><h4>Partial fills</h4><p>Buyers can take all of it, or a slice.</p></div>
-      <div><h4>Atomic settlement</h4><p>Tokens and payment move in one transaction.</p></div>
+      <div><h4>Fixed price</h4><p>The price you post is the price you get.</p></div>
+      <div><h4>Escrow</h4><p>Tokens wait in a contract until someone fills or you cancel.</p></div>
+      <div><h4>Partial fills</h4><p>A buyer can take a slice instead of the lot.</p></div>
+      <div><h4>One transaction</h4><p>Tokens and USDC change hands at the same moment.</p></div>
     </div>
   </div>
 </section>
@@ -238,8 +238,8 @@
 <section class="sec" id="borrow">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Two paths<br>to credit.</h2>
-      <div class="rv"><p>A pool with a rate that tracks demand, or lenders with one rate to one date.</p><a class="ul" href="app.html#borrow">Open Borrow</a></div>
+      <h2 class="rv">Borrow USDC<br>against HYPE.</h2>
+      <div class="rv"><p>A shared pool with a floating rate, or a fixed loan from one lender. Planned, not live.</p><a class="ul" href="app.html#borrow">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="bgrid">
@@ -292,9 +292,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Two quotes</h4><p>One ticket, priced both ways, side by side.</p></div>
-      <div><h4>Interest only</h4><p>Opening a loan costs nothing.</p></div>
-      <div><h4>Collateral</h4><p>HYPE, KITE and open perp positions.</p></div>
+      <div><h4>Two rates</h4><p>Floating from the pool, or fixed from a lender.</p></div>
+      <div><h4>No opening fee</h4><p>You pay interest while the loan is open, and that's it.</p></div>
+      <div><h4>Collateral</h4><p>HYPE first. Other tokens later, if their liquidity holds up.</p></div>
     </div>
   </div>
 </section>
@@ -303,8 +303,8 @@
 <section class="sec" id="earn">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Two paths<br>to yield.</h2>
-      <div class="rv"><p>Put USDC in the Halcyon Vault, or lend to a single borrower at a rate you choose.</p><a class="ul" href="app.html#earn">Open Earn</a></div>
+      <h2 class="rv">The other side<br>of a loan.</h2>
+      <div class="rv"><p>When borrowing goes live, someone has to lend. That can be you, through a shared vault or at your own fixed rate. Same caveat: not live yet.</p><a class="ul" href="app.html#earn">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="egrid">
@@ -335,9 +335,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Paid by borrowers</h4><p>Yield comes from interest, nothing else.</p></div>
-      <div><h4>Overcollateralized</h4><p>Every loan is backed by more than it lends.</p></div>
-      <div><h4>Your terms</h4><p>Open-ended, or your own rate to your own date.</p></div>
+      <div><h4>Where it comes from</h4><p>Borrowers paying interest. No emissions, no points dressed up as yield.</p></div>
+      <div><h4>Overcollateralized</h4><p>Every loan is backed by more than it is worth.</p></div>
+      <div><h4>Your call</h4><p>Leave it in the vault, or lend at your own rate until your own date.</p></div>
     </div>
   </div>
 </section>
@@ -346,8 +346,8 @@
 <section class="sec" id="rewards">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">One ledger.<br>Every action.</h2>
-      <div class="rv"><p>Points for everything you do on Halcyon, plus a cut of the fees from everyone you invite.</p><a class="ul" href="app.html#rewards">Open Rewards</a></div>
+      <h2 class="rv">Points,<br>eventually.</h2>
+      <div class="rv"><p>There is no points program yet, and no token. If we start one, the rules go up here before it begins.</p><a class="ul" href="app.html#rewards">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="rgrid">
@@ -369,9 +369,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Points</h4><p>Every action counts. Fresh points every Friday.</p></div>
-      <div><h4>Referrals</h4><p>Your code lets friends in and shares their fees and points with you.</p></div>
-      <div><h4>Tiers</h4><p>Dawn, Noon, Dusk. Bring more friends, earn a larger share.</p></div>
+      <div><h4>Points</h4><p>Weekly, if and when it starts.</p></div>
+      <div><h4>Referrals</h4><p>A share of the fees from people you bring in, once there are fees to share.</p></div>
+      <div><h4>Tiers</h4><p>Dawn, Noon and Dusk. We picked the names first.</p></div>
     </div>
   </div>
 </section>
@@ -379,14 +379,14 @@
 <!-- FAQ -->
 <section class="sec" id="questions">
   <div class="wrap">
-    <div class="top"><h2 class="rv">Answers.</h2><div class="rv"><p>Kept brief.</p></div></div>
+    <div class="top"><h2 class="rv">Questions.</h2><div class="rv"><p>The ones people actually ask.</p></div></div>
     <div class="faq rv">
-      <div><h4>What is Halcyon?</h4><p>A trading and credit terminal: perps, swaps, OTC, and USDC lending and borrowing in one place.</p></div>
-      <div><h4>Who holds my funds?</h4><p>You do, in your own wallet and perp account. Offers and loans sit in immutable contracts.</p></div>
-      <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use and the same account appears.</p></div>
-      <div><h4>What can I trade?</h4><p>Every listed perp market, and any token with on-chain liquidity.</p></div>
-      <div><h4>How do rewards work?</h4><p>Activity earns points, credited every Friday. Your referral code also earns a share of friends' fees and points.</p></div>
-      <div><h4>How do I join?</h4><p>With an invite code from anyone already using Halcyon.</p></div>
+      <div><h4>What is Halcyon?</h4><p>A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Borrowing, lending and OTC are on the way.</p></div>
+      <div><h4>Who holds my funds?</h4><p>You do. Perp margin sits in your Hyperliquid account and tokens stay in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
+      <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use on Hyperliquid and your positions show up.</p></div>
+      <div><h4>What can I trade?</h4><p>Every perp listed on Hyperliquid, and any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM.</p></div>
+      <div><h4>Does Halcyon charge a fee?</h4><p>No. You pay Hyperliquid's trading fee, or the DEX fee and gas on a swap. We add nothing on top.</p></div>
+      <div><h4>Do I need an invite?</h4><p>No. Open the app, connect a wallet or sign in with email, and you're in.</p></div>
     </div>
   </div>
 </section>
@@ -399,8 +399,8 @@
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="inner">
-    <h2 class="rv">Rise with the tide.</h2>
-    <a class="cta rv" href="app.html">Launch app</a>
+    <h2 class="rv">Have a look around.</h2>
+    <a class="cta rv" href="app.html">Open the app</a>
   </div>
 </section>
 
@@ -414,7 +414,7 @@
         <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent project. Borrowing against a token can end in liquidation if its price falls. Perps trade on Hyperliquid and swaps route through LI.FI; figures in the illustrations on this page are examples.</p>
+    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live, and the numbers shown for them are made up.</p>
   </div>
 </footer>
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halcyon — trade in the golden hour</title>
-<meta name="description" content="Perps, swaps, OTC and on-chain credit in one terminal.">
+<title>Halcyon · Hyperliquid perps and LI.FI swaps</title>
+<meta name="description" content="A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Your wallet signs every order. No added fee.">
 <link rel="canonical" href="https://enterhalcyon.markets/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Halcyon">
 <meta property="og:url" content="https://enterhalcyon.markets/">
-<meta property="og:title" content="Halcyon — trade in the golden hour">
-<meta property="og:description" content="Perps on Hyperliquid and swaps through LI.FI, in one terminal.">
+<meta property="og:title" content="Halcyon · Hyperliquid perps and LI.FI swaps">
+<meta property="og:description" content="Trade Hyperliquid perps and swap tokens through LI.FI. Your wallet signs every order, and we don't add a fee.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316151C'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFC98A'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23F4EEEA'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@ window.HALCYON_CONFIG = {
   loginMethods: ['wallet', 'email']
 };
 </script>
-<meta name="htitle" content="Halcyon — trade in the golden hour">
+<meta name="htitle" content="Halcyon · Hyperliquid perps and LI.FI swaps">
 <style>
 /* Halcyon — dark horizon theme */
 :root{
@@ -369,13 +369,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 
 /* ---- scroll animations ---- */
-.sa-on .sa{opacity:0;transition:opacity .9s var(--ease) var(--sd,0ms),transform 1s var(--ease) var(--sd,0ms),filter .9s var(--ease) var(--sd,0ms);will-change:opacity,transform}
-.sa-on .sa-up{transform:translateY(34px);filter:blur(4px)}
-.sa-on .sa-left{transform:translateY(10px);clip-path:inset(0 100% 0 0);transition-property:opacity,transform,clip-path;transition-duration:.9s,1s,1.1s}
-.sa-on .sa-zoom{transform:translateY(18px) scale(.96)}
-.sa-on .sa-fade{transform:none}
-.sa-on .sa.sa-in{opacity:1;transform:none;filter:none;clip-path:inset(0 0 0 0)}
-.sa-on .sa.sa-in{will-change:auto}
+.sa-on .sa{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease) var(--sd,0ms),transform .8s var(--ease) var(--sd,0ms)}
+.sa-on .sa.sa-in{opacity:1;transform:none}
+.hwipe{position:fixed;left:0;right:0;top:0;height:1px;z-index:200;pointer-events:none;background:linear-gradient(90deg,transparent,var(--light) 20%,var(--light) 80%,transparent);transform:scaleX(0);transform-origin:0 50%;opacity:0}
+.hwipe.go{animation:hwipe .75s var(--ease) both}
+@keyframes hwipe{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.enter{animation:enter .45s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tick-up{animation:tickup 1.1s ease-out}.tick-dn{animation:tickdn 1.1s ease-out}
+@keyframes tickup{0%{color:var(--up);text-shadow:0 0 18px rgba(127,221,176,.45)}100%{text-shadow:0 0 0 transparent}}
+@keyframes tickdn{0%{color:var(--down);text-shadow:0 0 18px rgba(255,154,144,.45)}100%{text-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.hwipe,.enter,.tick-up,.tick-dn{animation:none!important}}
+
+/* film grain, very faint, over everything */
+body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* wordmark: tighter, hand-kerned pairs */
+.logo{letter-spacing:-.02em}
 
 .dnav .crumb{display:flex;align-items:center;gap:16px;margin-left:16px;padding-left:16px;border-left:1px solid var(--line);font-size:15px;font-weight:500;color:var(--scene)}
 .dnav .links{margin-left:auto;margin-right:12px}
@@ -750,6 +760,40 @@ button.tk:hover{background:#3A3444}
 .feetbl td{white-space:normal}
 @media (max-width:560px){#venueTbl tr>:nth-child(3){display:none}#venueTbl td:first-child{white-space:normal}}
 
+/* preview pages: plain, editorial */
+.pv{max-width:1080px;padding:44px 0 80px}
+.pv-hd .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--light)}
+.pv-hd .eyebrow i{font-style:normal;color:var(--quiet);letter-spacing:.06em;text-transform:none;font-weight:500}
+.pv-hd h1{font-family:var(--serif);font-weight:300;font-size:clamp(46px,6.4vw,92px);line-height:.98;letter-spacing:-.03em;margin-top:14px}
+.pv-lede{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 64px;margin:34px 0 0;padding-bottom:40px;border-bottom:1px solid var(--line)}
+.pv-lede p{font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:var(--body);margin:0}
+.pv-lede .pv-wait{font-size:15px;color:var(--quiet);align-self:end;border-left:1px solid var(--line);padding-left:22px}
+.pv-wait span{display:block;color:var(--pearl);font-weight:600;margin-bottom:4px}
+.pv-sub{font-family:var(--serif);font-weight:300;font-size:30px;margin:46px 0 8px}
+.pv-steps{list-style:none;margin:0;padding:0}
+.pv-steps li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--fine)}
+.pv-steps .n{font-family:var(--serif);font-weight:300;font-size:40px;line-height:1;color:var(--light);opacity:.75}
+.pv-steps h4{font-size:17px;font-weight:600;margin:4px 0 6px}
+.pv-steps p{color:var(--body);max-width:640px;margin:0;line-height:1.6}
+.pv-notes{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px;margin-top:46px}
+.pv-notes h4{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 8px}
+.pv-notes p{color:var(--body);margin:0;line-height:1.6}
+.pv-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 26px;margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:15px}
+.pv-now span{color:var(--quiet);margin-right:6px}
+@media (max-width:760px){.pv{padding-top:28px}.pv-lede,.pv-notes{grid-template-columns:1fr}.pv-lede .pv-wait{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}.pv-steps li{grid-template-columns:52px minmax(0,1fr)}.pv-steps .n{font-size:30px}}
+
+/* KPIs read as a ruled row of figures, not a row of cards */
+.kpis{gap:0}
+.kpi{background:none;box-shadow:none;border-radius:0;padding:4px 22px 4px 18px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi b{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.02em}
+@media (max-width:860px){.kpi:nth-child(2n+1){border-left:0;padding-left:0}.kpi{padding-top:10px;padding-bottom:10px}}
+
+.keys{margin:-4px 0 12px;font-size:12px;color:var(--quiet);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.keys kbd{font:600 11px/1 var(--sans);min-width:18px;padding:3px 5px;border-radius:4px;text-align:center;color:var(--body);box-shadow:inset 0 0 0 1px var(--line),inset 0 -1px 0 rgba(255,255,255,.04)}
+.keys span{margin:0 4px;opacity:.6}
+@media (hover:none){.keys{display:none}}
+
 
 .view{display:none}.view.on{display:block}
 body.in-app>.nav,body.in-app #site-foot{display:none}
@@ -768,7 +812,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     </div>
     <div class="acts">
       <a class="xk" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a>
-      <a class="cta" href="#/app/perps">Launch app</a>
+      <a class="cta" href="#/app/perps">Open app</a>
       <button class="menu" aria-label="Menu" aria-expanded="false"><i></i></button>
     </div>
   </div>
@@ -782,17 +826,17 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="wrap copy">
-    <h1><span class="ln"><span>Trade perps at the source.</span></span><span class="ln"><span>Borrow while you hold.</span></span></h1>
-    <p class="sub">Perpetuals, swaps, OTC and lending in a single terminal.<br>Self-custodial, settled on-chain.</p>
-    <div class="btns"><a class="cta" href="#/app/perps">Start trading</a><a class="ghost" href="#/docs">Read the docs</a></div>
+    <h1><span class="ln"><span>The Hyperliquid order book,</span></span><span class="ln"><span>with nothing in the way.</span></span></h1>
+    <p class="sub">A front end for Hyperliquid perps and LI.FI swaps.<br>Your wallet signs every order, and we don't take a cut.</p>
+    <div class="btns"><a class="cta" href="#/app/perps">Open the app</a><a class="ghost" href="#/docs">How it works</a></div>
   </div>
   <div class="wrap">
     <div class="strip">
-      <a href="#/app/perps"><h3>Perps</h3><p>Deep order books, every market.</p><span class="ul">Open Perps</span></a>
-      <a href="#/app/swap"><h3>Swap</h3><p>Any pair, the sharpest route.</p><span class="ul">Open Swap</span></a>
-      <a href="#/app/otc"><h3>OTC</h3><p>Any amount, your price.</p><span class="ul">Open OTC</span></a>
-      <a href="#/app/borrow"><h3>Borrow</h3><p>Against tokens and live positions.</p><span class="ul">Open Borrow</span></a>
-      <a href="#/app/earn"><h3>Earn</h3><p>USDC yield, flexible or fixed.</p><span class="ul">Open Earn</span></a>
+      <a href="#/app/perps"><h3>Perps</h3><p>Every Hyperliquid market, live.</p><span class="ul">Open Perps</span></a>
+      <a href="#/app/swap"><h3>Swap</h3><p>LI.FI routing on five chains.</p><span class="ul">Open Swap</span></a>
+      <a href="#/app/otc"><h3>OTC</h3><p>Fixed-price deals. Not live yet.</p><span class="ul">What's planned</span></a>
+      <a href="#/app/borrow"><h3>Borrow</h3><p>USDC against HYPE. Not live yet.</p><span class="ul">What's planned</span></a>
+      <a href="#/app/earn"><h3>Earn</h3><p>Lend USDC. Not live yet.</p><span class="ul">What's planned</span></a>
     </div>
   </div>
 </header>
@@ -802,8 +846,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec hl" id="perps">
   <div class="dawn" aria-hidden="true"></div>
   <div class="wrap">
-    <h2 class="rv">Perps, straight from<br>the deepest book.</h2>
-    <p class="lede rv">Every market and every order type, routed to the order book directly, from an account that stays yours.</p>
+    <h2 class="rv">Orders go straight<br>to Hyperliquid.</h2>
+    <p class="lede rv">We don't run an exchange. An order placed here lands on Hyperliquid's book, in your own account, at Hyperliquid's fees. The only thing we built is the screen.</p>
     <a class="ul rv" href="#/app/perps">Open Perps</a>
 
     <div class="stage rv">
@@ -837,7 +881,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
           <div class="row"><span>Order value</span><b class="num" id="oval">$5,000.00</b></div>
           <div class="row"><span>Margin required</span><b class="num" id="marg">$500.00</b></div>
           <div class="row"><span>Venue fee <span class="q">0.045%</span></span><b class="num" id="fee1">$2.25</b></div>
-          <div class="row"><span>Halcyon fee <span class="q">0.015%</span></span><b class="num" id="fee2">$0.75</b></div>
+          <div class="row"><span>Halcyon fee <span class="q">0%</span></span><b class="num" id="fee2">$0.00</b></div>
         </div>
       </div>
       <div class="card tbl">
@@ -850,10 +894,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     </div>
 
     <div class="feat rv">
-      <div><h4>Shared liquidity</h4><p>One order book, every market on it.</p></div>
-      <div><h4>Your account</h4><p>Margin never leaves your control.</p></div>
-      <div><h4>Full order set</h4><p>Market, limit, stop, TWAP and scale.</p></div>
-      <div><h4>One record</h4><p>Positions, PnL and funding side by side.</p></div>
+      <div><h4>Same liquidity</h4><p>You trade against the whole Hyperliquid book, not a copy of it.</p></div>
+      <div><h4>Your account</h4><p>Deposits and withdrawals happen on Hyperliquid. We never hold them.</p></div>
+      <div><h4>Order types</h4><p>Market, limit, post-only and stop, with TP/SL on entry.</p></div>
+      <div><h4>Keyboard</h4><p>B and S pick a side. M, L and T switch the order type.</p></div>
     </div>
   </div>
 </section>
@@ -861,9 +905,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <!-- POSITIONS -->
 <section class="sec pos" id="positions">
   <div class="wrap">
-    <h2 class="rv">Hold the trade.<br>Use the margin.</h2>
-    <p class="lede rv">An open position becomes collateral. Draw USDC against it while the trade keeps running.</p>
-    <p class="note rv">Credit limits are priced from live order book depth.</p>
+    <h2 class="rv">Borrowing against<br>an open position.</h2>
+    <p class="lede rv">Not live yet. The idea is simple: keep a winning trade open and draw USDC against it, instead of closing it to free up cash. It ships when the contracts are audited, not before.</p>
+    <p class="note rv">A sketch of how it will look. The numbers are made up.</p>
 
     <div class="stage rv">
       <div class="pgrid">
@@ -896,9 +940,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Credit on open positions</h4><p>USDC against a live position, flexible or fixed rate.</p></div>
-      <div><h4>Stay in the trade</h4><p>Nothing is closed while the loan is open.</p></div>
-      <div><h4>Limits that breathe</h4><p>Computed live from book depth.</p></div>
+      <div><h4>Status</h4><p>Designed. Not deployed, not audited.</p></div>
+      <div><h4>The catch</h4><p>If the position falls far enough, it is closed to repay the loan.</p></div>
+      <div><h4>Sizing</h4><p>How much you can draw will depend on how deep the book is.</p></div>
     </div>
   </div>
 </section>
@@ -907,8 +951,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec" id="swap">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Swaps on the<br>sharpest route.</h2>
-      <div class="rv"><p>Every swap is priced across the DEXs LI.FI connects, and you sign the best route.</p><a class="ul" href="#/app/swap">Open Swap</a></div>
+      <h2 class="rv">Swaps that shop<br>around first.</h2>
+      <div class="rv"><p>Before you sign, we ask LI.FI for every route it knows on that chain and put the best few side by side. You pay gas and the DEX fee. Nothing else.</p><a class="ul" href="#/app/swap">Open Swap</a></div>
     </div>
     <div class="stage rv">
       <div class="sgrid">
@@ -953,8 +997,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec" id="otc">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Sell any token,<br>at any size.</h2>
-      <div class="rv"><p>Post any amount of any token at the price you set.</p><a class="ul" href="#/app/otc">Open OTC</a></div>
+      <h2 class="rv">Big trades,<br>off the book.</h2>
+      <div class="rv"><p>Post a size and a price, then wait for a buyer. The escrow contract is still being written, so this is a preview.</p><a class="ul" href="#/app/otc">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="otc">
@@ -967,10 +1011,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       </div>
     </div>
     <div class="feat rv">
-      <div><h4>Fixed price</h4><p>Your offer ignores market swings.</p></div>
-      <div><h4>Escrowed</h4><p>Held until filled or cancelled.</p></div>
-      <div><h4>Partial fills</h4><p>Buyers can take all of it, or a slice.</p></div>
-      <div><h4>Atomic settlement</h4><p>Tokens and payment move in one transaction.</p></div>
+      <div><h4>Fixed price</h4><p>The price you post is the price you get.</p></div>
+      <div><h4>Escrow</h4><p>Tokens wait in a contract until someone fills or you cancel.</p></div>
+      <div><h4>Partial fills</h4><p>A buyer can take a slice instead of the lot.</p></div>
+      <div><h4>One transaction</h4><p>Tokens and USDC change hands at the same moment.</p></div>
     </div>
   </div>
 </section>
@@ -979,8 +1023,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec" id="borrow">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Two paths<br>to credit.</h2>
-      <div class="rv"><p>A pool with a rate that tracks demand, or lenders with one rate to one date.</p><a class="ul" href="#/app/borrow">Open Borrow</a></div>
+      <h2 class="rv">Borrow USDC<br>against HYPE.</h2>
+      <div class="rv"><p>A shared pool with a floating rate, or a fixed loan from one lender. Planned, not live.</p><a class="ul" href="#/app/borrow">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="bgrid">
@@ -1033,9 +1077,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Two quotes</h4><p>One ticket, priced both ways, side by side.</p></div>
-      <div><h4>Interest only</h4><p>Opening a loan costs nothing.</p></div>
-      <div><h4>Collateral</h4><p>HYPE, KITE and open perp positions.</p></div>
+      <div><h4>Two rates</h4><p>Floating from the pool, or fixed from a lender.</p></div>
+      <div><h4>No opening fee</h4><p>You pay interest while the loan is open, and that's it.</p></div>
+      <div><h4>Collateral</h4><p>HYPE first. Other tokens later, if their liquidity holds up.</p></div>
     </div>
   </div>
 </section>
@@ -1044,8 +1088,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec" id="earn">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Two paths<br>to yield.</h2>
-      <div class="rv"><p>Put USDC in the Halcyon Vault, or lend to a single borrower at a rate you choose.</p><a class="ul" href="#/app/earn">Open Earn</a></div>
+      <h2 class="rv">The other side<br>of a loan.</h2>
+      <div class="rv"><p>When borrowing goes live, someone has to lend. That can be you, through a shared vault or at your own fixed rate. Same caveat: not live yet.</p><a class="ul" href="#/app/earn">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="egrid">
@@ -1076,9 +1120,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Paid by borrowers</h4><p>Yield comes from interest, nothing else.</p></div>
-      <div><h4>Overcollateralized</h4><p>Every loan is backed by more than it lends.</p></div>
-      <div><h4>Your terms</h4><p>Open-ended, or your own rate to your own date.</p></div>
+      <div><h4>Where it comes from</h4><p>Borrowers paying interest. No emissions, no points dressed up as yield.</p></div>
+      <div><h4>Overcollateralized</h4><p>Every loan is backed by more than it is worth.</p></div>
+      <div><h4>Your call</h4><p>Leave it in the vault, or lend at your own rate until your own date.</p></div>
     </div>
   </div>
 </section>
@@ -1087,8 +1131,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <section class="sec" id="rewards">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">One ledger.<br>Every action.</h2>
-      <div class="rv"><p>Points for everything you do on Halcyon, plus a cut of the fees from everyone you invite.</p><a class="ul" href="#/app/rewards">Open Rewards</a></div>
+      <h2 class="rv">Points,<br>eventually.</h2>
+      <div class="rv"><p>There is no points program yet, and no token. If we start one, the rules go up here before it begins.</p><a class="ul" href="#/app/rewards">See the preview</a></div>
     </div>
     <div class="stage rv">
       <div class="rgrid">
@@ -1110,9 +1154,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Points</h4><p>Every action counts. Fresh points every Friday.</p></div>
-      <div><h4>Referrals</h4><p>Your code lets friends in and shares their fees and points with you.</p></div>
-      <div><h4>Tiers</h4><p>Dawn, Noon, Dusk. Bring more friends, earn a larger share.</p></div>
+      <div><h4>Points</h4><p>Weekly, if and when it starts.</p></div>
+      <div><h4>Referrals</h4><p>A share of the fees from people you bring in, once there are fees to share.</p></div>
+      <div><h4>Tiers</h4><p>Dawn, Noon and Dusk. We picked the names first.</p></div>
     </div>
   </div>
 </section>
@@ -1120,14 +1164,14 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <!-- FAQ -->
 <section class="sec" id="questions">
   <div class="wrap">
-    <div class="top"><h2 class="rv">Answers.</h2><div class="rv"><p>Kept brief.</p></div></div>
+    <div class="top"><h2 class="rv">Questions.</h2><div class="rv"><p>The ones people actually ask.</p></div></div>
     <div class="faq rv">
-      <div><h4>What is Halcyon?</h4><p>A trading and credit terminal: perps, swaps, OTC, and USDC lending and borrowing in one place.</p></div>
-      <div><h4>Who holds my funds?</h4><p>You do, in your own wallet and perp account. Offers and loans sit in immutable contracts.</p></div>
-      <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use and the same account appears.</p></div>
-      <div><h4>What can I trade?</h4><p>Every listed perp market, and any token with on-chain liquidity.</p></div>
-      <div><h4>How do rewards work?</h4><p>Activity earns points, credited every Friday. Your referral code also earns a share of friends' fees and points.</p></div>
-      <div><h4>How do I join?</h4><p>With an invite code from anyone already using Halcyon.</p></div>
+      <div><h4>What is Halcyon?</h4><p>A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Borrowing, lending and OTC are on the way.</p></div>
+      <div><h4>Who holds my funds?</h4><p>You do. Perp margin sits in your Hyperliquid account and tokens stay in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
+      <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use on Hyperliquid and your positions show up.</p></div>
+      <div><h4>What can I trade?</h4><p>Every perp listed on Hyperliquid, and any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM.</p></div>
+      <div><h4>Does Halcyon charge a fee?</h4><p>No. You pay Hyperliquid's trading fee, or the DEX fee and gas on a swap. We add nothing on top.</p></div>
+      <div><h4>Do I need an invite?</h4><p>No. Open the app, connect a wallet or sign in with email, and you're in.</p></div>
     </div>
   </div>
 </section>
@@ -1140,46 +1184,44 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="inner">
-    <h2 class="rv">Trade in the golden hour.</h2>
-    <a class="cta rv" href="#/app/perps">Launch app</a>
+    <h2 class="rv">Have a look around.</h2>
+    <a class="cta rv" href="#/app/perps">Open the app</a>
   </div>
 </section>
 
 </div>
 <div class="view" id="view-docs"><header class="dhero"><div class="hz"></div><div class="wrap">
   <h1><span class="ln"><span>How Halcyon works.</span></span></h1>
-  <p>One terminal to trade perps, swap, trade OTC, borrow and earn. This page walks through each part: what happens, in what order, and what it costs.</p>
+  <p>What happens when you click a button, who is on the other side, and what it costs. Short version: Hyperliquid runs the perps, LI.FI finds the swap routes, your wallet signs, and we add no fee.</p>
   <small>Updated <span id="upd"></span></small>
 </div></header><div class="wrap dbody">
-  <aside class="toc"><p>On this page</p><a href="#d-overview">Overview</a><a href="#d-perps">Perps</a><a href="#d-positions">Position credit</a><a href="#d-swap">Swap</a><a href="#d-otc">OTC</a><a href="#d-borrow">Borrow</a><a href="#d-earn">Earn</a><a href="#d-rewards">Rewards</a><a href="#d-fees">Fees</a><a href="#d-questions">Questions</a></aside>
-  <article class="doc"><section id="d-overview" class="rv"><h2>Overview.</h2><p>Halcyon brings five markets onto one screen: perps, swaps, OTC, borrowing and earning. Each works on its own, and all of them share a single wallet connection.</p>
-<table><tr><th>Product</th><th>What you do</th><th>Counterparty</th></tr>
-<tr><td>Perps</td><td>Trade perpetual futures from your own account.</td><td>The venue's central limit order book.</td></tr>
-<tr><td>Position credit</td><td>Borrow USDC against an open perp without closing it.</td><td>The Halcyon Vault or a fixed-rate lender.</td></tr>
-<tr><td>Swap</td><td>Exchange one token for another on the best route.</td><td>On-chain liquidity venues, split for best output.</td></tr>
-<tr><td>OTC</td><td>Sell or buy any size of any token at a set price.</td><td>Another user, through escrow.</td></tr>
-<tr><td>Borrow</td><td>Lock a token and borrow USDC, flexible or fixed.</td><td>The Vault (flexible) or a lender (fixed).</td></tr>
-<tr><td>Earn</td><td>Supply USDC to the Vault, or lend to one borrower.</td><td>Borrowers, with collateral held in escrow.</td></tr></table>
-<h3>Before you start</h3>
-<dl><dt>A wallet</dt><dd>Any EVM-compatible wallet. The app prompts a network switch when you connect.</dd>
-<dt>An invite code</dt><dd>Access opens by invite. Enter a code on first sign-in and you get your own to share.</dd>
-<dt>Gas</dt><dd>Each signed step is one on-chain transaction, paid in the network's gas token.</dd>
-<dt>USDC</dt><dd>Loans are made and repaid in USDC, and perp margin is held in USDC.</dd></dl></section><section id="d-perps" class="rv"><h2>Perps.</h2><p>Orders go straight to the venue's order book from your own account. Halcyon never takes custody of margin; it relays signed orders and shows the result.</p>
-<h3>Placing an order</h3><ol><li>Pick a market and choose Long or Short.</li><li>Set leverage and margin mode (cross or isolated).</li><li>Choose an order type: market, limit, stop, TWAP or scale.</li><li>Review the estimated price, margin and fees, then confirm.</li></ol>
-<div class="callout"><b>Fees.</b> The venue's own taker or maker fee applies, plus a Halcyon fee of 0.015% of order value.</div></section><section id="d-positions" class="rv"><h2>Position credit.</h2><p>An open perp position can back a USDC loan. The position stays open, and the credit limit is computed from live order book depth, so it moves as liquidity moves.</p>
-<p>If the position's value falls toward the loan, the loan is repaid from the position first. Keep a margin of room and check the health figure in the app.</p></section><section id="d-swap" class="rv"><h2>Swap.</h2><p>Every swap request is quoted across several on-chain venues at once. The router can split a single trade across venues when that yields more output.</p>
-<ol><li>Choose the tokens and amount.</li><li>Set slippage tolerance (default 0.50%).</li><li>Approve the token if asked, then sign the swap.</li></ol>
-<div class="callout"><b>Fee.</b> 0.10% of the output, shown on the ticket before you sign.</div></section><section id="d-otc" class="rv"><h2>OTC.</h2><p>Post an offer to sell or buy any amount of a token at a fixed price. Tokens move into escrow and stay there until a counterparty fills the offer or you cancel.</p>
-<h3>How fills work</h3><p>A buyer can take the whole offer or part of it. Tokens and payment change hands in the same transaction, so neither side is ever exposed.</p></section><section id="d-borrow" class="rv"><h2>Borrow.</h2><p>Lock collateral and borrow USDC in one of two ways.</p>
-<dl><dt>Flexible</dt><dd>Borrow from the Vault pool. The rate moves with utilisation and there is no end date. Repay any time.</dd>
-<dt>Fixed</dt><dd>Take one or more lender offers at a locked rate to a set date. Repay principal plus interest on or before maturity.</dd></dl>
-<h3>Health and liquidation</h3><p>Each loan has a liquidation price. If the collateral price reaches it, the collateral is sold to repay the loan. Add collateral or repay to move further from it.</p></section><section id="d-earn" class="rv"><h2>Earn.</h2><p>Supply USDC and earn the interest borrowers pay.</p>
-<dl><dt>Vault</dt><dd>Deposit into the Halcyon Vault. Yield varies with demand; withdraw whenever USDC is not lent out. A safety fund absorbs losses first.</dd>
-<dt>Fixed lending</dt><dd>Post an offer at your own rate and date, or fill a borrower's request. Every loan is overcollateralised.</dd></dl>
-<div class="callout"><b>Protocol share.</b> Halcyon keeps 10% of interest paid. The rates shown are after this share.</div></section><section id="d-rewards" class="rv"><h2>Rewards.</h2><p>Every action on Halcyon earns points, credited each Friday at 12:00 UTC. Your invite code earns a share of your friends' fees and a bonus on their points.</p>
-<table><tr><th>Tier</th><th>Requirement</th><th>Share of friends' fees</th></tr>
-<tr><td>Dawn</td><td>1+ active friend</td><td>10%</td></tr><tr><td>Noon</td><td>10+ active friends</td><td>15%</td></tr><tr><td>Dusk</td><td>25+ active friends</td><td>25%</td></tr></table></section><section id="d-fees" class="rv"><h2>Fees.</h2><table><tr><th>Product</th><th>Halcyon fee</th></tr><tr><td>Perps</td><td>0.015% of order value, on top of venue fees</td></tr><tr><td>Swap</td><td>0.10% of output</td></tr><tr><td>OTC</td><td>None to post; 0.10% on fill</td></tr><tr><td>Borrow / Earn</td><td>10% of interest paid</td></tr></table></section><section id="d-questions" class="rv"><h2>Questions.</h2><h3>Is this live?</h3><p>This site is a design demo. Figures are illustrative and no app is connected.</p>
-<h3>Can contracts be upgraded?</h3><p>The intended design uses immutable contracts with no admin path to user funds.</p></section></article>
+  <aside class="toc"><p>On this page</p><a href="#d-overview">Overview</a><a href="#d-perps">Perps</a><a href="#d-swap">Swap</a><a href="#d-wallet">Signing in</a><a href="#d-planned">Not live yet</a><a href="#d-fees">Fees</a><a href="#d-risks">Risks</a><a href="#d-about">About</a><a href="#d-changelog">Changelog</a><a href="#d-questions">Questions</a></aside>
+  <article class="doc"><section id="d-overview" class="rv"><h2>Overview.</h2><p>Halcyon is a website. It has no server of its own and no smart contract. Everything you see is fetched straight from public services, and everything you do is signed by your own wallet.</p>
+<table><tr><th>Part</th><th>Status</th><th>Who is on the other side</th></tr>
+<tr><td>Perps</td><td>Live, mainnet</td><td>Hyperliquid's order book.</td></tr>
+<tr><td>Swap</td><td>Live, mainnet</td><td>Whichever DEX or aggregator LI.FI picks for the route you sign.</td></tr>
+<tr><td>OTC</td><td>Preview</td><td>Nobody yet. Needs an escrow contract.</td></tr>
+<tr><td>Borrow and Earn</td><td>Preview</td><td>Nobody yet. Needs lending contracts.</td></tr>
+<tr><td>Rewards</td><td>Preview</td><td>No program exists yet.</td></tr></table>
+<h3>What you need</h3>
+<dl><dt>A wallet, or an email address</dt><dd>MetaMask, Rabby, Coinbase Wallet and most others work. With email, Privy creates a wallet for you.</dd>
+<dt>USDC on Hyperliquid, for perps</dt><dd>Deposit on <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid's own page</a>. Send at least 5 USDC: Hyperliquid does not credit smaller deposits.</dd>
+<dt>Some ETH, for swaps</dt><dd>Or HYPE on HyperEVM. Every swap is an on-chain transaction and needs gas.</dd></dl></section><section id="d-perps" class="rv"><h2>Perps.</h2><p>Halcyon draws the chart, the book and the order ticket. The orders themselves go to Hyperliquid, from your own Hyperliquid account. If Halcyon disappeared tomorrow, your positions would still be there on app.hyperliquid.xyz.</p>
+<h3>The first time</h3><ol><li>Connect your wallet.</li><li>Click <b>Enable trading</b> and sign once. This creates a trading key that lives only in your browser. It can place and cancel orders. It cannot withdraw.</li><li>Pick a market, a side and a size, and send the order.</li></ol>
+<h3>Order types</h3><p>Market, limit (good-til-cancelled or post-only) and stop, with an optional take profit and stop loss attached on entry. The minimum order is $10, which is Hyperliquid's rule, not ours.</p>
+<h3>Keyboard</h3><table><tr><th>Key</th><th>Does</th></tr><tr><td><code>B</code> / <code>S</code></td><td>Long / short</td></tr><tr><td><code>M</code> / <code>L</code> / <code>T</code></td><td>Market / limit / stop</td></tr><tr><td><code>/</code></td><td>Jump to the size field</td></tr><tr><td><code>Esc</code></td><td>Leave the field you are in</td></tr></table>
+<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div></section><section id="d-swap" class="rv"><h2>Swap.</h2><p>When you type an amount, we ask LI.FI for every route it can find on that chain and list the best few. LI.FI does the searching; we just show you the result and hand the transaction to your wallet.</p>
+<ol><li>Pick a chain, two tokens and an amount.</li><li>The first time you sell a token, your wallet asks you to approve it. We ask for the exact amount you are swapping, never an unlimited approval.</li><li>Sign the swap. Quotes refresh every 20 seconds and expire after 25, so you never sign a stale price.</li></ol>
+<p>Swaps stay on one chain for now. Cross-chain may come later.</p></section><section id="d-wallet" class="rv"><h2>Signing in.</h2><p>Sign-in is handled by <a href="https://privy.io" target="_blank" rel="noopener">Privy</a>. You can connect a wallet you already have or use an email address, in which case Privy creates and secures a wallet for you. Halcyon never sees your keys or your email password.</p></section><section id="d-planned" class="rv"><h2>Not live yet.</h2><p>OTC, Borrow, Earn and Rewards have pages in the app so you can see where this is going. None of them can move money. Every button that would is switched off.</p>
+<dl><dt>OTC</dt><dd>Post a size and a price for a token, and a buyer fills it from escrow. Waiting on the escrow contract.</dd>
+<dt>Borrow</dt><dd>Lock HYPE and borrow USDC, either from a shared pool at a floating rate or from one lender at a fixed rate. Waiting on the lending contracts.</dd>
+<dt>Earn</dt><dd>The lending side of Borrow. Same contracts, same wait.</dd>
+<dt>Rewards</dt><dd>Nothing to announce. If a points program starts, the rules will be published here first.</dd></dl>
+<p>Contracts will go live after an audit. We won't put a date on it until there is one.</p></section><section id="d-fees" class="rv"><h2>Fees.</h2><table><tr><th>What</th><th>You pay</th><th>Halcyon takes</th></tr><tr><td>Perps</td><td>Hyperliquid's fee: 0.045% taker, 0.015% maker at the base tier</td><td>Nothing</td></tr><tr><td>Swap</td><td>The DEX fee inside the route, plus gas</td><td>Nothing</td></tr><tr><td>Deposits, withdrawals</td><td>Whatever Hyperliquid charges</td><td>Nothing</td></tr></table>
+<p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="d-risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="d-about" class="rv"><h2>About.</h2><p>Halcyon is an independent project. It is not affiliated with Hyperliquid, LI.FI or Privy; it simply uses them.</p><p>We built it because we wanted one calm screen for the two things we actually do on-chain: trade perps and swap tokens. No feeds, no banners, no fee tucked into the price. The sea in the background is there because staring at red candles all day is bad enough.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
+<dl><dt>6 Dec 2026</dt><dd>Live at enterhalcyon.markets. Perps on Hyperliquid mainnet, swaps through LI.FI on five chains, sign-in with Privy. Keyboard shortcuts on the order ticket. OTC, Borrow, Earn and Rewards open as previews.</dd></dl></section><section id="d-questions" class="rv"><h2>Questions.</h2><h3>Is any of this live?</h3><p>Perps and Swap are, on mainnet, with real money. Everything else is a preview.</p>
+<h3>Can Halcyon move my funds?</h3><p>No. There is no Halcyon contract, and the trading key can't withdraw. The only transactions that happen are the ones your wallet shows you and you sign.</p>
+<h3>Something broke. Who do I tell?</h3><p>Send a message on X. Include what you clicked and what the error said.</p></section></article>
 </div>
 </div>
 <div class="view" id="view-app">
@@ -1248,6 +1290,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
         <div class="swl"><span>Reduce only</span><button class="sw" id="roSw" aria-label="Reduce only"></button></div>
       </div>
       <button class="btn green" id="placeBtn" style="margin:14px 0 12px;height:50px">Long BTC</button>
+      <p class="keys" title="Keyboard shortcuts"><kbd>B</kbd><kbd>S</kbd> side <span>·</span> <kbd>M</kbd><kbd>L</kbd><kbd>T</kbd> type <span>·</span> <kbd>/</kbd> size</p>
       <div class="kv2">
         <div class="r"><span>Est. entry</span><b class="num" id="sEntry">—</b></div>
         <div class="r"><span>Position size</span><b class="num" id="sQty">—</b></div>
@@ -1274,12 +1317,12 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   </div>
 
   <div class="blk">
-    <h2>All markets.</h2><p class="lead">Every perpetual market, quoted live. Pick one to load it in the terminal.</p>
+    <h2>All markets.</h2><p class="lead">Every Hyperliquid perp, live. Click one to open it above.</p>
     <div class="pn tw"><table class="t" id="mktTbl"></table></div>
   </div>
 
   <div class="blk">
-    <h2>How an order reaches the book.</h2><p class="lead">Halcyon is a front end for Hyperliquid. Your funds stay in your own Hyperliquid account; Halcyon never holds them.</p>
+    <h2>How an order reaches the book.</h2><p class="lead">We only draw the screen. Your margin stays in your Hyperliquid account the whole time.</p>
     <div class="steps">
       <div><h4>Connect</h4><p>Sign in with Privy: an existing wallet, or email with an embedded wallet. Deposit USDC to Hyperliquid once.</p></div>
       <div><h4>Enable trading</h4><p>One signature approves a trading key that lives only in this browser. It can place and cancel orders, never withdraw.</p></div>
@@ -1308,7 +1351,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 
 <!-- ================= SWAP ================= -->
 <section class="app-page" id="pg-swap">
-  <div class="ph"><div><div class="eyebrow">Swap</div><h1>Any token, sharpest route.</h1><p>Every quote is priced across the DEXs and aggregators LI.FI connects, and the best route is sent to your wallet to sign. Halcyon adds no fee.</p></div>
+  <div class="ph"><div><div class="eyebrow">Swap</div><h1>Swaps that shop around first.</h1><p>We ask LI.FI for every route on the chain you pick and show you the best few. Your wallet signs the one you choose. We don't add a fee.</p></div>
     <div class="kpis"><div class="kpi"><span>Chains</span><b>5</b><small class="q">Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><div class="kpi"><span>Liquidity sources</span><b id="swVenues">—</b><small class="q">DEXs and aggregators</small></div><div class="kpi"><span>Halcyon fee</span><b>0%</b><small class="q">you pay only network gas</small></div><div class="kpi"><span>Your swaps</span><b id="swCount">—</b><small class="q">from this browser</small></div></div></div>
 
   <div class="swwrap">
@@ -1345,7 +1388,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   <div class="blk"><h2>Your swaps.</h2><p class="lead">Swaps sent from this browser, with a link to follow each transaction on-chain.</p>
     <div class="pn tw"><table class="t" id="recentSw"></table></div></div>
 
-  <div class="blk"><h2>How a swap works.</h2><p class="lead">A single pool rarely holds the best price for size. Halcyon asks LI.FI for every route, and you sign the best one.</p>
+  <div class="blk"><h2>How a swap works.</h2><p class="lead">One pool rarely has the best price at size, which is the whole reason routing exists.</p>
     <div class="steps"><div><h4>Quote everywhere</h4><p>DEXs and aggregators with liquidity for the pair are priced at your exact size, refreshed every 20 seconds.</p></div><div><h4>Approve once</h4><p>The first time you sell a token, your wallet asks to approve exactly the amount you swap. Nothing more.</p></div><div><h4>Protect the fill</h4><p>Minimum received is enforced on-chain. If the market moves too far, it reverts.</p></div><div><h4>Settle on-chain</h4><p>Tokens go from your wallet to the route contract and back to your wallet in one transaction.</p></div></div></div>
 
   <div class="blk"><h2>Questions.</h2>
@@ -1358,182 +1401,52 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 </section>
 
 <!-- ================= OTC ================= -->
-<section class="app-page soonpg" id="pg-otc">
-  <div class="soon"><b>Coming soon</b><span>OTC escrow is being built. Live prices come from the market; the offers and fills below are examples. Posting and filling open once the escrow contract is audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
-  <div class="ph"><div><div class="eyebrow">OTC</div><h1>Name your price.</h1><p>Sell or buy any amount of any token at a fixed price. Escrowed until filled, settled in one transaction.</p></div>
-    <div class="kpis"><div class="kpi"><span>24h volume</span><b>$1.24M</b><small class="up">+8.1%</small></div><div class="kpi"><span>Open offers</span><b id="otcOpen">186</b><small class="q">across 23 tokens</small></div><div class="kpi"><span>Avg. premium</span><b>+3.8%</b><small class="q">sell side</small></div><div class="kpi"><span>Settled (30d)</span><b>2,412</b><small class="q">trades</small></div></div></div>
-
-  <div class="otcgrid">
-    <div class="g">
-      <div class="pn">
-        <div class="hd"><div class="chips" id="otcTok"></div><div class="tabs2 sm" id="otcSide"><button class="on" data-s="sell">Sell offers</button><button data-s="buy">Buy requests</button></div></div>
-        <div class="tw"><table class="t" id="otcTbl"></table></div>
-      </div>
-      <div class="pn">
-        <div class="hd"><h3>Offer ladder</h3><small id="ladderTx">Distribution around market price</small></div>
-        <div class="ch ladder" id="ladder"><div class="tip" id="ladTip"></div></div>
-      </div>
-    </div>
-    <div class="pn" id="otcForm">
-      <div class="hd"><h3>Create offer</h3></div>
-      <div class="tabs2" id="ofSide" style="margin-bottom:12px"><button class="on" data-s="sell" style="flex:1">Sell</button><button data-s="buy" style="flex:1">Buy</button></div>
-      <label class="inp s"><span class="lb"><span>Token</span><span>Market <span id="ofMkt" class="num gold">—</span></span></span><span class="rw"><select id="ofTok"></select></span></label>
-      <label class="inp s" style="margin-top:8px"><span class="lb"><span>Amount</span><span>Balance <span id="ofBal" class="num">—</span></span></span><span class="rw"><input id="ofAmt" value="2500" inputmode="decimal"></span></label>
-      <label class="inp s" style="margin-top:8px"><span class="lb"><span>Price per token</span><span id="ofPrem" class="gold">—</span></span><span class="rw"><input id="ofPx" inputmode="decimal"><span class="sx">USDC</span></span></label>
-      <div class="prem" id="premChips"><button class="chip2" data-p="-5">−5%</button><button class="chip2" data-p="0">Market</button><button class="chip2 on" data-p="5">+5%</button><button class="chip2" data-p="10">+10%</button></div>
-      <p style="font-size:13px;color:var(--mist);margin:14px 0 6px">Expires in</p>
-      <div class="tabs2" id="ofExp"><button data-e="1" style="flex:1">1 day</button><button class="on" data-e="7" style="flex:1">7 days</button><button data-e="30" style="flex:1">30 days</button></div>
-      <div class="swl" style="margin-top:10px"><span>Allow partial fills</span><button class="sw on" id="ofPart" aria-label="Partial fills"></button></div>
-      <div class="kv2" style="margin-top:8px">
-        <div class="r"><span>Total value</span><b class="num" id="ofTot">—</b></div>
-        <div class="r"><span>Fee on fill (0.10%)</span><b class="num" id="ofFee">—</b></div>
-        <div class="r"><span id="ofRecL">You receive</span><b class="num" id="ofRec">—</b></div>
-      </div>
-      <button class="btn" id="ofPost" style="margin-top:14px">Post offer</button>
-      <p style="font-size:12px;color:var(--quiet);margin-top:10px">Tokens move to escrow when posted. Cancel at any time to get them back.</p>
-    </div>
+<section class="app-page soonpg pvpg" id="pg-otc">
+  <div class="pv">
+    <div class="pv-hd"><div class="eyebrow">OTC <i>· preview</i></div><h1>Big trades,<br>off the book.</h1></div>
+    <div class="pv-lede"><p>Some trades are too large for the order book. You post a size and a price, the tokens sit in escrow, and a buyer fills all or part of it. Nobody has to trust anybody.</p>
+      <p class="pv-wait"><span>Not live.</span> Waiting on: An escrow contract, and an audit of it.</p></div>
+    <h2 class="pv-sub">How it will work</h2>
+    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Post</h4><p>Choose a token, an amount and a price. The tokens move from your wallet into the escrow contract.</p></div></li><li><span class="n">02</span><div><h4>Wait</h4><p>The offer sits at your price until it fills, expires or you cancel. The market can do what it likes.</p></div></li><li><span class="n">03</span><div><h4>Fill</h4><p>A buyer sends USDC and receives the tokens in the same transaction. They can take a slice or the lot.</p></div></li><li><span class="n">04</span><div><h4>Cancel</h4><p>Whatever is left goes back to your wallet. No fee to post, none to cancel.</p></div></li></ol>
+    <div class="pv-notes"><div><h4>What it won't do</h4><p>Match you with anyone. There is no desk, no chat and no broker. You set a price and wait.</p></div><div><h4>Who it's for</h4><p>Teams vesting tokens, funds rebalancing, anyone who has watched a market order eat through a thin book.</p></div></div>
+    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
   </div>
-
-  <div class="blk"><h2>Your offers.</h2><p class="lead">Track fills in real time. Cancelled offers return tokens to your wallet straight away.</p>
-    <div class="pn tw" id="myOffers"></div></div>
-
-  <div class="blk"><h2>How escrow works.</h2><p class="lead">Neither side ever has to trust the other.</p>
-    <div class="steps"><div><h4>Post</h4><p>Your tokens move into a contract that can only release them on the terms you set.</p></div><div><h4>Wait</h4><p>The offer stays at your price, whatever the market does, until it expires.</p></div><div><h4>Fill</h4><p>A buyer takes all of it or part of it. Payment and tokens swap atomically.</p></div><div><h4>Cancel</h4><p>Change your mind? Cancel and the remaining tokens return in the same block.</p></div></div></div>
-
-  <div class="blk"><h2>Recent fills.</h2><div class="pn tw"><table class="t" id="otcFills"></table></div></div>
 </section>
-
 <!-- ================= BORROW ================= -->
-<section class="app-page soonpg" id="pg-borrow">
-  <div class="soon"><b>Coming soon</b><span>Lending is being built. Collateral prices are live; rates, offers and loans below are examples. Borrowing opens once the lending contracts are audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
-  <div class="ph"><div><div class="eyebrow">Borrow</div><h1>Liquidity without selling.</h1><p>Lock tokens or an open perp position and draw USDC. Choose a flexible rate from the pool or a fixed rate from lenders.</p></div>
-    <div class="kpis"><div class="kpi"><span>Total borrowed</span><b>$4.82M</b><small class="up">+3.2% 7d</small></div><div class="kpi"><span>Pool available</span><b>$1.37M</b><small class="q">USDC</small></div><div class="kpi"><span>Flexible rate</span><b>6.54%</b><small class="q">APR, variable</small></div><div class="kpi"><span>Fixed offers</span><b>7.90%+</b><small class="q">7 to 90 days</small></div></div></div>
-
-  <div class="bwrap">
-    <div class="pn">
-      <div class="hd"><h3>New loan</h3><div class="tabs2" id="bMode"><button class="on" data-m="flex">Flexible</button><button data-m="fixed">Fixed</button></div></div>
-      <label class="inp"><span class="lb"><span>Collateral</span><span>Balance <span id="bBal" class="num">—</span> <span class="lnk" id="bMax">Max</span></span></span><span class="rw"><input id="bColl" value="250" inputmode="decimal"><select id="bTok" style="flex:none;width:auto;font-weight:600"></select></span><span class="lb" style="margin-top:4px"><span id="bCollUsd">—</span><span id="bColPx">—</span></span></label>
-      <label class="inp" style="margin-top:8px"><span class="lb"><span>Borrow</span><span>Max <span id="bMaxB" class="num">—</span></span></span><span class="rw"><input id="bAmt2" inputmode="decimal"><span class="tk"><span class="ic tkl lg-USDC" role="img" aria-label="USDC"></span> USDC</span></span></label>
-      <div class="levrow" style="margin-top:18px"><span>Loan to value</span><b id="bLtvTx">40.0%</b></div>
-      <input type="range" id="bLtv" min="1" max="75" step=".5" value="40" aria-label="Loan to value">
-      <div class="mk-ticks"><span>Safe</span><span>Moderate</span><span id="bMaxLtv">Max 75%</span></div>
-      <div id="bTermWrap" style="display:none;margin-top:16px"><p style="font-size:13px;color:var(--mist);margin-bottom:8px">Term</p><div class="tabs2" id="bTerm"><button data-d="7" style="flex:1">7 days</button><button class="on" data-d="30" style="flex:1">30 days</button><button data-d="90" style="flex:1">90 days</button></div></div>
-      <div class="kv2" style="margin-top:16px">
-        <div class="r"><span>Rate</span><b id="bRate">6.54% APR</b></div>
-        <div class="r"><span>Interest per 30 days</span><b class="num" id="bInt">—</b></div>
-        <div class="r"><span>Liquidation price</span><b class="num down" id="bLiq">—</b></div>
-        <div class="r"><span>Opening fee</span><b>None</b></div>
-      </div>
-      <button class="btn" id="bGo" style="margin-top:16px">Borrow</button>
-    </div>
-    <div class="g">
-      <div class="pn"><div class="hd"><h3>Loan health</h3><small id="bHealthTag" class="tag up">Healthy</small></div>
-        <div class="gauge2"><svg viewBox="0 0 260 150" id="bGauge"></svg><div class="hv num" id="bHv">2.10</div><div class="ghl">Health factor · liquidation below 1.00</div></div>
-        <div class="kv2"><div class="r"><span>Collateral price</span><b class="num" id="bPx">—</b></div><div class="r"><span>Price can fall</span><b class="num" id="bRoom">—</b></div></div>
-      </div>
-      <div class="pn"><div class="hd"><h3>Collateral stress test</h3><small>Your loan if the price moves</small></div><div class="ch liqch" id="bStress"><div class="tip" id="bTip"></div></div></div>
-    </div>
+<section class="app-page soonpg pvpg" id="pg-borrow">
+  <div class="pv">
+    <div class="pv-hd"><div class="eyebrow">Borrow <i>· preview</i></div><h1>Borrow USDC<br>against HYPE.</h1></div>
+    <div class="pv-lede"><p>Lock HYPE, take USDC, keep your exposure. Two ways to do it: a shared pool where the rate floats with demand, or a fixed loan from one lender until a set date.</p>
+      <p class="pv-wait"><span>Not live.</span> Waiting on: Lending contracts, an oracle setup we are happy with, and an audit.</p></div>
+    <h2 class="pv-sub">How it will work</h2>
+    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Lock</h4><p>HYPE goes into the lending contract as collateral. You still own it.</p></div></li><li><span class="n">02</span><div><h4>Borrow</h4><p>Draw USDC up to a limit set by the collateral's value and how easily it could be sold.</p></div></li><li><span class="n">03</span><div><h4>Watch</h4><p>Each loan has a liquidation price. If HYPE falls to it, enough collateral is sold to repay the loan.</p></div></li><li><span class="n">04</span><div><h4>Repay</h4><p>Pay back the USDC plus interest whenever you like, or by the end date on a fixed loan, and the HYPE comes back.</p></div></li></ol>
+    <div class="pv-notes"><div><h4>The risk</h4><p>A sharp drop can liquidate you while you sleep. Borrow well below the limit.</p></div><div><h4>Later, maybe</h4><p>Borrowing against an open perp position. It is the feature we want most and the hardest to get right.</p></div></div>
+    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
   </div>
-
-  <div class="blk"><h2>Collateral markets.</h2><p class="lead">Each asset has its own limits, set from on-chain liquidity and volatility.</p>
-    <div class="pn tw"><table class="t" id="collTbl"></table></div></div>
-
-  <div class="blk"><h2>Fixed-rate offers.</h2><p class="lead">Lenders post rates and terms. Take the best ones in a single click, or name your own.</p>
-    <div class="pn tw"><table class="t" id="lendTbl"></table></div></div>
-
-  <div class="blk"><h2>Your loans.</h2><div class="pn tw" id="myLoans"></div></div>
-
-  <div class="blk"><h2>How liquidation works.</h2><p class="lead">Know the line before you get near it.</p>
-    <div class="steps"><div><h4>Health factor</h4><p>Collateral value × liquidation threshold ÷ debt. Above 1.00 the loan is safe.</p></div><div><h4>Warning zone</h4><p>Below 1.20 you are alerted. Add collateral or repay a part to move back up.</p></div><div><h4>Liquidation</h4><p>At 1.00, collateral is sold just enough to repay debt plus a 5% penalty.</p></div><div><h4>Positions too</h4><p>Perp positions used as collateral are reduced on the book before anything else.</p></div></div></div>
-  <div class="blk note2"><b>Risk</b><span>Borrowing against a volatile asset can end in liquidation if its price falls. Rates and loans on this page are examples until lending goes live.</span></div>
 </section>
-
 <!-- ================= EARN ================= -->
-<section class="app-page soonpg" id="pg-earn">
-  <div class="soon"><b>Coming soon</b><span>The Halcyon Vault is being built. Yield figures and borrower requests below are examples. Deposits open once the vault contract is audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
-  <div class="ph"><div><div class="eyebrow">Earn</div><h1>Yield from real borrowers.</h1><p>Supply USDC to the Halcyon Vault for a flexible rate, or lend to one borrower at your own fixed rate.</p></div>
-    <div class="kpis"><div class="kpi"><span>Vault deposits</span><b>$6.21M</b><small class="up">+5.6% 30d</small></div><div class="kpi"><span>Current APY</span><b class="gold">4.33%</b><small class="q">after fee</small></div><div class="kpi"><span>30-day average</span><b>4.12%</b><small class="q">APY</small></div><div class="kpi"><span>Safety fund</span><b>$38.4K</b><small class="q">first-loss</small></div></div></div>
-
-  <div class="ewrap">
-    <div class="g">
-      <div class="pn"><div class="hd"><h3>Halcyon Vault</h3><div class="tabs2 sm" id="eMetric"><button class="on" data-m="apy">APY</button><button data-m="tvl">Deposits</button></div></div>
-        <div class="ch apych" id="eChart"><div class="tip" id="eTip"></div></div></div>
-      <div class="g g2">
-        <div class="pn"><div class="hd"><h3>Where it is lent</h3></div><div class="donut"><svg viewBox="0 0 120 120" id="eDonut"></svg><ul id="eLegend"></ul></div></div>
-        <div class="pn"><div class="hd"><h3>Utilization</h3><small>Target 80%</small></div><p class="proj num" style="color:var(--pearl)">74%</p><div class="meter" style="margin:12px 0 14px"><i style="width:74%"></i></div>
-          <div class="kv2"><div class="r"><span>Borrowed</span><b>$4.60M</b></div><div class="r"><span>Free to withdraw</span><b>$1.61M</b></div></div></div>
-      </div>
-    </div>
-    <div class="pn">
-      <div class="tabs2" id="eSide" style="margin-bottom:14px"><button class="on" data-s="dep" style="flex:1">Deposit</button><button data-s="wd" style="flex:1">Withdraw</button></div>
-      <label class="inp"><span class="lb"><span id="eLb">Deposit</span><span>Balance <span id="eBal" class="num">—</span> <span class="lnk" id="eMax">Max</span></span></span><span class="rw"><input id="eAmt" value="2000" inputmode="decimal"><span class="tk"><span class="ic tkl lg-USDC" role="img" aria-label="USDC"></span> USDC</span></span></label>
-      <div class="levrow" style="margin-top:18px"><span>Projection period</span><b id="ePerTx">12 months</b></div>
-      <input type="range" id="ePer" min="1" max="36" value="12" aria-label="Months">
-      <div style="margin:20px 0 6px;font-size:13px;color:var(--mist)">Estimated earnings</div>
-      <div class="proj num" id="eProj">$88.34</div>
-      <div class="ch" id="eProjCh" style="height:110px;margin:10px 0"></div>
-      <div class="kv2"><div class="r"><span>APY (after 10% fee)</span><b class="gold">4.33%</b></div><div class="r"><span>Your vault balance</span><b class="num" id="eMine">$0.00</b></div><div class="r"><span>Withdraw</span><b>Any time, while USDC is free</b></div></div>
-      <button class="btn" id="eGo" style="margin-top:16px">Deposit</button>
-    </div>
+<section class="app-page soonpg pvpg" id="pg-earn">
+  <div class="pv">
+    <div class="pv-hd"><div class="eyebrow">Earn <i>· preview</i></div><h1>The other side<br>of a loan.</h1></div>
+    <div class="pv-lede"><p>Borrowers pay interest, and that interest goes to whoever lent the USDC. You will be able to lend through a shared vault, or directly to one borrower at your own fixed rate.</p>
+      <p class="pv-wait"><span>Not live.</span> Waiting on: The same lending contracts as Borrow. Earn ships when Borrow does.</p></div>
+    <h2 class="pv-sub">How it will work</h2>
+    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Deposit</h4><p>Put USDC into the vault, or post an offer with your own rate and end date.</p></div></li><li><span class="n">02</span><div><h4>Lend</h4><p>Borrowers draw from it against collateral worth more than the loan.</p></div></li><li><span class="n">03</span><div><h4>Collect</h4><p>Interest builds up block by block, at a rate set by how much is borrowed.</p></div></li><li><span class="n">04</span><div><h4>Withdraw</h4><p>Take it out whenever the USDC isn't lent out. Fixed loans pay back on their end date.</p></div></li></ol>
+    <div class="pv-notes"><div><h4>Where the yield comes from</h4><p>Interest. That's all. No emissions and no points dressed up as yield.</p></div><div><h4>The risk</h4><p>If collateral crashes faster than it can be sold, lenders can lose part of their deposit.</p></div></div>
+    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
   </div>
-
-  <div class="blk"><h2>Lend at your rate.</h2><p class="lead">Fill a borrower's request directly. Every loan is backed by escrowed collateral worth more than the loan.</p>
-    <div class="pn tw"><table class="t" id="reqTbl"></table></div></div>
-
-  <div class="blk"><h2>Where the yield comes from.</h2><p class="lead">Only interest. No emissions, no rehypothecation.</p>
-    <div class="steps"><div><h4>Deposit</h4><p>USDC enters the vault and is available to borrowers in each pool.</p></div><div><h4>Borrowers pay</h4><p>Interest accrues every block on what is lent, at a rate set by demand.</p></div><div><h4>Fee &amp; buffer</h4><p>10% goes to Halcyon; part funds the safety fund that absorbs bad debt first.</p></div><div><h4>Compound</h4><p>Your share grows automatically. Withdraw whenever USDC is free.</p></div></div></div>
-  <div class="blk"><h2>Questions.</h2><div class="acc">
-    <details open><summary>Can I lose money?</summary><p>Loans are overcollateralised and liquidated early, and the safety fund absorbs shortfalls first. A sudden crash beyond both could still cause losses.</p></details>
-    <details><summary>Why can a withdrawal wait?</summary><p>If nearly all USDC is lent out, withdrawals wait until borrowers repay or rates rise to attract repayment. This is rare and usually short.</p></details>
-    <details><summary>Fixed or flexible?</summary><p>Flexible suits money you might need soon. Fixed lending locks a known rate until a date, usually higher than the vault.</p></details></div></div>
 </section>
-
 <!-- ================= REWARDS ================= -->
-<section class="app-page soonpg" id="pg-rewards">
-  <div class="soon"><b>Coming soon</b><span>Season 1 has not started. Points, ranks and referrals below show how the programme will look. Trading on Perps and Swap today does not earn points yet.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
-  <div class="rhero">
-    <div class="sun2"></div>
-    <div>
-      <div class="eyebrow" style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--light)">Season 1 · Week 9 of 12</div>
-      <div class="pts2 num" id="rPts" style="margin-top:14px">0</div>
-      <p style="color:var(--body);margin-top:6px">points · rank <b style="color:var(--pearl)">#37</b> of 2,914 · top 1.3%</p>
-      <div class="meter" style="margin-top:22px;max-width:440px"><i style="width:75%"></i></div>
-      <p style="font-size:13px;color:var(--mist);margin-top:8px">Season ends in 3 weeks. Points convert at season close.</p>
-    </div>
-    <div>
-      <p style="font-size:14px;color:var(--mist)">Next drop · Friday 12:00 UTC</p>
-      <div class="cd" id="rCd"><div><b>0</b><small>Days</small></div><div><b>0</b><small>Hours</small></div><div><b>0</b><small>Min</small></div><div><b>0</b><small>Sec</small></div></div>
-      <div class="kv2" style="margin-top:18px"><div class="r"><span>Last drop</span><b class="up">+22,900</b></div><div class="r"><span>Estimated this week</span><b class="gold" id="rEst">+24,180</b></div><div class="r"><span>Referral bonus included</span><b>+3,120</b></div></div>
-    </div>
+<section class="app-page soonpg pvpg" id="pg-rewards">
+  <div class="pv">
+    <div class="pv-hd"><div class="eyebrow">Rewards <i>· preview</i></div><h1>Points,<br>eventually.</h1></div>
+    <div class="pv-lede"><p>There is no points program and no token. This page exists because people ask. If that changes, the rules will be written here before anything starts, not after.</p>
+      <p class="pv-wait"><span>Not live.</span> Waiting on: A decision. We would rather not run a program than run a bad one.</p></div>
+    <h2 class="pv-sub">How it will work</h2>
+    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Use it</h4><p>Trade perps and swap. That's the only thing worth doing right now.</p></div></li><li><span class="n">02</span><div><h4>Rules first</h4><p>If a program starts, how points are earned goes up on this page first.</p></div></li><li><span class="n">03</span><div><h4>No retro surprises</h4><p>We won't quietly score past activity under rules nobody could read.</p></div></li><li><span class="n">04</span><div><h4>Referrals</h4><p>If there are referrals, they will share fees Halcyon actually earns. Today that is zero.</p></div></li></ol>
+    <div class="pv-notes"><div><h4>What we won't do</h4><p>Sell points, promise a token, or ask you to farm anything.</p></div><div><h4>Why the page exists</h4><p>Because "is there a points program?" is the most common question we get. The answer is no.</p></div></div>
+    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
   </div>
-
-  <div class="g g2" style="margin-top:18px">
-    <div class="pn"><div class="hd"><h3>Weekly points</h3><small>Last 12 drops</small></div><div class="ch wkch" id="rWeek"><div class="tip" id="rTip"></div></div></div>
-    <div class="pn"><div class="hd"><h3>By product</h3><small>This season</small></div><ul class="brk" id="rBrk"></ul></div>
-  </div>
-
-  <div class="blk"><h2>How you earn.</h2><p class="lead">Every product counts. Points are calculated on Thursday and credited every Friday at 12:00 UTC.</p>
-    <div class="pn tw"><table class="t"><thead><tr><th>Action</th><th>Points</th><th>Boost</th><th>Notes</th></tr></thead><tbody>
-      <tr><td><span class="nm">Trade perps</span></td><td>10 per $1,000 volume</td><td><span class="tag gd">×1.5 maker</span></td><td class="q">Maker orders count more</td></tr>
-      <tr><td><span class="nm">Swap</span></td><td>15 per $1,000 swapped</td><td><span class="tag mu">—</span></td><td class="q">All routes count</td></tr>
-      <tr><td><span class="nm">OTC</span></td><td>20 per $1,000 filled</td><td><span class="tag gd">Both sides</span></td><td class="q">Seller and buyer earn</td></tr>
-      <tr><td><span class="nm">Borrow</span></td><td>2 per $100 per day</td><td><span class="tag gd">×1.25 fixed</span></td><td class="q">Based on average debt</td></tr>
-      <tr><td><span class="nm">Earn</span></td><td>3 per $100 per day</td><td><span class="tag gd">×1.25 fixed</span></td><td class="q">Based on average deposit</td></tr>
-      <tr><td><span class="nm">Referrals</span></td><td>Tier bonus on friends' points</td><td><span class="tag gd">Up to 25%</span></td><td class="q">Never reduces theirs</td></tr></tbody></table></div></div>
-
-  <div class="blk g g2">
-    <div class="pn">
-      <div class="hd"><h3>Your referral code</h3><small>14 active friends</small></div>
-      <div class="codebox"><b>KINGFISHER</b><button class="sbtn gd" id="cpCode">Copy</button></div>
-      <div class="codebox" style="margin-top:8px;box-shadow:none"><span style="flex:1;font-size:14px;color:var(--body);overflow:hidden;text-overflow:ellipsis">halcyon.app/join/KINGFISHER</span><button class="sbtn" id="cpLink">Copy link</button></div>
-      <div class="tierbar"><div class="done">Dawn<b>10%</b>1+ friend</div><div class="on done">Noon<b>15%</b>10+ friends</div><div>Dusk<b>25%</b>25+ friends</div></div>
-      <div class="levrow" style="margin:10px 0 8px"><span>Progress to Dusk</span><b>14 / 25</b></div><div class="meter"><i style="width:56%"></i></div>
-      <div class="kv2" style="margin-top:14px"><div class="r"><span>Share of friends' fees</span><b>15%</b></div><div class="r"><span>Bonus on friends' points</span><b>15%</b></div><div class="r"><span>Earned to date</span><b class="gold">$1,284.37</b></div></div>
-    </div>
-    <div class="pn tw"><div class="hd"><h3>Friends</h3><small>Last 30 days</small></div><table class="t" id="friendsTbl"></table></div>
-  </div>
-
-  <div class="blk"><h2>Leaderboard.</h2><p class="lead">Season 1 standings, updated with every drop.</p><div class="pn tw"><table class="t" id="lbTbl"></table></div></div>
 </section>
 </div>
 
@@ -1550,16 +1463,16 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
         <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent project. Borrowing against a token can end in liquidation if its price falls. Perps trade on Hyperliquid and swaps route through LI.FI; figures in the illustrations on this page are examples.</p>
+    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live, and the numbers shown for them are made up.</p>
   </div>
 </footer></div>
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 45873, "ch": 5.798, "v": 45885427956}, "ETH": {"p": 1430.53, "ch": 7.489, "v": 16142214449}, "USDC": {"p": 1, "ch": 0.001, "v": 14876036016}, "SOL": {"p": 60.75, "ch": 7.35, "v": 4493884667}, "HYPE": {"p": 62.23, "ch": 4.956, "v": 1015166782}, "ARB": {"p": 0.10929, "ch": 8.179, "v": 124129394}, "KITE": {"p": 0.091476, "ch": -6.857, "v": 11571689}, "PURR": {"p": 0.059065, "ch": -6.447, "v": 866874}, "DRIFT": {"p": 0.0072524, "ch": 11.631, "v": 2052774}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 46143, "ch": 7.7, "v": 44424497989}, "ETH": {"p": 1433.59, "ch": 8.417, "v": 16003732461}, "USDC": {"p": 1, "ch": 0.008, "v": 14856324198}, "SOL": {"p": 60.94, "ch": 8.646, "v": 4532196048}, "HYPE": {"p": 62.53, "ch": 6.698, "v": 1003152774}, "ARB": {"p": 0.110234, "ch": 10.263, "v": 123567336}, "KITE": {"p": 0.091989, "ch": -6.813, "v": 11840346}, "PURR": {"p": 0.059328, "ch": -4.413, "v": 866081}, "DRIFT": {"p": 0.00729067, "ch": 14.866, "v": 2036947}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796597218125;
+  window.HPRICE_AT = 1796599132396;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -1745,8 +1658,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       var ip = clamp((now - s.t0) / 3000, 0, 1), e = 1 - Math.pow(1 - ip, 3);   // 3s sunrise on load
       ptr.x += (ptr.tx - ptr.x) * .04; ptr.y += (ptr.ty - ptr.y) * .04;
       s.shift = ptr.x * .014;
-      s.elev = 2.1 - 1.4 * e - 1.9 * heroP - ptr.y * .12;                       // rises as you scroll
-      s.day = .4 * heroP; s.star = .6 * heroP;
+      s.elev = 2.1 + (window.HSKY || 0) - 1.4 * e - 1.9 * heroP - ptr.y * .12;                       // rises as you scroll
+      s.day = .4 * heroP; s.star = Math.max(.6 * heroP, window.HSTAR || 0);
     }
   });
   var accScene = acc && makeScene($('.scene', acc), {
@@ -1906,7 +1819,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#oval').textContent = '$' + fmt(val, 2);
     $('#marg').textContent = '$' + fmt(val / lev, 2);
     $('#fee1').textContent = '$' + fmt(val * .00045, 2);
-    $('#fee2').textContent = '$' + fmt(val * .00015, 2);
+    $('#fee2').textContent = '$0.00';
   }
   if (size) {
     size.addEventListener('input', ticket); ticket();
@@ -2133,7 +2046,24 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function cur() { return P.byName[P.coin]; }
   function pxOf(m) { var mid = P.mids[m.name]; return mid ? +mid : +(m.midPx || m.markPx); }
   function chOf(m) { var p = pxOf(m), o = +m.prevDayPx; return o ? (p / o - 1) * 100 : 0; }
-  function errMsg(e) { var s = (e && (e.shortMessage || e.message)) || String(e); return s.replace(/^.*?Error:\s*/, '').slice(0, 180); }
+  // turn library and API errors into something a person can act on
+  var ERRS = [
+    [/user (rejected|denied)|rejected the request|denied transaction|cancelled|canceled/i, 'You cancelled it in your wallet.'],
+    [/must deposit before performing actions/i, 'Your Hyperliquid account has no USDC yet. Deposit on Hyperliquid first, then come back.'],
+    [/minimum value of \$?10/i, 'Hyperliquid\'s minimum order is $10. Make it a bit bigger.'],
+    [/insufficient margin/i, 'Not enough free margin for that size. Lower the size or the leverage.'],
+    [/reduce only order would increase position/i, 'Reduce-only is on, but this order would make the position bigger.'],
+    [/price too far from oracle|badalopx|post only order would have immediately matched/i, 'That price would cross the book. Move it away from the mid, or turn off post-only.'],
+    [/insufficient funds for gas|exceeds the balance|insufficient funds/i, 'Not enough of the native token to pay for gas.'],
+    [/no route|no available quotes|none of the available routes/i, 'No route for this pair and size. Try a different amount, or another chain.'],
+    [/failed to fetch|networkerror|timeout|timed out|load failed/i, 'Couldn\'t reach the server. Check your connection and try again.'],
+    [/chain.*not (added|configured|supported)|unrecognized chain/i, 'Your wallet doesn\'t know this network yet. Approve adding it and try again.']
+  ];
+  function errMsg(e) {
+    var s = (e && (e.shortMessage || e.message)) || String(e);
+    for (var i = 0; i < ERRS.length; i++) if (ERRS[i][0].test(s)) return ERRS[i][1];
+    return s.replace(/^.*?Error:\s*/, '').slice(0, 180);
+  }
 
   async function loadMarkets() {
     var list = await hl().marketsSnapshot();
@@ -2322,11 +2252,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function header() {
     var m = cur(); if (!m) return;
     var p = pxOf(m), d = dec(p), ch = chOf(m), el = $('#pPx'), f = +m.funding * 100;
-    var prev = num(el.textContent); el.textContent = fmt(p, d);
-    if (prev && prev !== num(el.textContent)) { el.style.color = num(el.textContent) > prev ? '#7FDDB0' : '#FF9A90'; setTimeout(function () { el.style.color = ''; }, 500); }
+    el.textContent = fmt(p, d); if (window.HFlash) HFlash(el, +p);
     $('#pairNm').textContent = m.name + '-USD'; $('#pairIc').innerHTML = ic(m.name);
     $('#pCh').textContent = pct(ch); $('#pCh').className = ch >= 0 ? 'up' : 'down';
-    $('#pMark').textContent = fmt(+m.markPx, d); $('#pOracle').textContent = fmt(+m.oraclePx, d);
+    $('#pMark').textContent = fmt(+m.markPx, d); if (window.HFlash) HFlash($('#pMark'), +m.markPx); $('#pOracle').textContent = fmt(+m.oraclePx, d);
     $('#pVol').textContent = compact(+m.dayNtlVlm); $('#pOi').textContent = compact(+m.openInterest * p);
     $('#pFund').textContent = (f >= 0 ? '+' : '') + f.toFixed(4) + '%'; $('#pFund').className = f >= 0 ? 'up' : 'down';
     var mx = m.maxLeverage; $('#levIn').max = mx; if (P.lev > mx) { P.lev = mx; $('#levIn').value = mx; }
@@ -2386,6 +2315,19 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     tabs($('#tfTabs'), function (b) { P.tf = b.dataset.tf; P.cs = []; drawCandles(); loadCandles(); subscribeCoin(); });
     tabs($('#bookTabs'), function (b) { var t = b.dataset.b === 'trades'; $('#bookView').style.display = t ? 'none' : ''; $('#tradesView').style.display = t ? '' : 'none'; if (t) renderTrades(); });
     $$('.tk2 .sd').forEach(function (b) { b.addEventListener('click', function () { $$('.tk2 .sd').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); P.side = b.dataset.sd; summary(); }); });
+    // keyboard: B/S side, M/L/T order type, / size, Esc leaves a field
+    document.addEventListener('keydown', function (e) {
+      var pg = $('#pg-perps'); if (!pg || !pg.classList.contains('on') || pg.offsetParent === null) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      if (e.key === 'Escape') { if (typing) t.blur(); return; }
+      if (typing) return;
+      var k = e.key.toLowerCase(), b = null;
+      if (k === 'b') b = $('[data-sd="long"]'); else if (k === 's') b = $('[data-sd="short"]');
+      else if (k === 'm' || k === 'l' || k === 't') b = $('#otype [data-o="' + ({ m: 'market', l: 'limit', t: 'stop' })[k] + '"]');
+      else if (k === '/') { e.preventDefault(); $('#szIn').focus(); $('#szIn').select(); return; }
+      if (b) { e.preventDefault(); b.click(); }
+    });
     tabs($('#otype'), function (b) { P.ot = b.dataset.o; $('#limWrap').style.display = P.ot === 'market' ? 'none' : ''; $('#limLb').textContent = P.ot === 'limit' ? 'Limit price' : 'Trigger price'; if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     $('#useMid').addEventListener('click', function () { if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     var syncPct = function () { var mxs = freeMargin() * P.lev; $('#szPct').value = mxs ? clamp(num($('#szIn').value) / mxs * 100, 0, 100) : 0; rangeFill($('#szPct')); };
@@ -2672,7 +2614,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       if (this.dataset.act === 'connect') return connectWallet();
       if (!S.q || S.busy) return;
       S.busy = 'Preparing…'; renderSwap();
-      doSwap().catch(function (e) { console.error(e); toast(/denied|rejected/i.test(errMsg(e)) ? 'Cancelled in wallet' : errMsg(e)); })
+      doSwap().catch(function (e) { console.error(e); toast(errMsg(e)); })
         .finally(function () { S.busy = false; loadBalances(); requote(true); });
     });
     drawers.swap = function () { renderSwap(); swChart(); };
@@ -2681,321 +2623,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     renderRecent(); setChain(42161);
   }
 
-  /* =====================================================================
-     OTC
-     ===================================================================== */
-  var OT = ['KITE', 'HYPE', 'ETH', 'DRIFT', 'SOL', 'PURR'];
-  var O = { tok: 'All', side: 'sell', offers: [], mine: [], fills: [], ofSide: 'sell', exp: 7 };
-  function initOtcData() {
-    var r = seedRng(303), id = 1;
-    OT.forEach(function (t) {
-      for (var i = 0; i < 6; i++) { var prem = 1 + r() * 11, usdv = 800 + Math.pow(r(), 2) * 90000; O.offers.push({ id: id++, t: t, side: 'sell', px: T[t].p * (1 + prem / 100), amt: usdv / T[t].p, filled: Math.floor(r() * 4) * 15, exp: 1 + Math.floor(r() * 29), mk: addr(r), part: r() > .2 }); }
-      for (i = 0; i < 4; i++) { prem = 1 + r() * 9; usdv = 500 + Math.pow(r(), 2) * 60000; O.offers.push({ id: id++, t: t, side: 'buy', px: T[t].p * (1 - prem / 100), amt: usdv / T[t].p, filled: Math.floor(r() * 3) * 10, exp: 1 + Math.floor(r() * 29), mk: addr(r), part: true }); }
-    });
-    for (var k = 0; k < 8; k++) { var t = OT[Math.floor(r() * OT.length)], s = r() > .4 ? 'sell' : 'buy', pr = (s === 'sell' ? 1 : -1) * (1 + r() * 8), a = (300 + r() * 20000) / T[t].p; O.fills.push({ ago: 3 + k * 11, t: t, s: s, a: a, px: T[t].p * (1 + pr / 100) }); }
-  }
-  function otcTable() {
-    var list = O.offers.filter(function (o) { return o.side === O.side && (O.tok === 'All' || o.t === O.tok) && o.amt > 0; });
-    list.sort(function (a, b) { return O.side === 'sell' ? (a.px / T[a.t].p) - (b.px / T[b.t].p) : (b.px / T[b.t].p) - (a.px / T[a.t].p); });
-    $('#otcTbl').innerHTML = '<thead><tr><th>Token</th><th>Available</th><th>Price</th><th>vs market</th><th>Value</th><th>Filled</th><th>Expires</th><th>Maker</th><th></th></tr></thead><tbody>' + list.slice(0, 14).map(function (o) {
-      var pm = (o.px / T[o.t].p - 1) * 100;
-      return '<tr><td><span class="nm">' + ic(o.t) + o.t + '</span></td><td>' + fmt(o.amt, o.amt < 10 ? 3 : 0) + '</td><td>' + fmt(o.px, dec(o.px)) + '</td><td><span class="tag ' + (pm >= 0 ? 'gd' : 'up') + '">' + pct(pm, 1) + '</span></td><td>' + usd(o.amt * o.px, 0) + '</td><td><span class="fillbar"><i style="width:' + o.filled + '%"></i></span><span class="q">' + o.filled + '%</span></td><td class="q">' + o.exp + 'd</td><td class="q">' + o.mk + '</td><td><button class="sbtn gd" data-fill="' + o.id + '">' + (o.side === 'sell' ? 'Buy' : 'Sell') + '</button></td></tr>';
-    }).join('') + '</tbody>';
-    if (!list.length) $('#otcTbl').innerHTML = '<tr><td class="empty">No offers for this token yet. Be the first to post one.</td></tr>';
-    $('#otcOpen').textContent = O.offers.filter(function (o) { return o.amt > 0; }).length;
-  }
-  function ladder() {
-    var t = O.tok === 'All' ? 'KITE' : O.tok, box = $('#ladder'); if (!box.clientWidth) return;
-    $('#ladderTx').textContent = t + ' offers by price vs market';
-    var bins = []; for (var i = -12; i <= 12; i++) bins.push({ k: i, s: 0, b: 0 });
-    O.offers.forEach(function (o) { if (o.t !== t || o.amt <= 0) return; var pm = Math.round((o.px / T[t].p - 1) * 100); var b = bins[clamp(pm + 12, 0, 24)]; b[o.side === 'sell' ? 's' : 'b'] += o.amt * o.px; });
-    var m = mount(box), W = m.W, H = m.H, mx = 1; bins.forEach(function (b) { mx = Math.max(mx, b.s, b.b); });
-    var bw = (W - 20) / bins.length, out = '', base = H - 26;
-    bins.forEach(function (b, i) {
-      var v = b.s || b.b, h = v / mx * (base - 14), x = 10 + i * bw + bw * .15, col = b.s ? '#DCD5D9' : '#7FDDB0';
-      if (v) out += '<rect data-i="' + i + '" x="' + x + '" y="' + (base - h) + '" width="' + bw * .7 + '" height="' + h + '" rx="3" fill="' + col + '" opacity=".75" style="transform-origin:' + x + 'px ' + base + 'px;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1) ' + (i * 25) + 'ms"/>';
-      if (b.k % 4 === 0) out += '<text x="' + (x + bw * .35) + '" y="' + (H - 8) + '" fill="#9C93A3" font-size="11" text-anchor="middle">' + (b.k > 0 ? '+' : '') + b.k + '%</text>';
-    });
-    var mxp = 10 + 12 * bw + bw / 2;
-    out += '<line x1="' + mxp + '" x2="' + mxp + '" y1="4" y2="' + base + '" stroke="#F2A65A" stroke-width="2"/><text x="' + (mxp + 6) + '" y="14" fill="#F2A65A" font-size="11">Market ' + fmt(T[t].p, dec(T[t].p)) + '</text>';
-    m.s.innerHTML = out;
-    requestAnimationFrame(function () { $$('rect', m.s).forEach(function (r) { r.style.transform = 'scaleY(1)'; }); });
-    $$('rect', m.s).forEach(function (r) { r.addEventListener('mouseenter', function () { var b = bins[r.dataset.i]; tipAt($('#ladTip'), box, +r.getAttribute('x'), +r.getAttribute('y'), '<b>' + (b.k > 0 ? '+' : '') + b.k + '% vs market</b><br>' + (b.s ? 'Sell ' + usd(b.s, 0) : 'Buy ' + usd(b.b, 0))); }); r.addEventListener('mouseleave', function () { $('#ladTip').classList.remove('on'); }); });
-  }
-  function ofCalc() {
-    var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = '—';
-    var pm = (px / T[t].p - 1) * 100; $('#ofPrem').textContent = px ? pct(pm, 1) + ' vs market' : '—';
-    $('#ofTot').textContent = usd(a * px); $('#ofFee').textContent = usd(a * px * .001);
-    $('#ofRecL').textContent = sell ? 'You receive' : 'You receive'; $('#ofRec').textContent = sell ? usd(a * px * .999) + ' USDC' : fmt(a * .999, 2) + ' ' + t;
-    var bad = !a || !px || (sell ? a > T[t].bal : a * px > T.USDC.bal);
-    $('#ofPost').disabled = bad; $('#ofPost').textContent = bad && a && px ? 'Insufficient balance' : (sell ? 'Post sell offer' : 'Post buy request');
-  }
-  function setPrem(p) { var t = $('#ofTok').value, s = O.ofSide === 'sell' ? 1 : -1; $('#ofPx').value = (T[t].p * (1 + s * p / 100)).toFixed(dec(T[t].p)); ofCalc(); }
-  function myOffers() {
-    if (!O.mine.length) { $('#myOffers').innerHTML = '<div class="empty">You have no open offers. Create one with the form above.</div>'; return; }
-    $('#myOffers').innerHTML = '<table class="t"><thead><tr><th>Token</th><th>Side</th><th>Amount</th><th>Price</th><th>Filled</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>' + O.mine.map(function (o, i) {
-      return '<tr' + (o.n ? ' class="new"' : '') + '><td><span class="nm">' + ic(o.t) + o.t + '</span></td><td class="' + (o.side === 'sell' ? 'down' : 'up') + '">' + (o.side === 'sell' ? 'Sell' : 'Buy') + '</td><td>' + fmt(o.amt0, 2) + '</td><td>' + fmt(o.px, dec(o.px)) + '</td><td><span class="fillbar"><i style="width:' + o.filled + '%"></i></span>' + o.filled + '%</td><td class="q">' + o.exp + 'd</td><td><span class="tag ' + (o.filled >= 100 ? 'up' : o.cancel ? 'mu' : 'gd') + '">' + (o.filled >= 100 ? 'Filled' : o.cancel ? 'Cancelled' : 'Open') + '</span></td><td>' + (o.filled < 100 && !o.cancel ? '<button class="sbtn" data-cx="' + i + '">Cancel</button>' : '') + '</td></tr>';
-    }).join('') + '</tbody></table>';
-    O.mine.forEach(function (o) { o.n = false; });
-  }
-  function fillsTbl() {
-    $('#otcFills').innerHTML = '<thead><tr><th>Time</th><th>Token</th><th>Side</th><th>Amount</th><th>Price</th><th>vs market</th><th>Value</th></tr></thead><tbody>' + O.fills.slice(0, 10).map(function (f) {
-      var pm = (f.px / T[f.t].p - 1) * 100;
-      return '<tr' + (f.n ? ' class="new"' : '') + '><td class="q">' + (f.ago ? f.ago + 'm ago' : 'just now') + '</td><td><span class="nm">' + ic(f.t, 'sm') + f.t + '</span></td><td class="' + (f.s === 'sell' ? 'down' : 'up') + '">' + (f.s === 'sell' ? 'Sold' : 'Bought') + '</td><td>' + fmt(f.a, f.a < 10 ? 3 : 0) + '</td><td>' + fmt(f.px, dec(f.px)) + '</td><td>' + pct(pm, 1) + '</td><td>' + usd(f.a * f.px, 0) + '</td></tr>';
-    }).join('') + '</tbody>';
-    O.fills.forEach(function (f) { f.n = false; });
-  }
-  function initOtc() {
-    initOtcData();
-    $('#otcTok').innerHTML = ['All'].concat(OT).map(function (t, i) { return '<button class="chip2' + (i ? '' : ' on') + '" data-t="' + t + '">' + t + '</button>'; }).join('');
-    $$('#otcTok button').forEach(function (b) { b.addEventListener('click', function () { $$('#otcTok button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); O.tok = b.dataset.t; otcTable(); ladder(); if (O.tok !== 'All') { $('#ofTok').value = O.tok; setPrem(5); } }); });
-    tabs($('#otcSide'), function (b) { O.side = b.dataset.s; otcTable(); });
-    $('#ofTok').innerHTML = OT.map(function (t) { return '<option>' + t + '</option>'; }).join('');
-    tabs($('#ofSide'), function (b) { O.ofSide = b.dataset.s; setPrem(+onTab($('#premChips')).dataset.p || 0); });
-    $$('#premChips button').forEach(function (b) { b.addEventListener('click', function () { $$('#premChips button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); setPrem(+b.dataset.p); }); });
-    tabs($('#ofExp'), function (b) { O.exp = +b.dataset.e; });
-    $('#ofPart').addEventListener('click', function () { this.classList.toggle('on'); });
-    $('#ofTok').addEventListener('change', function () { setPrem(+onTab($('#premChips')).dataset.p); });
-    $('#ofAmt').addEventListener('input', ofCalc); $('#ofPx').addEventListener('input', function () { $$('#premChips button').forEach(function (x) { x.classList.remove('on'); }); ofCalc(); });
-    setPrem(5);
-    $('#ofPost').addEventListener('click', function () {
-      var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-      if (sell) T[t].bal -= a; else T.USDC.bal -= a * px;
-      var o = { t: t, side: O.ofSide, amt0: a, px: px, filled: 0, exp: O.exp, n: true };
-      O.mine.unshift(o); O.offers.push({ id: Date.now(), t: t, side: O.ofSide, px: px, amt: a, filled: 0, exp: O.exp, mk: '0x7a3f…c91e', part: $('#ofPart').classList.contains('on') });
-      toast((sell ? 'Sell offer' : 'Buy request') + ' posted. ' + fmt(a, 2) + ' ' + t + ' in escrow'); myOffers(); otcTable(); ladder(); ofCalc();
-      setTimeout(function () { if (o.cancel) return; o.filled = 35; toast('Your ' + t + ' offer was 35% filled'); myOffers(); }, 6000);
-      setTimeout(function () { if (o.cancel) return; o.filled = 100; toast('Your ' + t + ' offer is fully filled'); myOffers(); }, 14000);
-    });
-    $('#myOffers').addEventListener('click', function (e) { var i = e.target.dataset.cx; if (i == null) return; var o = O.mine[i]; o.cancel = true; var left = o.amt0 * (1 - o.filled / 100); if (o.side === 'sell') T[o.t].bal += left; else T.USDC.bal += left * o.px; toast('Offer cancelled. Remaining tokens returned'); myOffers(); ofCalc(); });
-    $('#otcTbl').addEventListener('click', function (e) {
-      var id = e.target.dataset.fill; if (!id) return;
-      var o = O.offers.filter(function (x) { return x.id == id; })[0], buy = o.side === 'sell';
-      var b = modal((buy ? 'Buy ' : 'Sell ') + o.t + ' OTC', '<div class="kv2" style="margin-bottom:14px"><div class="r"><span>Price</span><b>' + fmt(o.px, dec(o.px)) + ' USDC</b></div><div class="r"><span>vs market</span><b>' + pct((o.px / T[o.t].p - 1) * 100, 1) + '</b></div><div class="r"><span>Available</span><b>' + fmt(o.amt, 2) + ' ' + o.t + '</b></div><div class="r"><span>Maker</span><b>' + o.mk + '</b></div></div>' +
-        (o.part ? '<div class="levrow"><span>Amount</span><b id="fAmtTx">100%</b></div><input type="range" id="fAmt" min="5" max="100" value="100">' : '<p class="q" style="font-size:13px">This offer must be filled whole.</p>') +
-        '<div class="kv2" style="margin:14px 0"><div class="r"><span>' + (buy ? 'You pay' : 'You receive') + '</span><b id="fPay">—</b></div><div class="r"><span>' + (buy ? 'You receive' : 'You send') + '</span><b id="fGet">—</b></div><div class="r"><span>Fee (0.10%)</span><b id="fFee">—</b></div></div><button class="btn" id="fGo">Confirm</button>');
-      var calc = function () { var p = o.part ? +$('#fAmt', b).value : 100, a = o.amt * p / 100; if (o.part) { $('#fAmtTx', b).textContent = p + '% · ' + fmt(a, 2) + ' ' + o.t; rangeFill($('#fAmt', b)); } $('#fPay', b).textContent = usd(a * o.px); $('#fGet', b).textContent = fmt(a, 2) + ' ' + o.t; $('#fFee', b).textContent = usd(a * o.px * .001); return a; };
-      calc(); if (o.part) $('#fAmt', b).addEventListener('input', calc);
-      $('#fGo', b).addEventListener('click', function () {
-        var a = calc(); o.amt -= a; o.filled = Math.min(100, o.filled + Math.round(a / (a + o.amt) * (100 - o.filled)));
-        if (buy) { T[o.t].bal += a; T.USDC.bal -= a * o.px; } else { T[o.t].bal -= a; T.USDC.bal += a * o.px; }
-        O.fills.unshift({ ago: 0, t: o.t, s: buy ? 'buy' : 'sell', a: a, px: o.px, n: true });
-        closeModal(); toast('Settled: ' + fmt(a, 2) + ' ' + o.t + ' at ' + fmt(o.px, dec(o.px))); otcTable(); fillsTbl(); ladder(); ofCalc();
-      });
-    });
-    otcTable(); myOffers(); fillsTbl();
-    drawers.otc = ladder;
-  }
+  /* OTC, Borrow, Earn and Rewards are static preview pages: nothing to initialise. */
+  function noop() {}
 
-  /* =====================================================================
-     BORROW
-     ===================================================================== */
-  var C = {
-    HYPE: { maxL: 75, th: 80, rate: 6.54, pool: 860e3, util: 71 },
-    ETH: { maxL: 80, th: 85, rate: 5.2, pool: 310e3, util: 64 },
-    BTC: { maxL: 80, th: 86, rate: 4.9, pool: 120e3, util: 58 },
-    KITE: { maxL: 55, th: 65, rate: 8.1, pool: 54e3, util: 83 },
-    SOL: { maxL: 70, th: 78, rate: 6.1, pool: 26e3, util: 49 },
-    'HYPE-PERP': { maxL: 50, th: 60, rate: 7.2, pool: 0, util: 0, perp: true }
-  };
-  var B = { mode: 'flex', term: 30, loans: [{ c: 'HYPE', q: 300, debt: 7000, rate: 6.54, type: 'Flexible' }] };
-  var cpx = function (k) { return k === 'HYPE-PERP' ? T.HYPE.p : T[k].p; };
-  var cbal = function (k) { return k === 'HYPE-PERP' ? 10 : T[k].bal; };
-  function fixedRate(d) { return { 7: 7.6, 30: 8.2, 90: 8.9 }[d]; }
-  function bCalc(from) {
-    var k = $('#bTok').value, c = C[k], q = num($('#bColl').value), px = cpx(k), cu = q * px;
-    $('#bLtv').max = c.maxL; $('#bMaxLtv').textContent = 'Max ' + c.maxL + '%';
-    if (from === 'amt') { var a = num($('#bAmt2').value); $('#bLtv').value = cu ? clamp(a / cu * 100, 1, c.maxL) : 1; }
-    var ltv = +$('#bLtv').value, debt = from === 'amt' ? num($('#bAmt2').value) : cu * ltv / 100;
-    if (from !== 'amt') $('#bAmt2').value = Math.floor(debt);
-    rangeFill($('#bLtv')); $('#bLtvTx').textContent = ltv.toFixed(1) + '%';
-    $('#bBal').textContent = '—'; $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
-    $('#bMaxB').textContent = usd(cu * c.maxL / 100, 0);
-    var rate = B.mode === 'flex' ? c.rate : fixedRate(B.term), hf = debt ? cu * c.th / 100 / debt : 9.99, liq = debt ? debt / (q * c.th / 100) : 0;
-    $('#bRate').textContent = rate.toFixed(2) + '% APR ' + (B.mode === 'flex' ? 'variable' : 'fixed ' + B.term + 'd');
-    $('#bInt').textContent = usd(debt * rate / 100 * 30 / 365); $('#bLiq').textContent = debt ? usd(liq, dec(liq)) : '—';
-    $('#bPx').textContent = usd(px, dec(px)); $('#bRoom').textContent = debt ? '−' + ((1 - liq / px) * 100).toFixed(1) + '%' : '—';
-    var go = $('#bGo'), over = q > cbal(k) || ltv > c.maxL + .01;
-    go.disabled = !debt || over; go.textContent = over ? 'Not enough collateral' : 'Borrow ' + usd(debt, 0).replace('$', '') + ' USDC' + (B.mode === 'fixed' ? ' for ' + B.term + ' days' : '');
-    gauge(hf); stress(q, px, debt, c);
-  }
-  function gauge(hf) {
-    var g = $('#bGauge'), cx = 130, cy = 130, R = 110, f = clamp((hf - .8) / 2.2, 0, 1);
-    var arc = function (a0, a1, col) { var p0 = [cx - R * Math.cos(a0 * Math.PI), cy - R * Math.sin(a0 * Math.PI)], p1 = [cx - R * Math.cos(a1 * Math.PI), cy - R * Math.sin(a1 * Math.PI)]; return '<path d="M' + p0 + ' A' + R + ' ' + R + ' 0 0 1 ' + p1 + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round"/>'; };
-    if (!g.dataset.on) {
-      g.innerHTML = arc(0, .09, '#FF9A90') + arc(.12, .32, '#F2A65A') + arc(.35, 1, '#7FDDB0') + '<g id="ndl" style="transform-origin:130px 130px;transition:transform .7s cubic-bezier(.2,.8,.2,1)"><line x1="130" y1="130" x2="40" y2="130" stroke="#F4EEEA" stroke-width="3" stroke-linecap="round"/></g><circle cx="130" cy="130" r="7" fill="#F4EEEA"/>';
-      g.dataset.on = 1;
-    }
-    $('#ndl').style.transform = 'rotate(' + (f * 180) + 'deg)';
-    $('#bHv').textContent = hf > 9 ? '∞' : hf.toFixed(2);
-    var tag = $('#bHealthTag'); tag.textContent = hf >= 1.6 ? 'Healthy' : hf >= 1.2 ? 'Moderate' : 'At risk'; tag.className = 'tag ' + (hf >= 1.6 ? 'up' : hf >= 1.2 ? 'gd' : 'down');
-  }
-  function stress(q, px, debt, c) {
-    var box = $('#bStress'); if (!box.clientWidth || !debt) return;
-    var steps = []; for (var i = -60; i <= 40; i += 2) steps.push(i);
-    var hfs = steps.map(function (s) { return q * px * (1 + s / 100) * c.th / 100 / debt; });
-    var m = mount(box), W = m.W, H = m.H, pl = 8, pr = 50, pt = 10, pb = 24, mx = Math.max(3, hfs[hfs.length - 1] * 1.05);
-    var x = function (i) { return pl + i / (steps.length - 1) * (W - pl - pr); }, y = function (v) { return pt + (mx - clamp(v, 0, mx)) / mx * (H - pt - pb); };
-    var d = ''; hfs.forEach(function (v, i) { d += (i ? 'L' : 'M') + x(i) + ' ' + y(v); });
-    var out = '<rect x="' + pl + '" y="' + y(1) + '" width="' + (W - pl - pr) + '" height="' + (H - pb - y(1)) + '" fill="rgba(255,154,144,.08)"/>';
-    [1, 1.5, 2, 3].forEach(function (v) { out += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 1 ? 'rgba(255,154,144,.6)' : 'rgba(220,213,217,.07)') + '" ' + (v === 1 ? 'stroke-dasharray="4 4"' : '') + '/><text x="' + (W - pr + 8) + '" y="' + (y(v) + 4) + '" fill="' + (v === 1 ? '#FF9A90' : '#9C93A3') + '" font-size="11">' + v.toFixed(1) + '</text>'; });
-    [-60, -40, -20, 0, 20, 40].forEach(function (s) { out += '<text x="' + x(steps.indexOf(s)) + '" y="' + (H - 6) + '" fill="#9C93A3" font-size="11" text-anchor="' + (s === -60 ? 'start' : 'middle') + '">' + (s > 0 ? '+' : '') + s + '%</text>'; });
-    var i0 = steps.indexOf(0);
-    out += '<path d="' + d + '" fill="none" stroke="#F2A65A" stroke-width="2"/><circle cx="' + x(i0) + '" cy="' + y(hfs[i0]) + '" r="5" fill="#F2A65A" stroke="#16151C" stroke-width="2"/><text x="' + (x(i0) + 8) + '" y="' + (y(hfs[i0]) - 8) + '" fill="#F2A65A" font-size="11">Now</text>';
-    out += '<g class="hv" style="display:none"><line y1="' + pt + '" y2="' + (H - pb) + '" stroke="rgba(244,238,234,.25)" stroke-dasharray="3 3"/><circle r="4" fill="#F4EEEA"/></g>';
-    m.s.innerHTML = out;
-    var hv = $('.hv', m.s);
-    m.s.onmousemove = function (e) { var r = m.s.getBoundingClientRect(), i = clamp(Math.round((e.clientX - r.left - pl) / (W - pl - pr) * (steps.length - 1)), 0, steps.length - 1); hv.style.display = ''; $('line', hv).setAttribute('x1', x(i)); $('line', hv).setAttribute('x2', x(i)); $('circle', hv).setAttribute('cx', x(i)); $('circle', hv).setAttribute('cy', y(hfs[i])); tipAt($('#bTip'), box, x(i), y(hfs[i]), 'Price ' + (steps[i] > 0 ? '+' : '') + steps[i] + '% → ' + usd(px * (1 + steps[i] / 100), dec(px)) + '<br>Health <b class="' + (hfs[i] < 1 ? 'down' : hfs[i] < 1.2 ? 'gold' : 'up') + '">' + hfs[i].toFixed(2) + '</b>' + (hfs[i] < 1 ? ' · liquidated' : '')); };
-    m.s.onmouseleave = function () { hv.style.display = 'none'; $('#bTip').classList.remove('on'); };
-  }
-  function loansTbl() {
-    if (!B.loans.length) { $('#myLoans').innerHTML = '<div class="empty">No open loans.</div>'; return; }
-    $('#myLoans').innerHTML = '<table class="t"><thead><tr><th>Collateral</th><th>Debt</th><th>Rate</th><th>Health</th><th>Liq. price</th><th>Accrued (30d)</th><th></th></tr></thead><tbody>' + B.loans.map(function (l, i) {
-      var c = C[l.c], px = cpx(l.c), hf = l.q * px * c.th / 100 / l.debt, liq = l.debt / (l.q * c.th / 100);
-      return '<tr' + (l.n ? ' class="new"' : '') + '><td><span class="nm">' + ic(l.c === 'HYPE-PERP' ? 'HYPE' : l.c) + '<span>' + fmt(l.q, 2) + ' ' + l.c + '<small>' + usd(l.q * px, 0) + '</small></span></span></td><td>' + usd(l.debt) + ' USDC</td><td>' + l.rate.toFixed(2) + '%<small class="q" style="display:block">' + l.type + '</small></td><td><span class="meter ' + (hf >= 1.6 ? 'up' : '') + '" style="display:inline-block;width:70px;vertical-align:middle;margin-right:8px"><i style="width:' + clamp(hf / 3 * 100, 4, 100) + '%;' + (hf < 1.2 ? 'background:#FF9A90' : '') + '"></i></span>' + hf.toFixed(2) + '</td><td>' + usd(liq, dec(liq)) + '</td><td>' + usd(l.debt * l.rate / 100 * 30 / 365) + '</td><td style="display:flex;gap:6px;justify-content:flex-end"><button class="sbtn" data-add="' + i + '">Add</button><button class="sbtn gd" data-repay="' + i + '">Repay</button></td></tr>';
-    }).join('') + '</tbody></table>';
-    B.loans.forEach(function (l) { l.n = false; });
-  }
-  function initBorrow() {
-    $('#bTok').innerHTML = Object.keys(C).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
-    tabs($('#bMode'), function (b) { B.mode = b.dataset.m; $('#bTermWrap').style.display = B.mode === 'fixed' ? '' : 'none'; bCalc(); });
-    tabs($('#bTerm'), function (b) { B.term = +b.dataset.d; bCalc(); });
-    $('#bTok').addEventListener('change', function () { $('#bColl').value = Math.floor(cbal(this.value) / 3 * 100) / 100; $('#bLtv').value = Math.min(40, C[this.value].maxL - 5); bCalc(); });
-    $('#bColl').addEventListener('input', function () { bCalc(); }); $('#bLtv').addEventListener('input', function () { bCalc(); }); $('#bAmt2').addEventListener('input', function () { bCalc('amt'); });
-    $('#bMax').addEventListener('click', function () { $('#bColl').value = cbal($('#bTok').value); bCalc(); });
-    $('#bGo').addEventListener('click', function () {
-      var k = $('#bTok').value, q = num($('#bColl').value), d = num($('#bAmt2').value);
-      B.loans.unshift({ c: k, q: q, debt: d, rate: B.mode === 'flex' ? C[k].rate : fixedRate(B.term), type: B.mode === 'flex' ? 'Flexible' : 'Fixed · ' + B.term + 'd', n: true });
-      if (k !== 'HYPE-PERP') T[k].bal -= q; T.USDC.bal += d;
-      toast('Borrowed ' + usd(d, 0) + ' USDC against ' + fmt(q, 2) + ' ' + k); loansTbl(); bCalc();
-    });
-    $('#collTbl').innerHTML = '<thead><tr><th>Asset</th><th>Price</th><th>Max LTV</th><th>Liquidation at</th><th>Flexible APR</th><th>Pool available</th><th>Utilization</th><th></th></tr></thead><tbody>' + Object.keys(C).map(function (k) {
-      var c = C[k], px = cpx(k);
-      return '<tr><td><span class="nm">' + ic(k === 'HYPE-PERP' ? 'HYPE' : k) + '<span>' + k + '<small>' + (c.perp ? 'Open perp position' : T[k].n) + '</small></span></span></td><td>' + usd(px, dec(px)) + '</td><td>' + c.maxL + '%</td><td>' + c.th + '% LTV</td><td class="gold">' + c.rate.toFixed(2) + '%</td><td>' + (c.pool ? compact(c.pool) : 'Shared') + '</td><td>' + (c.util ? '<span class="meter" style="display:inline-block;width:70px;vertical-align:middle;margin-right:8px"><i style="width:' + c.util + '%"></i></span>' + c.util + '%' : '—') + '</td><td><button class="sbtn gd" data-use="' + k + '">Use</button></td></tr>';
-    }).join('') + '</tbody>';
-    $('#collTbl').addEventListener('click', function (e) { var k = e.target.dataset.use; if (!k) return; $('#bTok').value = k; $('#bTok').dispatchEvent(new Event('change')); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    var r = seedRng(55), offers = [];
-    [[7.9, 3000, 7, 80], [8.1, 12000, 30, 80], [8.4, 7500, 30, 80], [8.6, 8000, 30, 85], [8.9, 25000, 90, 75], [9.1, 40000, 90, 70], [9.4, 15000, 30, 65]].forEach(function (o) { offers.push({ r: o[0], a: o[1], d: o[2], l: o[3], m: addr(r) }); });
-    $('#lendTbl').innerHTML = '<thead><tr><th>Lender</th><th>Rate (fixed)</th><th>USDC available</th><th>Term</th><th>Liquidation level</th><th>Collateral</th><th></th></tr></thead><tbody>' + offers.map(function (o, i) {
-      return '<tr><td class="q">' + o.m + '</td><td class="gold">' + o.r.toFixed(2) + '%</td><td>' + fmt(o.a, 0) + '</td><td>' + o.d + ' days</td><td>' + o.l + '% LTV</td><td><span class="nm">' + ic('HYPE', 'sm') + ic('ETH', 'sm') + ic('BTC', 'sm') + '</span></td><td><button class="sbtn gd" data-take="' + i + '">Take</button></td></tr>';
-    }).join('') + '</tbody>';
-    $('#lendTbl').addEventListener('click', function (e) {
-      var i = e.target.dataset.take; if (i == null) return; var o = offers[i];
-      var b = modal('Take fixed-rate offer', '<div class="kv2" style="margin-bottom:12px"><div class="r"><span>Rate</span><b class="gold">' + o.r.toFixed(2) + '% fixed</b></div><div class="r"><span>Term</span><b>' + o.d + ' days</b></div><div class="r"><span>Available</span><b>' + fmt(o.a, 0) + ' USDC</b></div></div><label class="inp s"><span class="lb">Borrow (USDC)</span><span class="rw"><input id="tkA" value="' + Math.min(o.a, 5000) + '"></span></label><label class="inp s" style="margin-top:8px"><span class="lb">Collateral (HYPE)</span><span class="rw"><input id="tkC" value="150"></span></label><div class="kv2" style="margin:14px 0"><div class="r"><span>You repay</span><b id="tkR">—</b></div><div class="r"><span>Health factor</span><b id="tkH">—</b></div></div><button class="btn" id="tkGo">Take offer</button>');
-      var calc = function () { var a = num($('#tkA', b).value), c = num($('#tkC', b).value), hf = c * T.HYPE.p * C.HYPE.th / 100 / (a || 1); $('#tkR', b).textContent = usd(a * (1 + o.r / 100 * o.d / 365)) + ' on day ' + o.d; $('#tkH', b).innerHTML = '<span class="' + (hf >= 1.6 ? 'up' : hf >= 1.2 ? 'gold' : 'down') + '">' + hf.toFixed(2) + '</span>'; $('#tkGo', b).disabled = !a || a > o.a || hf < 1.1 || c > T.HYPE.bal; };
-      calc(); $('#tkA', b).addEventListener('input', calc); $('#tkC', b).addEventListener('input', calc);
-      $('#tkGo', b).addEventListener('click', function () { var a = num($('#tkA', b).value), c = num($('#tkC', b).value); B.loans.unshift({ c: 'HYPE', q: c, debt: a, rate: o.r, type: 'Fixed · ' + o.d + 'd', n: true }); T.HYPE.bal -= c; T.USDC.bal += a; closeModal(); toast('Fixed loan opened at ' + o.r.toFixed(2) + '%'); loansTbl(); bCalc(); });
-    });
-    $('#myLoans').addEventListener('click', function (e) {
-      var ri = e.target.dataset.repay, ai = e.target.dataset.add;
-      if (ri != null) {
-        var l = B.loans[ri], b = modal('Repay loan', '<label class="inp s"><span class="lb"><span>Repay (USDC)</span><span>Debt ' + usd(l.debt) + '</span></span><span class="rw"><input id="rpA" value="' + l.debt.toFixed(2) + '"></span></label><div class="kv2" style="margin:14px 0"><div class="r"><span>Wallet USDC</span><b>' + usd(T.USDC.bal) + '</b></div><div class="r"><span>Debt after</span><b id="rpD">—</b></div></div><button class="btn" id="rpGo">Repay</button>');
-        var c2 = function () { var a = num($('#rpA', b).value); $('#rpD', b).textContent = usd(Math.max(0, l.debt - a)); $('#rpGo', b).disabled = !a || a > T.USDC.bal || a > l.debt + .01; }; c2(); $('#rpA', b).addEventListener('input', c2);
-        $('#rpGo', b).addEventListener('click', function () { var a = num($('#rpA', b).value); l.debt -= a; T.USDC.bal -= a; if (l.debt < .01) { if (l.c !== 'HYPE-PERP') T[l.c].bal += l.q; B.loans.splice(ri, 1); toast('Loan repaid. Collateral returned'); } else toast('Repaid ' + usd(a)); closeModal(); loansTbl(); bCalc(); });
-      }
-      if (ai != null) { var L = B.loans[ai], add = L.c === 'HYPE-PERP' ? 0 : Math.min(T[L.c].bal, L.q * .2); if (add > 0) { L.q += add; T[L.c].bal -= add; toast('Added ' + fmt(add, 2) + ' ' + L.c + ' collateral'); } else toast('No more ' + L.c + ' in wallet'); loansTbl(); }
-    });
-    loansTbl(); bCalc();
-    drawers.borrow = function () { bCalc(); };
-  }
-
-  /* =====================================================================
-     EARN
-     ===================================================================== */
-  var E = { metric: 'apy', side: 'dep', mine: 0 };
-  var er = seedRng(808), apy = [], tvl = [], a0 = 3.9, t0 = 5.2e6;
-  for (var ei = 0; ei < 90; ei++) { a0 = clamp(a0 + (er() - .48) * .18, 3.2, 5.2); apy.push(a0); t0 *= 1 + (er() - .42) * .006; tvl.push(t0); }
-  apy[89] = 4.33; var tk = 6.21e6 / tvl[89]; tvl = tvl.map(function (v) { return v * tk; });
-  function earnChart() {
-    var v = E.metric === 'apy' ? apy : tvl;
-    area($('#eChart'), v, { fy: E.metric === 'apy' ? function (x) { return x.toFixed(2) + '%'; } : function (x) { return compact(x); }, labels: [[0, '90d ago'], [30, '60d'], [60, '30d'], [89, 'Today']], tip: function (i, x) { return '<b>' + (E.metric === 'apy' ? x.toFixed(2) + '% APY' : compact(x) + ' deposits') + '</b><br><span class="q">' + (89 - i) + ' days ago</span>'; } });
-  }
-  function earnRender() {
-    var a = num($('#eAmt').value), m = +$('#ePer').value, dep = E.side === 'dep';
-    rangeFill($('#ePer')); $('#ePerTx').textContent = m + (m === 1 ? ' month' : ' months');
-    var base = dep ? E.mine + a : Math.max(0, E.mine - a);
-    var earn = (dep ? a : E.mine) * (Math.pow(1.0433, m / 12) - 1);
-    $('#eProj').textContent = usd(dep ? a * (Math.pow(1.0433, m / 12) - 1) : earn);
-    $('#eBal').textContent = '—'; $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
-    var go = $('#eGo'), over = dep ? a > T.USDC.bal : a > E.mine;
-    go.disabled = !a || over; go.textContent = !a ? 'Enter an amount' : over ? (dep ? 'Insufficient USDC' : 'More than your balance') : (dep ? 'Deposit ' : 'Withdraw ') + fmt(a, 2) + ' USDC';
-    var pts = []; for (var i = 0; i <= m; i++) pts.push((dep ? a : E.mine) * Math.pow(1.0433, i / 12));
-    if (pts.length < 2) pts.push(pts[0]);
-    area($('#eProjCh'), pts, { pad: { l: 4, r: 4, t: 8, b: 6 }, fy: function () { return ''; } });
-  }
-  function initEarn() {
-    tabs($('#eMetric'), function (b) { E.metric = b.dataset.m; earnChart(); });
-    tabs($('#eSide'), function (b) { E.side = b.dataset.s; $('#eAmt').value = E.side === 'dep' ? 2000 : E.mine.toFixed(2); earnRender(); });
-    $('#eAmt').addEventListener('input', earnRender); $('#ePer').addEventListener('input', earnRender);
-    $('#eMax').addEventListener('click', function () { $('#eAmt').value = (E.side === 'dep' ? T.USDC.bal : E.mine).toFixed(2); earnRender(); });
-    $('#eGo').addEventListener('click', function () { var a = num($('#eAmt').value); if (E.side === 'dep') { T.USDC.bal -= a; E.mine += a; toast('Deposited ' + usd(a) + ' into the Halcyon Vault'); } else { T.USDC.bal += a; E.mine -= a; toast('Withdrew ' + usd(a)); } earnRender(); });
-    var parts = [['HYPE pool', 46, '#8FD3B8'], ['ETH pool', 17, '#9BB7E0'], ['KITE pool', 11, '#A9A2E0'], ['Idle', 26, '#403849']], acc = 0, svg = '';
-    parts.forEach(function (p, i) {
-      var r = 48, cf = 2 * Math.PI * r, len = p[1] / 100 * cf;
-      svg += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + p[2] + '" stroke-width="16" stroke-dasharray="' + (len - 2) + ' ' + cf + '" stroke-dashoffset="' + (-acc) + '" transform="rotate(-90 60 60)" style="transition:stroke-dasharray 1s ' + (i * .15) + 's"/>';
-      acc += len;
-    });
-    $('#eDonut').innerHTML = svg + '<text x="60" y="58" text-anchor="middle" fill="#F4EEEA" font-size="16" font-family="Spectral,serif">74%</text><text x="60" y="74" text-anchor="middle" fill="#9C93A3" font-size="9">lent out</text>';
-    $('#eLegend').innerHTML = parts.map(function (p) { return '<li><i style="background:' + p[2] + '"></i>' + p[0] + '<b>' + p[1] + '%</b></li>'; }).join('');
-    var r = seedRng(64), reqs = [];
-    for (var i = 0; i < 7; i++) { var c = ['HYPE', 'ETH', 'BTC', 'KITE'][Math.floor(r() * 4)], amt = Math.round((1 + r() * 30)) * 500, rate = 7.5 + r() * 3.5, d = [7, 30, 30, 90][Math.floor(r() * 4)], cr = 140 + Math.floor(r() * 80); reqs.push({ b: addr(r), c: c, a: amt, r: rate, d: d, cr: cr }); }
-    var reqTbl = function () {
-      $('#reqTbl').innerHTML = '<thead><tr><th>Borrower</th><th>Collateral</th><th>Backed by</th><th>Amount</th><th>Rate</th><th>Term</th><th>You earn</th><th></th></tr></thead><tbody>' + reqs.map(function (q, i) {
-        return '<tr' + (q.done ? ' style="opacity:.45"' : '') + '><td class="q">' + q.b + '</td><td><span class="nm">' + ic(q.c, 'sm') + q.c + '</span></td><td><span class="tag up">' + q.cr + '%</span></td><td>' + fmt(q.a, 0) + ' USDC</td><td class="gold">' + q.r.toFixed(2) + '%</td><td>' + q.d + ' days</td><td>' + usd(q.a * q.r / 100 * q.d / 365) + '</td><td>' + (q.done ? '<span class="tag mu">Filled</span>' : '<button class="sbtn gd" data-lend="' + i + '">Lend</button>') + '</td></tr>';
-      }).join('') + '</tbody>';
-    };
-    reqTbl();
-    $('#reqTbl').addEventListener('click', function (e) {
-      var i = e.target.dataset.lend; if (i == null) return; var q = reqs[i];
-      var b = modal('Lend ' + fmt(q.a, 0) + ' USDC', '<div class="kv2" style="margin-bottom:14px"><div class="r"><span>Borrower</span><b>' + q.b + '</b></div><div class="r"><span>Rate</span><b class="gold">' + q.r.toFixed(2) + '% fixed</b></div><div class="r"><span>Term</span><b>' + q.d + ' days</b></div><div class="r"><span>Collateral in escrow</span><b>' + q.c + ' worth ' + q.cr + '% of loan</b></div><div class="r"><span>You get back</span><b>' + usd(q.a * (1 + q.r / 100 * q.d / 365 * .9)) + '</b></div><div class="r"><span>Wallet USDC</span><b>' + usd(T.USDC.bal) + '</b></div></div><button class="btn" id="lgo"' + (q.a > T.USDC.bal ? ' disabled' : '') + '>' + (q.a > T.USDC.bal ? 'Insufficient USDC' : 'Confirm loan') + '</button>');
-      $('#lgo', b).addEventListener('click', function () { T.USDC.bal -= q.a; q.done = true; closeModal(); toast('Loan funded. Earning ' + q.r.toFixed(2) + '% for ' + q.d + ' days'); reqTbl(); earnRender(); });
-    });
-    earnRender();
-    drawers.earn = function () { earnChart(); earnRender(); };
-  }
-
-  /* =====================================================================
-     REWARDS
-     ===================================================================== */
-  function initRewards() {
-    var wk = [6200, 8900, 7400, 11800, 9800, 13600, 18200, 21400, 22900], wl = [];
-    var labels = ['16 Oct', '23 Oct', '30 Oct', '6 Nov', '13 Nov', '20 Nov', '27 Nov', '4 Dec', 'Next'];
-    wk = [4100, 5600].concat(wk).concat([24180]); labels = ['2 Oct', '9 Oct'].concat(labels.slice(0, 8)).concat(['11 Dec (est.)']);
-    wk = wk.slice(-12); labels = labels.slice(-12);
-    var brk = [['Perps', 52], ['Swap', 14], ['Borrow', 11], ['Earn', 9], ['OTC', 8], ['Referrals', 6]];
-    $('#rBrk').innerHTML = brk.map(function (b) { return '<li><span>' + b[0] + '</span><span class="meter"><i style="width:0%" data-w="' + b[1] / 52 * 100 + '"></i></span><b>' + fmt(116050 * b[1] / 100, 0) + '</b></li>'; }).join('');
-    var r = seedRng(21), fr = [];
-    for (var i = 0; i < 8; i++) fr.push({ a: addr(r), j: Math.floor(3 + r() * 60) + 'd ago', v: 2000 + Math.pow(r(), 2) * 400000, p: Math.floor(1000 + r() * 30000) });
-    fr.sort(function (a, b) { return b.v - a.v; });
-    $('#friendsTbl').innerHTML = '<thead><tr><th>Friend</th><th>Joined</th><th>Volume (30d)</th><th>Their points</th><th>Your share</th></tr></thead><tbody>' + fr.map(function (f) { return '<tr><td>' + f.a + '</td><td class="q">' + f.j + '</td><td>' + compact(f.v) + '</td><td>' + fmt(f.p, 0) + '</td><td class="gold">+' + fmt(f.p * .15, 0) + ' pts</td></tr>'; }).join('') + '</tbody>';
-    var lb = []; for (i = 0; i < 10; i++) lb.push({ r: i + 1, a: addr(r), p: Math.round(2.4e6 / Math.pow(i + 1, .9)), v: 9e7 / Math.pow(i + 1, 1.1), t: ['Dusk', 'Dusk', 'Dusk', 'Noon', 'Dusk', 'Noon', 'Noon', 'Dusk', 'Noon', 'Dawn'][i] });
-    $('#lbTbl').innerHTML = '<thead><tr><th>Rank</th><th>Trader</th><th>Points</th><th>Volume</th><th>Tier</th></tr></thead><tbody>' + lb.map(function (x) {
-      return '<tr><td>' + (x.r <= 3 ? '<span class="tag gd">' + ['🥇', '🥈', '🥉'][x.r - 1] + ' ' + x.r + '</span>' : x.r) + '</td><td>' + x.a + '</td><td>' + fmt(x.p, 0) + '</td><td>' + compact(x.v) + '</td><td><span class="tag mu">' + x.t + '</span></td></tr>';
-    }).join('') + '<tr><td colspan="5" class="q" style="text-align:center;padding:6px">· · ·</td></tr><tr class="me"><td><b>37</b></td><td><b>You · 0x7a3f…c91e</b></td><td><b>116,050</b></td><td>$4.12M</td><td><span class="tag gd">Noon</span></td></tr></tbody>';
-    var copy = function (t, msg) { try { navigator.clipboard.writeText(t).then(function () { toast(msg); }, function () { toast(msg); }); } catch (e) { toast(msg); } };
-    $('#cpCode').addEventListener('click', function () { copy('KINGFISHER', 'Referral code copied'); });
-    $('#cpLink').addEventListener('click', function () { copy('https://halcyon.app/join/KINGFISHER', 'Invite link copied'); });
-    var cd = function () {
-      var n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 12));
-      var add = (5 - n.getUTCDay() + 7) % 7; t.setUTCDate(t.getUTCDate() + add); if (t <= n) t.setUTCDate(t.getUTCDate() + 7);
-      var s = Math.floor((t - n) / 1000), v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-      $$('#rCd b').forEach(function (b, i) { b.textContent = String(v[i]).padStart(2, '0'); });
-    };
-    cd(); setInterval(cd, 1000);
-    drawers.rewards = function () {
-      bars($('#rWeek'), wk, { labels: labels.map(function (l, i) { return i % 2 === 1 || i === wk.length - 1 ? l.replace(' (est.)', '') : ''; }), col: function (v, i) { return i === wk.length - 1 ? 'rgba(242,166,90,.35)' : '#F2A65A'; }, tip: function (i, v) { return '<b>+' + fmt(v, 0) + ' pts</b><br><span class="q">' + labels[i] + '</span>'; } });
-      $$('#rBrk i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
-      if (!drawers._counted) {
-        drawers._counted = 1; var el = $('#rPts'), t0 = performance.now(), end = 116050;
-        var step = function (now) { var p = Math.min(1, (now - t0) / 1600), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(end * e, 0); if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-      }
-    };
-  }
-
-  /* ---------- page switching ---------- */
-  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: initOtc, borrow: initBorrow, earn: initEarn, rewards: initRewards };
+  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: noop, borrow: noop, earn: noop, rewards: noop };
   var liveState = 0, wantPage = null;
   window.HLIVE.then(function (ok) {
     if (ok) syncT();
@@ -3033,41 +2664,67 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   window.HApp = { show: show, hide: hide };
 })();
 
-/* ============ Scroll animations for every view ============ */
+/* Motion. Three things move on purpose: the sun (the WebGL scene), a horizon line
+   between pages, and prices when they tick. Everything else only fades in once. */
 (function () {
-  if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // sky follows the visitor's clock a little: lower sun and more stars after dark
+  var hr = new Date().getHours();
+  window.HSKY = hr >= 20 || hr < 5 ? -0.35 : hr >= 17 ? -0.1 : 0.15;
+  window.HSTAR = hr >= 20 || hr < 5 ? 0.35 : 0;
+
+  if (reduce || !('IntersectionObserver' in window)) return;
   var root = document.documentElement; root.classList.add('sa-on');
-  // [selector, variant]
-  var RULES = [
-    ['.sec .top > *', 'up'], ['.sec .feat > div', 'up'], ['.sec .stage', 'zoom'], ['.sec .card', 'up'], ['.sec .lede', 'up'],
-    ['.qa details', 'up'], ['.strip > a', 'up'], ['.foot .cols > *', 'up'],
-    ['.dhero h1', 'left'], ['.doc section > *', 'up'], ['.toc', 'fade'],
-    ['.app-page .ph > div', 'up'], ['.app-page .kpi', 'zoom'], ['.app-page .soon', 'fade'], ['.app-page .mbar', 'fade'],
-    ['.app-page .tgrid > .pn', 'up'], ['.app-page .swwrap > *', 'up'], ['.app-page .swwrap > .g > .pn', 'up'],
-    ['.app-page .otcgrid > *', 'up'], ['.app-page .bwrap > *', 'up'], ['.app-page .ewrap > *', 'up'],
-    ['.app-page .g2 > .pn', 'up'], ['.app-page .g3 > .pn', 'up'], ['.app-page .rhero', 'zoom'],
-    ['.app-page > .pn', 'up'], ['.app-page .blk > h2', 'left'], ['.app-page .blk > .lead', 'up'], ['.app-page .blk > .pn', 'up'],
-    ['.app-page .steps > div', 'up'], ['.app-page .acc details', 'up'], ['.app-page .note2', 'fade']
-  ];
+
+  // section-level reveals only; data panels in the app stay put
+  var SEL = [
+    '.sec .top > *', '.sec .lede', '.sec .stage', '.sec .feat', '.sec .note', '.qa', '.strip',
+    '.dhero h1', '.dhero p', '.doc section',
+    '.app-page .blk > h2', '.app-page .blk > .lead', '.app-page .steps',
+    '.pv-hd', '.pv-lede', '.pv-sub', '.pv-steps li', '.pv-notes', '.pv-now'
+  ].join(',');
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('sa-in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
   function scan() {
-    RULES.forEach(function (r) {
-      document.querySelectorAll(r[0]).forEach(function (el) {
-        if (el.classList.contains('sa') || el.classList.contains('rv')) return;
-        el.classList.add('sa', 'sa-' + r[1]);
-        var sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : 0;
-        el.style.setProperty('--sd', Math.min(sib, 6) * 70 + 'ms');
-        io.observe(el);
-      });
+    document.querySelectorAll(SEL).forEach(function (el) {
+      if (el.classList.contains('sa') || el.classList.contains('rv')) return;
+      el.classList.add('sa');
+      if (el.matches('.pv-steps li')) el.style.setProperty('--sd', Math.min([].indexOf.call(el.parentNode.children, el), 3) * 60 + 'ms');
+      io.observe(el);
     });
   }
   scan();
-  window.addEventListener('hashchange', function () { setTimeout(scan, 60); });
-  // anything already on screen at load animates in right away
   window.HAnimScan = scan;
+
+  // horizon line between pages
+  var line = document.createElement('i'); line.className = 'hwipe'; document.body.appendChild(line);
+  var last = location.hash.split('/')[1] || '';
+  window.addEventListener('hashchange', function () {
+    var cur = location.hash.split('/')[1] || '';
+    var page = location.hash.indexOf('#/') === 0 ? location.hash : '';
+    if (page && page !== last) {
+      line.classList.remove('go'); void line.offsetWidth; line.classList.add('go');
+      setTimeout(function () {
+        var ap = document.querySelector('.app-page.on'), x = ap && ap.offsetParent !== null ? ap : document.querySelector('.view.on');
+        if (x) { x.classList.remove('enter'); void x.offsetWidth; x.classList.add('enter'); }
+      }, 0);
+    }
+    last = page || cur;
+    setTimeout(scan, 60);
+  });
 })();
+
+/* price ticks: the number glows for a moment in the direction it moved */
+window.HFlash = function (el, now) {
+  if (!el || now == null || isNaN(now)) return;
+  var prev = parseFloat(el.dataset.v);
+  el.dataset.v = now;
+  if (isNaN(prev) || prev === now) return;
+  el.classList.remove('tick-up', 'tick-dn'); void el.offsetWidth;
+  el.classList.add(now > prev ? 'tick-up' : 'tick-dn');
+};
 
 
 (function(){

@@ -165,7 +165,24 @@
   function cur() { return P.byName[P.coin]; }
   function pxOf(m) { var mid = P.mids[m.name]; return mid ? +mid : +(m.midPx || m.markPx); }
   function chOf(m) { var p = pxOf(m), o = +m.prevDayPx; return o ? (p / o - 1) * 100 : 0; }
-  function errMsg(e) { var s = (e && (e.shortMessage || e.message)) || String(e); return s.replace(/^.*?Error:\s*/, '').slice(0, 180); }
+  // turn library and API errors into something a person can act on
+  var ERRS = [
+    [/user (rejected|denied)|rejected the request|denied transaction|cancelled|canceled/i, 'You cancelled it in your wallet.'],
+    [/must deposit before performing actions/i, 'Your Hyperliquid account has no USDC yet. Deposit on Hyperliquid first, then come back.'],
+    [/minimum value of \$?10/i, 'Hyperliquid\'s minimum order is $10. Make it a bit bigger.'],
+    [/insufficient margin/i, 'Not enough free margin for that size. Lower the size or the leverage.'],
+    [/reduce only order would increase position/i, 'Reduce-only is on, but this order would make the position bigger.'],
+    [/price too far from oracle|badalopx|post only order would have immediately matched/i, 'That price would cross the book. Move it away from the mid, or turn off post-only.'],
+    [/insufficient funds for gas|exceeds the balance|insufficient funds/i, 'Not enough of the native token to pay for gas.'],
+    [/no route|no available quotes|none of the available routes/i, 'No route for this pair and size. Try a different amount, or another chain.'],
+    [/failed to fetch|networkerror|timeout|timed out|load failed/i, 'Couldn\'t reach the server. Check your connection and try again.'],
+    [/chain.*not (added|configured|supported)|unrecognized chain/i, 'Your wallet doesn\'t know this network yet. Approve adding it and try again.']
+  ];
+  function errMsg(e) {
+    var s = (e && (e.shortMessage || e.message)) || String(e);
+    for (var i = 0; i < ERRS.length; i++) if (ERRS[i][0].test(s)) return ERRS[i][1];
+    return s.replace(/^.*?Error:\s*/, '').slice(0, 180);
+  }
 
   async function loadMarkets() {
     var list = await hl().marketsSnapshot();
@@ -354,11 +371,10 @@
   function header() {
     var m = cur(); if (!m) return;
     var p = pxOf(m), d = dec(p), ch = chOf(m), el = $('#pPx'), f = +m.funding * 100;
-    var prev = num(el.textContent); el.textContent = fmt(p, d);
-    if (prev && prev !== num(el.textContent)) { el.style.color = num(el.textContent) > prev ? '#7FDDB0' : '#FF9A90'; setTimeout(function () { el.style.color = ''; }, 500); }
+    el.textContent = fmt(p, d); if (window.HFlash) HFlash(el, +p);
     $('#pairNm').textContent = m.name + '-USD'; $('#pairIc').innerHTML = ic(m.name);
     $('#pCh').textContent = pct(ch); $('#pCh').className = ch >= 0 ? 'up' : 'down';
-    $('#pMark').textContent = fmt(+m.markPx, d); $('#pOracle').textContent = fmt(+m.oraclePx, d);
+    $('#pMark').textContent = fmt(+m.markPx, d); if (window.HFlash) HFlash($('#pMark'), +m.markPx); $('#pOracle').textContent = fmt(+m.oraclePx, d);
     $('#pVol').textContent = compact(+m.dayNtlVlm); $('#pOi').textContent = compact(+m.openInterest * p);
     $('#pFund').textContent = (f >= 0 ? '+' : '') + f.toFixed(4) + '%'; $('#pFund').className = f >= 0 ? 'up' : 'down';
     var mx = m.maxLeverage; $('#levIn').max = mx; if (P.lev > mx) { P.lev = mx; $('#levIn').value = mx; }
@@ -418,6 +434,19 @@
     tabs($('#tfTabs'), function (b) { P.tf = b.dataset.tf; P.cs = []; drawCandles(); loadCandles(); subscribeCoin(); });
     tabs($('#bookTabs'), function (b) { var t = b.dataset.b === 'trades'; $('#bookView').style.display = t ? 'none' : ''; $('#tradesView').style.display = t ? '' : 'none'; if (t) renderTrades(); });
     $$('.tk2 .sd').forEach(function (b) { b.addEventListener('click', function () { $$('.tk2 .sd').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); P.side = b.dataset.sd; summary(); }); });
+    // keyboard: B/S side, M/L/T order type, / size, Esc leaves a field
+    document.addEventListener('keydown', function (e) {
+      var pg = $('#pg-perps'); if (!pg || !pg.classList.contains('on') || pg.offsetParent === null) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      if (e.key === 'Escape') { if (typing) t.blur(); return; }
+      if (typing) return;
+      var k = e.key.toLowerCase(), b = null;
+      if (k === 'b') b = $('[data-sd="long"]'); else if (k === 's') b = $('[data-sd="short"]');
+      else if (k === 'm' || k === 'l' || k === 't') b = $('#otype [data-o="' + ({ m: 'market', l: 'limit', t: 'stop' })[k] + '"]');
+      else if (k === '/') { e.preventDefault(); $('#szIn').focus(); $('#szIn').select(); return; }
+      if (b) { e.preventDefault(); b.click(); }
+    });
     tabs($('#otype'), function (b) { P.ot = b.dataset.o; $('#limWrap').style.display = P.ot === 'market' ? 'none' : ''; $('#limLb').textContent = P.ot === 'limit' ? 'Limit price' : 'Trigger price'; if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     $('#useMid').addEventListener('click', function () { if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     var syncPct = function () { var mxs = freeMargin() * P.lev; $('#szPct').value = mxs ? clamp(num($('#szIn').value) / mxs * 100, 0, 100) : 0; rangeFill($('#szPct')); };
@@ -704,7 +733,7 @@
       if (this.dataset.act === 'connect') return connectWallet();
       if (!S.q || S.busy) return;
       S.busy = 'Preparing…'; renderSwap();
-      doSwap().catch(function (e) { console.error(e); toast(/denied|rejected/i.test(errMsg(e)) ? 'Cancelled in wallet' : errMsg(e)); })
+      doSwap().catch(function (e) { console.error(e); toast(errMsg(e)); })
         .finally(function () { S.busy = false; loadBalances(); requote(true); });
     });
     drawers.swap = function () { renderSwap(); swChart(); };
@@ -713,321 +742,10 @@
     renderRecent(); setChain(42161);
   }
 
-  /* =====================================================================
-     OTC
-     ===================================================================== */
-  var OT = ['KITE', 'HYPE', 'ETH', 'DRIFT', 'SOL', 'PURR'];
-  var O = { tok: 'All', side: 'sell', offers: [], mine: [], fills: [], ofSide: 'sell', exp: 7 };
-  function initOtcData() {
-    var r = seedRng(303), id = 1;
-    OT.forEach(function (t) {
-      for (var i = 0; i < 6; i++) { var prem = 1 + r() * 11, usdv = 800 + Math.pow(r(), 2) * 90000; O.offers.push({ id: id++, t: t, side: 'sell', px: T[t].p * (1 + prem / 100), amt: usdv / T[t].p, filled: Math.floor(r() * 4) * 15, exp: 1 + Math.floor(r() * 29), mk: addr(r), part: r() > .2 }); }
-      for (i = 0; i < 4; i++) { prem = 1 + r() * 9; usdv = 500 + Math.pow(r(), 2) * 60000; O.offers.push({ id: id++, t: t, side: 'buy', px: T[t].p * (1 - prem / 100), amt: usdv / T[t].p, filled: Math.floor(r() * 3) * 10, exp: 1 + Math.floor(r() * 29), mk: addr(r), part: true }); }
-    });
-    for (var k = 0; k < 8; k++) { var t = OT[Math.floor(r() * OT.length)], s = r() > .4 ? 'sell' : 'buy', pr = (s === 'sell' ? 1 : -1) * (1 + r() * 8), a = (300 + r() * 20000) / T[t].p; O.fills.push({ ago: 3 + k * 11, t: t, s: s, a: a, px: T[t].p * (1 + pr / 100) }); }
-  }
-  function otcTable() {
-    var list = O.offers.filter(function (o) { return o.side === O.side && (O.tok === 'All' || o.t === O.tok) && o.amt > 0; });
-    list.sort(function (a, b) { return O.side === 'sell' ? (a.px / T[a.t].p) - (b.px / T[b.t].p) : (b.px / T[b.t].p) - (a.px / T[a.t].p); });
-    $('#otcTbl').innerHTML = '<thead><tr><th>Token</th><th>Available</th><th>Price</th><th>vs market</th><th>Value</th><th>Filled</th><th>Expires</th><th>Maker</th><th></th></tr></thead><tbody>' + list.slice(0, 14).map(function (o) {
-      var pm = (o.px / T[o.t].p - 1) * 100;
-      return '<tr><td><span class="nm">' + ic(o.t) + o.t + '</span></td><td>' + fmt(o.amt, o.amt < 10 ? 3 : 0) + '</td><td>' + fmt(o.px, dec(o.px)) + '</td><td><span class="tag ' + (pm >= 0 ? 'gd' : 'up') + '">' + pct(pm, 1) + '</span></td><td>' + usd(o.amt * o.px, 0) + '</td><td><span class="fillbar"><i style="width:' + o.filled + '%"></i></span><span class="q">' + o.filled + '%</span></td><td class="q">' + o.exp + 'd</td><td class="q">' + o.mk + '</td><td><button class="sbtn gd" data-fill="' + o.id + '">' + (o.side === 'sell' ? 'Buy' : 'Sell') + '</button></td></tr>';
-    }).join('') + '</tbody>';
-    if (!list.length) $('#otcTbl').innerHTML = '<tr><td class="empty">No offers for this token yet. Be the first to post one.</td></tr>';
-    $('#otcOpen').textContent = O.offers.filter(function (o) { return o.amt > 0; }).length;
-  }
-  function ladder() {
-    var t = O.tok === 'All' ? 'KITE' : O.tok, box = $('#ladder'); if (!box.clientWidth) return;
-    $('#ladderTx').textContent = t + ' offers by price vs market';
-    var bins = []; for (var i = -12; i <= 12; i++) bins.push({ k: i, s: 0, b: 0 });
-    O.offers.forEach(function (o) { if (o.t !== t || o.amt <= 0) return; var pm = Math.round((o.px / T[t].p - 1) * 100); var b = bins[clamp(pm + 12, 0, 24)]; b[o.side === 'sell' ? 's' : 'b'] += o.amt * o.px; });
-    var m = mount(box), W = m.W, H = m.H, mx = 1; bins.forEach(function (b) { mx = Math.max(mx, b.s, b.b); });
-    var bw = (W - 20) / bins.length, out = '', base = H - 26;
-    bins.forEach(function (b, i) {
-      var v = b.s || b.b, h = v / mx * (base - 14), x = 10 + i * bw + bw * .15, col = b.s ? '#D3D8DA' : '#7FDDB0';
-      if (v) out += '<rect data-i="' + i + '" x="' + x + '" y="' + (base - h) + '" width="' + bw * .7 + '" height="' + h + '" rx="3" fill="' + col + '" opacity=".75" style="transform-origin:' + x + 'px ' + base + 'px;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1) ' + (i * 25) + 'ms"/>';
-      if (b.k % 4 === 0) out += '<text x="' + (x + bw * .35) + '" y="' + (H - 8) + '" fill="#8E9AA1" font-size="11" text-anchor="middle">' + (b.k > 0 ? '+' : '') + b.k + '%</text>';
-    });
-    var mxp = 10 + 12 * bw + bw / 2;
-    out += '<line x1="' + mxp + '" x2="' + mxp + '" y1="4" y2="' + base + '" stroke="#E6D38A" stroke-width="2"/><text x="' + (mxp + 6) + '" y="14" fill="#E6D38A" font-size="11">Market ' + fmt(T[t].p, dec(T[t].p)) + '</text>';
-    m.s.innerHTML = out;
-    requestAnimationFrame(function () { $$('rect', m.s).forEach(function (r) { r.style.transform = 'scaleY(1)'; }); });
-    $$('rect', m.s).forEach(function (r) { r.addEventListener('mouseenter', function () { var b = bins[r.dataset.i]; tipAt($('#ladTip'), box, +r.getAttribute('x'), +r.getAttribute('y'), '<b>' + (b.k > 0 ? '+' : '') + b.k + '% vs market</b><br>' + (b.s ? 'Sell ' + usd(b.s, 0) : 'Buy ' + usd(b.b, 0))); }); r.addEventListener('mouseleave', function () { $('#ladTip').classList.remove('on'); }); });
-  }
-  function ofCalc() {
-    var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = '—';
-    var pm = (px / T[t].p - 1) * 100; $('#ofPrem').textContent = px ? pct(pm, 1) + ' vs market' : '—';
-    $('#ofTot').textContent = usd(a * px); $('#ofFee').textContent = usd(a * px * .001);
-    $('#ofRecL').textContent = sell ? 'You receive' : 'You receive'; $('#ofRec').textContent = sell ? usd(a * px * .999) + ' USDC' : fmt(a * .999, 2) + ' ' + t;
-    var bad = !a || !px || (sell ? a > T[t].bal : a * px > T.USDC.bal);
-    $('#ofPost').disabled = bad; $('#ofPost').textContent = bad && a && px ? 'Insufficient balance' : (sell ? 'Post sell offer' : 'Post buy request');
-  }
-  function setPrem(p) { var t = $('#ofTok').value, s = O.ofSide === 'sell' ? 1 : -1; $('#ofPx').value = (T[t].p * (1 + s * p / 100)).toFixed(dec(T[t].p)); ofCalc(); }
-  function myOffers() {
-    if (!O.mine.length) { $('#myOffers').innerHTML = '<div class="empty">You have no open offers. Create one with the form above.</div>'; return; }
-    $('#myOffers').innerHTML = '<table class="t"><thead><tr><th>Token</th><th>Side</th><th>Amount</th><th>Price</th><th>Filled</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>' + O.mine.map(function (o, i) {
-      return '<tr' + (o.n ? ' class="new"' : '') + '><td><span class="nm">' + ic(o.t) + o.t + '</span></td><td class="' + (o.side === 'sell' ? 'down' : 'up') + '">' + (o.side === 'sell' ? 'Sell' : 'Buy') + '</td><td>' + fmt(o.amt0, 2) + '</td><td>' + fmt(o.px, dec(o.px)) + '</td><td><span class="fillbar"><i style="width:' + o.filled + '%"></i></span>' + o.filled + '%</td><td class="q">' + o.exp + 'd</td><td><span class="tag ' + (o.filled >= 100 ? 'up' : o.cancel ? 'mu' : 'gd') + '">' + (o.filled >= 100 ? 'Filled' : o.cancel ? 'Cancelled' : 'Open') + '</span></td><td>' + (o.filled < 100 && !o.cancel ? '<button class="sbtn" data-cx="' + i + '">Cancel</button>' : '') + '</td></tr>';
-    }).join('') + '</tbody></table>';
-    O.mine.forEach(function (o) { o.n = false; });
-  }
-  function fillsTbl() {
-    $('#otcFills').innerHTML = '<thead><tr><th>Time</th><th>Token</th><th>Side</th><th>Amount</th><th>Price</th><th>vs market</th><th>Value</th></tr></thead><tbody>' + O.fills.slice(0, 10).map(function (f) {
-      var pm = (f.px / T[f.t].p - 1) * 100;
-      return '<tr' + (f.n ? ' class="new"' : '') + '><td class="q">' + (f.ago ? f.ago + 'm ago' : 'just now') + '</td><td><span class="nm">' + ic(f.t, 'sm') + f.t + '</span></td><td class="' + (f.s === 'sell' ? 'down' : 'up') + '">' + (f.s === 'sell' ? 'Sold' : 'Bought') + '</td><td>' + fmt(f.a, f.a < 10 ? 3 : 0) + '</td><td>' + fmt(f.px, dec(f.px)) + '</td><td>' + pct(pm, 1) + '</td><td>' + usd(f.a * f.px, 0) + '</td></tr>';
-    }).join('') + '</tbody>';
-    O.fills.forEach(function (f) { f.n = false; });
-  }
-  function initOtc() {
-    initOtcData();
-    $('#otcTok').innerHTML = ['All'].concat(OT).map(function (t, i) { return '<button class="chip2' + (i ? '' : ' on') + '" data-t="' + t + '">' + t + '</button>'; }).join('');
-    $$('#otcTok button').forEach(function (b) { b.addEventListener('click', function () { $$('#otcTok button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); O.tok = b.dataset.t; otcTable(); ladder(); if (O.tok !== 'All') { $('#ofTok').value = O.tok; setPrem(5); } }); });
-    tabs($('#otcSide'), function (b) { O.side = b.dataset.s; otcTable(); });
-    $('#ofTok').innerHTML = OT.map(function (t) { return '<option>' + t + '</option>'; }).join('');
-    tabs($('#ofSide'), function (b) { O.ofSide = b.dataset.s; setPrem(+onTab($('#premChips')).dataset.p || 0); });
-    $$('#premChips button').forEach(function (b) { b.addEventListener('click', function () { $$('#premChips button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); setPrem(+b.dataset.p); }); });
-    tabs($('#ofExp'), function (b) { O.exp = +b.dataset.e; });
-    $('#ofPart').addEventListener('click', function () { this.classList.toggle('on'); });
-    $('#ofTok').addEventListener('change', function () { setPrem(+onTab($('#premChips')).dataset.p); });
-    $('#ofAmt').addEventListener('input', ofCalc); $('#ofPx').addEventListener('input', function () { $$('#premChips button').forEach(function (x) { x.classList.remove('on'); }); ofCalc(); });
-    setPrem(5);
-    $('#ofPost').addEventListener('click', function () {
-      var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-      if (sell) T[t].bal -= a; else T.USDC.bal -= a * px;
-      var o = { t: t, side: O.ofSide, amt0: a, px: px, filled: 0, exp: O.exp, n: true };
-      O.mine.unshift(o); O.offers.push({ id: Date.now(), t: t, side: O.ofSide, px: px, amt: a, filled: 0, exp: O.exp, mk: '0x7a3f…c91e', part: $('#ofPart').classList.contains('on') });
-      toast((sell ? 'Sell offer' : 'Buy request') + ' posted. ' + fmt(a, 2) + ' ' + t + ' in escrow'); myOffers(); otcTable(); ladder(); ofCalc();
-      setTimeout(function () { if (o.cancel) return; o.filled = 35; toast('Your ' + t + ' offer was 35% filled'); myOffers(); }, 6000);
-      setTimeout(function () { if (o.cancel) return; o.filled = 100; toast('Your ' + t + ' offer is fully filled'); myOffers(); }, 14000);
-    });
-    $('#myOffers').addEventListener('click', function (e) { var i = e.target.dataset.cx; if (i == null) return; var o = O.mine[i]; o.cancel = true; var left = o.amt0 * (1 - o.filled / 100); if (o.side === 'sell') T[o.t].bal += left; else T.USDC.bal += left * o.px; toast('Offer cancelled. Remaining tokens returned'); myOffers(); ofCalc(); });
-    $('#otcTbl').addEventListener('click', function (e) {
-      var id = e.target.dataset.fill; if (!id) return;
-      var o = O.offers.filter(function (x) { return x.id == id; })[0], buy = o.side === 'sell';
-      var b = modal((buy ? 'Buy ' : 'Sell ') + o.t + ' OTC', '<div class="kv2" style="margin-bottom:14px"><div class="r"><span>Price</span><b>' + fmt(o.px, dec(o.px)) + ' USDC</b></div><div class="r"><span>vs market</span><b>' + pct((o.px / T[o.t].p - 1) * 100, 1) + '</b></div><div class="r"><span>Available</span><b>' + fmt(o.amt, 2) + ' ' + o.t + '</b></div><div class="r"><span>Maker</span><b>' + o.mk + '</b></div></div>' +
-        (o.part ? '<div class="levrow"><span>Amount</span><b id="fAmtTx">100%</b></div><input type="range" id="fAmt" min="5" max="100" value="100">' : '<p class="q" style="font-size:13px">This offer must be filled whole.</p>') +
-        '<div class="kv2" style="margin:14px 0"><div class="r"><span>' + (buy ? 'You pay' : 'You receive') + '</span><b id="fPay">—</b></div><div class="r"><span>' + (buy ? 'You receive' : 'You send') + '</span><b id="fGet">—</b></div><div class="r"><span>Fee (0.10%)</span><b id="fFee">—</b></div></div><button class="btn" id="fGo">Confirm</button>');
-      var calc = function () { var p = o.part ? +$('#fAmt', b).value : 100, a = o.amt * p / 100; if (o.part) { $('#fAmtTx', b).textContent = p + '% · ' + fmt(a, 2) + ' ' + o.t; rangeFill($('#fAmt', b)); } $('#fPay', b).textContent = usd(a * o.px); $('#fGet', b).textContent = fmt(a, 2) + ' ' + o.t; $('#fFee', b).textContent = usd(a * o.px * .001); return a; };
-      calc(); if (o.part) $('#fAmt', b).addEventListener('input', calc);
-      $('#fGo', b).addEventListener('click', function () {
-        var a = calc(); o.amt -= a; o.filled = Math.min(100, o.filled + Math.round(a / (a + o.amt) * (100 - o.filled)));
-        if (buy) { T[o.t].bal += a; T.USDC.bal -= a * o.px; } else { T[o.t].bal -= a; T.USDC.bal += a * o.px; }
-        O.fills.unshift({ ago: 0, t: o.t, s: buy ? 'buy' : 'sell', a: a, px: o.px, n: true });
-        closeModal(); toast('Settled: ' + fmt(a, 2) + ' ' + o.t + ' at ' + fmt(o.px, dec(o.px))); otcTable(); fillsTbl(); ladder(); ofCalc();
-      });
-    });
-    otcTable(); myOffers(); fillsTbl();
-    drawers.otc = ladder;
-  }
+  /* OTC, Borrow, Earn and Rewards are static preview pages: nothing to initialise. */
+  function noop() {}
 
-  /* =====================================================================
-     BORROW
-     ===================================================================== */
-  var C = {
-    HYPE: { maxL: 75, th: 80, rate: 6.54, pool: 860e3, util: 71 },
-    ETH: { maxL: 80, th: 85, rate: 5.2, pool: 310e3, util: 64 },
-    BTC: { maxL: 80, th: 86, rate: 4.9, pool: 120e3, util: 58 },
-    KITE: { maxL: 55, th: 65, rate: 8.1, pool: 54e3, util: 83 },
-    SOL: { maxL: 70, th: 78, rate: 6.1, pool: 26e3, util: 49 },
-    'HYPE-PERP': { maxL: 50, th: 60, rate: 7.2, pool: 0, util: 0, perp: true }
-  };
-  var B = { mode: 'flex', term: 30, loans: [{ c: 'HYPE', q: 300, debt: 7000, rate: 6.54, type: 'Flexible' }] };
-  var cpx = function (k) { return k === 'HYPE-PERP' ? T.HYPE.p : T[k].p; };
-  var cbal = function (k) { return k === 'HYPE-PERP' ? 10 : T[k].bal; };
-  function fixedRate(d) { return { 7: 7.6, 30: 8.2, 90: 8.9 }[d]; }
-  function bCalc(from) {
-    var k = $('#bTok').value, c = C[k], q = num($('#bColl').value), px = cpx(k), cu = q * px;
-    $('#bLtv').max = c.maxL; $('#bMaxLtv').textContent = 'Max ' + c.maxL + '%';
-    if (from === 'amt') { var a = num($('#bAmt2').value); $('#bLtv').value = cu ? clamp(a / cu * 100, 1, c.maxL) : 1; }
-    var ltv = +$('#bLtv').value, debt = from === 'amt' ? num($('#bAmt2').value) : cu * ltv / 100;
-    if (from !== 'amt') $('#bAmt2').value = Math.floor(debt);
-    rangeFill($('#bLtv')); $('#bLtvTx').textContent = ltv.toFixed(1) + '%';
-    $('#bBal').textContent = '—'; $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
-    $('#bMaxB').textContent = usd(cu * c.maxL / 100, 0);
-    var rate = B.mode === 'flex' ? c.rate : fixedRate(B.term), hf = debt ? cu * c.th / 100 / debt : 9.99, liq = debt ? debt / (q * c.th / 100) : 0;
-    $('#bRate').textContent = rate.toFixed(2) + '% APR ' + (B.mode === 'flex' ? 'variable' : 'fixed ' + B.term + 'd');
-    $('#bInt').textContent = usd(debt * rate / 100 * 30 / 365); $('#bLiq').textContent = debt ? usd(liq, dec(liq)) : '—';
-    $('#bPx').textContent = usd(px, dec(px)); $('#bRoom').textContent = debt ? '−' + ((1 - liq / px) * 100).toFixed(1) + '%' : '—';
-    var go = $('#bGo'), over = q > cbal(k) || ltv > c.maxL + .01;
-    go.disabled = !debt || over; go.textContent = over ? 'Not enough collateral' : 'Borrow ' + usd(debt, 0).replace('$', '') + ' USDC' + (B.mode === 'fixed' ? ' for ' + B.term + ' days' : '');
-    gauge(hf); stress(q, px, debt, c);
-  }
-  function gauge(hf) {
-    var g = $('#bGauge'), cx = 130, cy = 130, R = 110, f = clamp((hf - .8) / 2.2, 0, 1);
-    var arc = function (a0, a1, col) { var p0 = [cx - R * Math.cos(a0 * Math.PI), cy - R * Math.sin(a0 * Math.PI)], p1 = [cx - R * Math.cos(a1 * Math.PI), cy - R * Math.sin(a1 * Math.PI)]; return '<path d="M' + p0 + ' A' + R + ' ' + R + ' 0 0 1 ' + p1 + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round"/>'; };
-    if (!g.dataset.on) {
-      g.innerHTML = arc(0, .09, '#FF9A90') + arc(.12, .32, '#E6D38A') + arc(.35, 1, '#7FDDB0') + '<g id="ndl" style="transform-origin:130px 130px;transition:transform .7s cubic-bezier(.2,.8,.2,1)"><line x1="130" y1="130" x2="40" y2="130" stroke="#EEF0EE" stroke-width="3" stroke-linecap="round"/></g><circle cx="130" cy="130" r="7" fill="#EEF0EE"/>';
-      g.dataset.on = 1;
-    }
-    $('#ndl').style.transform = 'rotate(' + (f * 180) + 'deg)';
-    $('#bHv').textContent = hf > 9 ? '∞' : hf.toFixed(2);
-    var tag = $('#bHealthTag'); tag.textContent = hf >= 1.6 ? 'Healthy' : hf >= 1.2 ? 'Moderate' : 'At risk'; tag.className = 'tag ' + (hf >= 1.6 ? 'up' : hf >= 1.2 ? 'gd' : 'down');
-  }
-  function stress(q, px, debt, c) {
-    var box = $('#bStress'); if (!box.clientWidth || !debt) return;
-    var steps = []; for (var i = -60; i <= 40; i += 2) steps.push(i);
-    var hfs = steps.map(function (s) { return q * px * (1 + s / 100) * c.th / 100 / debt; });
-    var m = mount(box), W = m.W, H = m.H, pl = 8, pr = 50, pt = 10, pb = 24, mx = Math.max(3, hfs[hfs.length - 1] * 1.05);
-    var x = function (i) { return pl + i / (steps.length - 1) * (W - pl - pr); }, y = function (v) { return pt + (mx - clamp(v, 0, mx)) / mx * (H - pt - pb); };
-    var d = ''; hfs.forEach(function (v, i) { d += (i ? 'L' : 'M') + x(i) + ' ' + y(v); });
-    var out = '<rect x="' + pl + '" y="' + y(1) + '" width="' + (W - pl - pr) + '" height="' + (H - pb - y(1)) + '" fill="rgba(255,154,144,.08)"/>';
-    [1, 1.5, 2, 3].forEach(function (v) { out += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 1 ? 'rgba(255,154,144,.6)' : 'rgba(211,216,218,.07)') + '" ' + (v === 1 ? 'stroke-dasharray="4 4"' : '') + '/><text x="' + (W - pr + 8) + '" y="' + (y(v) + 4) + '" fill="' + (v === 1 ? '#FF9A90' : '#8E9AA1') + '" font-size="11">' + v.toFixed(1) + '</text>'; });
-    [-60, -40, -20, 0, 20, 40].forEach(function (s) { out += '<text x="' + x(steps.indexOf(s)) + '" y="' + (H - 6) + '" fill="#8E9AA1" font-size="11" text-anchor="' + (s === -60 ? 'start' : 'middle') + '">' + (s > 0 ? '+' : '') + s + '%</text>'; });
-    var i0 = steps.indexOf(0);
-    out += '<path d="' + d + '" fill="none" stroke="#E6D38A" stroke-width="2"/><circle cx="' + x(i0) + '" cy="' + y(hfs[i0]) + '" r="5" fill="#E6D38A" stroke="#161B1F" stroke-width="2"/><text x="' + (x(i0) + 8) + '" y="' + (y(hfs[i0]) - 8) + '" fill="#E6D38A" font-size="11">Now</text>';
-    out += '<g class="hv" style="display:none"><line y1="' + pt + '" y2="' + (H - pb) + '" stroke="rgba(238,240,238,.25)" stroke-dasharray="3 3"/><circle r="4" fill="#EEF0EE"/></g>';
-    m.s.innerHTML = out;
-    var hv = $('.hv', m.s);
-    m.s.onmousemove = function (e) { var r = m.s.getBoundingClientRect(), i = clamp(Math.round((e.clientX - r.left - pl) / (W - pl - pr) * (steps.length - 1)), 0, steps.length - 1); hv.style.display = ''; $('line', hv).setAttribute('x1', x(i)); $('line', hv).setAttribute('x2', x(i)); $('circle', hv).setAttribute('cx', x(i)); $('circle', hv).setAttribute('cy', y(hfs[i])); tipAt($('#bTip'), box, x(i), y(hfs[i]), 'Price ' + (steps[i] > 0 ? '+' : '') + steps[i] + '% → ' + usd(px * (1 + steps[i] / 100), dec(px)) + '<br>Health <b class="' + (hfs[i] < 1 ? 'down' : hfs[i] < 1.2 ? 'gold' : 'up') + '">' + hfs[i].toFixed(2) + '</b>' + (hfs[i] < 1 ? ' · liquidated' : '')); };
-    m.s.onmouseleave = function () { hv.style.display = 'none'; $('#bTip').classList.remove('on'); };
-  }
-  function loansTbl() {
-    if (!B.loans.length) { $('#myLoans').innerHTML = '<div class="empty">No open loans.</div>'; return; }
-    $('#myLoans').innerHTML = '<table class="t"><thead><tr><th>Collateral</th><th>Debt</th><th>Rate</th><th>Health</th><th>Liq. price</th><th>Accrued (30d)</th><th></th></tr></thead><tbody>' + B.loans.map(function (l, i) {
-      var c = C[l.c], px = cpx(l.c), hf = l.q * px * c.th / 100 / l.debt, liq = l.debt / (l.q * c.th / 100);
-      return '<tr' + (l.n ? ' class="new"' : '') + '><td><span class="nm">' + ic(l.c === 'HYPE-PERP' ? 'HYPE' : l.c) + '<span>' + fmt(l.q, 2) + ' ' + l.c + '<small>' + usd(l.q * px, 0) + '</small></span></span></td><td>' + usd(l.debt) + ' USDC</td><td>' + l.rate.toFixed(2) + '%<small class="q" style="display:block">' + l.type + '</small></td><td><span class="meter ' + (hf >= 1.6 ? 'up' : '') + '" style="display:inline-block;width:70px;vertical-align:middle;margin-right:8px"><i style="width:' + clamp(hf / 3 * 100, 4, 100) + '%;' + (hf < 1.2 ? 'background:#FF9A90' : '') + '"></i></span>' + hf.toFixed(2) + '</td><td>' + usd(liq, dec(liq)) + '</td><td>' + usd(l.debt * l.rate / 100 * 30 / 365) + '</td><td style="display:flex;gap:6px;justify-content:flex-end"><button class="sbtn" data-add="' + i + '">Add</button><button class="sbtn gd" data-repay="' + i + '">Repay</button></td></tr>';
-    }).join('') + '</tbody></table>';
-    B.loans.forEach(function (l) { l.n = false; });
-  }
-  function initBorrow() {
-    $('#bTok').innerHTML = Object.keys(C).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
-    tabs($('#bMode'), function (b) { B.mode = b.dataset.m; $('#bTermWrap').style.display = B.mode === 'fixed' ? '' : 'none'; bCalc(); });
-    tabs($('#bTerm'), function (b) { B.term = +b.dataset.d; bCalc(); });
-    $('#bTok').addEventListener('change', function () { $('#bColl').value = Math.floor(cbal(this.value) / 3 * 100) / 100; $('#bLtv').value = Math.min(40, C[this.value].maxL - 5); bCalc(); });
-    $('#bColl').addEventListener('input', function () { bCalc(); }); $('#bLtv').addEventListener('input', function () { bCalc(); }); $('#bAmt2').addEventListener('input', function () { bCalc('amt'); });
-    $('#bMax').addEventListener('click', function () { $('#bColl').value = cbal($('#bTok').value); bCalc(); });
-    $('#bGo').addEventListener('click', function () {
-      var k = $('#bTok').value, q = num($('#bColl').value), d = num($('#bAmt2').value);
-      B.loans.unshift({ c: k, q: q, debt: d, rate: B.mode === 'flex' ? C[k].rate : fixedRate(B.term), type: B.mode === 'flex' ? 'Flexible' : 'Fixed · ' + B.term + 'd', n: true });
-      if (k !== 'HYPE-PERP') T[k].bal -= q; T.USDC.bal += d;
-      toast('Borrowed ' + usd(d, 0) + ' USDC against ' + fmt(q, 2) + ' ' + k); loansTbl(); bCalc();
-    });
-    $('#collTbl').innerHTML = '<thead><tr><th>Asset</th><th>Price</th><th>Max LTV</th><th>Liquidation at</th><th>Flexible APR</th><th>Pool available</th><th>Utilization</th><th></th></tr></thead><tbody>' + Object.keys(C).map(function (k) {
-      var c = C[k], px = cpx(k);
-      return '<tr><td><span class="nm">' + ic(k === 'HYPE-PERP' ? 'HYPE' : k) + '<span>' + k + '<small>' + (c.perp ? 'Open perp position' : T[k].n) + '</small></span></span></td><td>' + usd(px, dec(px)) + '</td><td>' + c.maxL + '%</td><td>' + c.th + '% LTV</td><td class="gold">' + c.rate.toFixed(2) + '%</td><td>' + (c.pool ? compact(c.pool) : 'Shared') + '</td><td>' + (c.util ? '<span class="meter" style="display:inline-block;width:70px;vertical-align:middle;margin-right:8px"><i style="width:' + c.util + '%"></i></span>' + c.util + '%' : '—') + '</td><td><button class="sbtn gd" data-use="' + k + '">Use</button></td></tr>';
-    }).join('') + '</tbody>';
-    $('#collTbl').addEventListener('click', function (e) { var k = e.target.dataset.use; if (!k) return; $('#bTok').value = k; $('#bTok').dispatchEvent(new Event('change')); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    var r = seedRng(55), offers = [];
-    [[7.9, 3000, 7, 80], [8.1, 12000, 30, 80], [8.4, 7500, 30, 80], [8.6, 8000, 30, 85], [8.9, 25000, 90, 75], [9.1, 40000, 90, 70], [9.4, 15000, 30, 65]].forEach(function (o) { offers.push({ r: o[0], a: o[1], d: o[2], l: o[3], m: addr(r) }); });
-    $('#lendTbl').innerHTML = '<thead><tr><th>Lender</th><th>Rate (fixed)</th><th>USDC available</th><th>Term</th><th>Liquidation level</th><th>Collateral</th><th></th></tr></thead><tbody>' + offers.map(function (o, i) {
-      return '<tr><td class="q">' + o.m + '</td><td class="gold">' + o.r.toFixed(2) + '%</td><td>' + fmt(o.a, 0) + '</td><td>' + o.d + ' days</td><td>' + o.l + '% LTV</td><td><span class="nm">' + ic('HYPE', 'sm') + ic('ETH', 'sm') + ic('BTC', 'sm') + '</span></td><td><button class="sbtn gd" data-take="' + i + '">Take</button></td></tr>';
-    }).join('') + '</tbody>';
-    $('#lendTbl').addEventListener('click', function (e) {
-      var i = e.target.dataset.take; if (i == null) return; var o = offers[i];
-      var b = modal('Take fixed-rate offer', '<div class="kv2" style="margin-bottom:12px"><div class="r"><span>Rate</span><b class="gold">' + o.r.toFixed(2) + '% fixed</b></div><div class="r"><span>Term</span><b>' + o.d + ' days</b></div><div class="r"><span>Available</span><b>' + fmt(o.a, 0) + ' USDC</b></div></div><label class="inp s"><span class="lb">Borrow (USDC)</span><span class="rw"><input id="tkA" value="' + Math.min(o.a, 5000) + '"></span></label><label class="inp s" style="margin-top:8px"><span class="lb">Collateral (HYPE)</span><span class="rw"><input id="tkC" value="150"></span></label><div class="kv2" style="margin:14px 0"><div class="r"><span>You repay</span><b id="tkR">—</b></div><div class="r"><span>Health factor</span><b id="tkH">—</b></div></div><button class="btn" id="tkGo">Take offer</button>');
-      var calc = function () { var a = num($('#tkA', b).value), c = num($('#tkC', b).value), hf = c * T.HYPE.p * C.HYPE.th / 100 / (a || 1); $('#tkR', b).textContent = usd(a * (1 + o.r / 100 * o.d / 365)) + ' on day ' + o.d; $('#tkH', b).innerHTML = '<span class="' + (hf >= 1.6 ? 'up' : hf >= 1.2 ? 'gold' : 'down') + '">' + hf.toFixed(2) + '</span>'; $('#tkGo', b).disabled = !a || a > o.a || hf < 1.1 || c > T.HYPE.bal; };
-      calc(); $('#tkA', b).addEventListener('input', calc); $('#tkC', b).addEventListener('input', calc);
-      $('#tkGo', b).addEventListener('click', function () { var a = num($('#tkA', b).value), c = num($('#tkC', b).value); B.loans.unshift({ c: 'HYPE', q: c, debt: a, rate: o.r, type: 'Fixed · ' + o.d + 'd', n: true }); T.HYPE.bal -= c; T.USDC.bal += a; closeModal(); toast('Fixed loan opened at ' + o.r.toFixed(2) + '%'); loansTbl(); bCalc(); });
-    });
-    $('#myLoans').addEventListener('click', function (e) {
-      var ri = e.target.dataset.repay, ai = e.target.dataset.add;
-      if (ri != null) {
-        var l = B.loans[ri], b = modal('Repay loan', '<label class="inp s"><span class="lb"><span>Repay (USDC)</span><span>Debt ' + usd(l.debt) + '</span></span><span class="rw"><input id="rpA" value="' + l.debt.toFixed(2) + '"></span></label><div class="kv2" style="margin:14px 0"><div class="r"><span>Wallet USDC</span><b>' + usd(T.USDC.bal) + '</b></div><div class="r"><span>Debt after</span><b id="rpD">—</b></div></div><button class="btn" id="rpGo">Repay</button>');
-        var c2 = function () { var a = num($('#rpA', b).value); $('#rpD', b).textContent = usd(Math.max(0, l.debt - a)); $('#rpGo', b).disabled = !a || a > T.USDC.bal || a > l.debt + .01; }; c2(); $('#rpA', b).addEventListener('input', c2);
-        $('#rpGo', b).addEventListener('click', function () { var a = num($('#rpA', b).value); l.debt -= a; T.USDC.bal -= a; if (l.debt < .01) { if (l.c !== 'HYPE-PERP') T[l.c].bal += l.q; B.loans.splice(ri, 1); toast('Loan repaid. Collateral returned'); } else toast('Repaid ' + usd(a)); closeModal(); loansTbl(); bCalc(); });
-      }
-      if (ai != null) { var L = B.loans[ai], add = L.c === 'HYPE-PERP' ? 0 : Math.min(T[L.c].bal, L.q * .2); if (add > 0) { L.q += add; T[L.c].bal -= add; toast('Added ' + fmt(add, 2) + ' ' + L.c + ' collateral'); } else toast('No more ' + L.c + ' in wallet'); loansTbl(); }
-    });
-    loansTbl(); bCalc();
-    drawers.borrow = function () { bCalc(); };
-  }
-
-  /* =====================================================================
-     EARN
-     ===================================================================== */
-  var E = { metric: 'apy', side: 'dep', mine: 0 };
-  var er = seedRng(808), apy = [], tvl = [], a0 = 3.9, t0 = 5.2e6;
-  for (var ei = 0; ei < 90; ei++) { a0 = clamp(a0 + (er() - .48) * .18, 3.2, 5.2); apy.push(a0); t0 *= 1 + (er() - .42) * .006; tvl.push(t0); }
-  apy[89] = 4.33; var tk = 6.21e6 / tvl[89]; tvl = tvl.map(function (v) { return v * tk; });
-  function earnChart() {
-    var v = E.metric === 'apy' ? apy : tvl;
-    area($('#eChart'), v, { fy: E.metric === 'apy' ? function (x) { return x.toFixed(2) + '%'; } : function (x) { return compact(x); }, labels: [[0, '90d ago'], [30, '60d'], [60, '30d'], [89, 'Today']], tip: function (i, x) { return '<b>' + (E.metric === 'apy' ? x.toFixed(2) + '% APY' : compact(x) + ' deposits') + '</b><br><span class="q">' + (89 - i) + ' days ago</span>'; } });
-  }
-  function earnRender() {
-    var a = num($('#eAmt').value), m = +$('#ePer').value, dep = E.side === 'dep';
-    rangeFill($('#ePer')); $('#ePerTx').textContent = m + (m === 1 ? ' month' : ' months');
-    var base = dep ? E.mine + a : Math.max(0, E.mine - a);
-    var earn = (dep ? a : E.mine) * (Math.pow(1.0433, m / 12) - 1);
-    $('#eProj').textContent = usd(dep ? a * (Math.pow(1.0433, m / 12) - 1) : earn);
-    $('#eBal').textContent = '—'; $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
-    var go = $('#eGo'), over = dep ? a > T.USDC.bal : a > E.mine;
-    go.disabled = !a || over; go.textContent = !a ? 'Enter an amount' : over ? (dep ? 'Insufficient USDC' : 'More than your balance') : (dep ? 'Deposit ' : 'Withdraw ') + fmt(a, 2) + ' USDC';
-    var pts = []; for (var i = 0; i <= m; i++) pts.push((dep ? a : E.mine) * Math.pow(1.0433, i / 12));
-    if (pts.length < 2) pts.push(pts[0]);
-    area($('#eProjCh'), pts, { pad: { l: 4, r: 4, t: 8, b: 6 }, fy: function () { return ''; } });
-  }
-  function initEarn() {
-    tabs($('#eMetric'), function (b) { E.metric = b.dataset.m; earnChart(); });
-    tabs($('#eSide'), function (b) { E.side = b.dataset.s; $('#eAmt').value = E.side === 'dep' ? 2000 : E.mine.toFixed(2); earnRender(); });
-    $('#eAmt').addEventListener('input', earnRender); $('#ePer').addEventListener('input', earnRender);
-    $('#eMax').addEventListener('click', function () { $('#eAmt').value = (E.side === 'dep' ? T.USDC.bal : E.mine).toFixed(2); earnRender(); });
-    $('#eGo').addEventListener('click', function () { var a = num($('#eAmt').value); if (E.side === 'dep') { T.USDC.bal -= a; E.mine += a; toast('Deposited ' + usd(a) + ' into the Halcyon Vault'); } else { T.USDC.bal += a; E.mine -= a; toast('Withdrew ' + usd(a)); } earnRender(); });
-    var parts = [['HYPE pool', 46, '#8FD3B8'], ['ETH pool', 17, '#9BB7E0'], ['KITE pool', 11, '#A9A2E0'], ['Idle', 26, '#3A444C']], acc = 0, svg = '';
-    parts.forEach(function (p, i) {
-      var r = 48, cf = 2 * Math.PI * r, len = p[1] / 100 * cf;
-      svg += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + p[2] + '" stroke-width="16" stroke-dasharray="' + (len - 2) + ' ' + cf + '" stroke-dashoffset="' + (-acc) + '" transform="rotate(-90 60 60)" style="transition:stroke-dasharray 1s ' + (i * .15) + 's"/>';
-      acc += len;
-    });
-    $('#eDonut').innerHTML = svg + '<text x="60" y="58" text-anchor="middle" fill="#EEF0EE" font-size="16" font-family="Spectral,serif">74%</text><text x="60" y="74" text-anchor="middle" fill="#8E9AA1" font-size="9">lent out</text>';
-    $('#eLegend').innerHTML = parts.map(function (p) { return '<li><i style="background:' + p[2] + '"></i>' + p[0] + '<b>' + p[1] + '%</b></li>'; }).join('');
-    var r = seedRng(64), reqs = [];
-    for (var i = 0; i < 7; i++) { var c = ['HYPE', 'ETH', 'BTC', 'KITE'][Math.floor(r() * 4)], amt = Math.round((1 + r() * 30)) * 500, rate = 7.5 + r() * 3.5, d = [7, 30, 30, 90][Math.floor(r() * 4)], cr = 140 + Math.floor(r() * 80); reqs.push({ b: addr(r), c: c, a: amt, r: rate, d: d, cr: cr }); }
-    var reqTbl = function () {
-      $('#reqTbl').innerHTML = '<thead><tr><th>Borrower</th><th>Collateral</th><th>Backed by</th><th>Amount</th><th>Rate</th><th>Term</th><th>You earn</th><th></th></tr></thead><tbody>' + reqs.map(function (q, i) {
-        return '<tr' + (q.done ? ' style="opacity:.45"' : '') + '><td class="q">' + q.b + '</td><td><span class="nm">' + ic(q.c, 'sm') + q.c + '</span></td><td><span class="tag up">' + q.cr + '%</span></td><td>' + fmt(q.a, 0) + ' USDC</td><td class="gold">' + q.r.toFixed(2) + '%</td><td>' + q.d + ' days</td><td>' + usd(q.a * q.r / 100 * q.d / 365) + '</td><td>' + (q.done ? '<span class="tag mu">Filled</span>' : '<button class="sbtn gd" data-lend="' + i + '">Lend</button>') + '</td></tr>';
-      }).join('') + '</tbody>';
-    };
-    reqTbl();
-    $('#reqTbl').addEventListener('click', function (e) {
-      var i = e.target.dataset.lend; if (i == null) return; var q = reqs[i];
-      var b = modal('Lend ' + fmt(q.a, 0) + ' USDC', '<div class="kv2" style="margin-bottom:14px"><div class="r"><span>Borrower</span><b>' + q.b + '</b></div><div class="r"><span>Rate</span><b class="gold">' + q.r.toFixed(2) + '% fixed</b></div><div class="r"><span>Term</span><b>' + q.d + ' days</b></div><div class="r"><span>Collateral in escrow</span><b>' + q.c + ' worth ' + q.cr + '% of loan</b></div><div class="r"><span>You get back</span><b>' + usd(q.a * (1 + q.r / 100 * q.d / 365 * .9)) + '</b></div><div class="r"><span>Wallet USDC</span><b>' + usd(T.USDC.bal) + '</b></div></div><button class="btn" id="lgo"' + (q.a > T.USDC.bal ? ' disabled' : '') + '>' + (q.a > T.USDC.bal ? 'Insufficient USDC' : 'Confirm loan') + '</button>');
-      $('#lgo', b).addEventListener('click', function () { T.USDC.bal -= q.a; q.done = true; closeModal(); toast('Loan funded. Earning ' + q.r.toFixed(2) + '% for ' + q.d + ' days'); reqTbl(); earnRender(); });
-    });
-    earnRender();
-    drawers.earn = function () { earnChart(); earnRender(); };
-  }
-
-  /* =====================================================================
-     REWARDS
-     ===================================================================== */
-  function initRewards() {
-    var wk = [6200, 8900, 7400, 11800, 9800, 13600, 18200, 21400, 22900], wl = [];
-    var labels = ['16 Oct', '23 Oct', '30 Oct', '6 Nov', '13 Nov', '20 Nov', '27 Nov', '4 Dec', 'Next'];
-    wk = [4100, 5600].concat(wk).concat([24180]); labels = ['2 Oct', '9 Oct'].concat(labels.slice(0, 8)).concat(['11 Dec (est.)']);
-    wk = wk.slice(-12); labels = labels.slice(-12);
-    var brk = [['Perps', 52], ['Swap', 14], ['Borrow', 11], ['Earn', 9], ['OTC', 8], ['Referrals', 6]];
-    $('#rBrk').innerHTML = brk.map(function (b) { return '<li><span>' + b[0] + '</span><span class="meter"><i style="width:0%" data-w="' + b[1] / 52 * 100 + '"></i></span><b>' + fmt(116050 * b[1] / 100, 0) + '</b></li>'; }).join('');
-    var r = seedRng(21), fr = [];
-    for (var i = 0; i < 8; i++) fr.push({ a: addr(r), j: Math.floor(3 + r() * 60) + 'd ago', v: 2000 + Math.pow(r(), 2) * 400000, p: Math.floor(1000 + r() * 30000) });
-    fr.sort(function (a, b) { return b.v - a.v; });
-    $('#friendsTbl').innerHTML = '<thead><tr><th>Friend</th><th>Joined</th><th>Volume (30d)</th><th>Their points</th><th>Your share</th></tr></thead><tbody>' + fr.map(function (f) { return '<tr><td>' + f.a + '</td><td class="q">' + f.j + '</td><td>' + compact(f.v) + '</td><td>' + fmt(f.p, 0) + '</td><td class="gold">+' + fmt(f.p * .15, 0) + ' pts</td></tr>'; }).join('') + '</tbody>';
-    var lb = []; for (i = 0; i < 10; i++) lb.push({ r: i + 1, a: addr(r), p: Math.round(2.4e6 / Math.pow(i + 1, .9)), v: 9e7 / Math.pow(i + 1, 1.1), t: ['Dusk', 'Dusk', 'Dusk', 'Noon', 'Dusk', 'Noon', 'Noon', 'Dusk', 'Noon', 'Dawn'][i] });
-    $('#lbTbl').innerHTML = '<thead><tr><th>Rank</th><th>Trader</th><th>Points</th><th>Volume</th><th>Tier</th></tr></thead><tbody>' + lb.map(function (x) {
-      return '<tr><td>' + (x.r <= 3 ? '<span class="tag gd">' + ['🥇', '🥈', '🥉'][x.r - 1] + ' ' + x.r + '</span>' : x.r) + '</td><td>' + x.a + '</td><td>' + fmt(x.p, 0) + '</td><td>' + compact(x.v) + '</td><td><span class="tag mu">' + x.t + '</span></td></tr>';
-    }).join('') + '<tr><td colspan="5" class="q" style="text-align:center;padding:6px">· · ·</td></tr><tr class="me"><td><b>37</b></td><td><b>You · 0x7a3f…c91e</b></td><td><b>116,050</b></td><td>$4.12M</td><td><span class="tag gd">Noon</span></td></tr></tbody>';
-    var copy = function (t, msg) { try { navigator.clipboard.writeText(t).then(function () { toast(msg); }, function () { toast(msg); }); } catch (e) { toast(msg); } };
-    $('#cpCode').addEventListener('click', function () { copy('KINGFISHER', 'Referral code copied'); });
-    $('#cpLink').addEventListener('click', function () { copy('https://halcyon.app/join/KINGFISHER', 'Invite link copied'); });
-    var cd = function () {
-      var n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 12));
-      var add = (5 - n.getUTCDay() + 7) % 7; t.setUTCDate(t.getUTCDate() + add); if (t <= n) t.setUTCDate(t.getUTCDate() + 7);
-      var s = Math.floor((t - n) / 1000), v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-      $$('#rCd b').forEach(function (b, i) { b.textContent = String(v[i]).padStart(2, '0'); });
-    };
-    cd(); setInterval(cd, 1000);
-    drawers.rewards = function () {
-      bars($('#rWeek'), wk, { labels: labels.map(function (l, i) { return i % 2 === 1 || i === wk.length - 1 ? l.replace(' (est.)', '') : ''; }), col: function (v, i) { return i === wk.length - 1 ? 'rgba(230,211,138,.35)' : '#E6D38A'; }, tip: function (i, v) { return '<b>+' + fmt(v, 0) + ' pts</b><br><span class="q">' + labels[i] + '</span>'; } });
-      $$('#rBrk i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
-      if (!drawers._counted) {
-        drawers._counted = 1; var el = $('#rPts'), t0 = performance.now(), end = 116050;
-        var step = function (now) { var p = Math.min(1, (now - t0) / 1600), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(end * e, 0); if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-      }
-    };
-  }
-
-  /* ---------- page switching ---------- */
-  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: initOtc, borrow: initBorrow, earn: initEarn, rewards: initRewards };
+  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: noop, borrow: noop, earn: noop, rewards: noop };
   var liveState = 0, wantPage = null;
   window.HLIVE.then(function (ok) {
     if (ok) syncT();
