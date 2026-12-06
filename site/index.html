@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halcyon — trade, borrow and earn at the horizon</title>
 <meta name="description" content="Perps, swaps, OTC and on-chain credit in one terminal.">
+<link rel="canonical" href="https://enterhalcyon.markets/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halcyon">
+<meta property="og:url" content="https://enterhalcyon.markets/">
+<meta property="og:title" content="Halcyon — trade, borrow and earn at the horizon">
+<meta property="og:description" content="Perps on Hyperliquid and swaps through LI.FI, in one terminal.">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161B1F'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFF7D6'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23EEF0EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1549,10 +1556,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 46584, "ch": 6.705, "v": 46477616166}, "ETH": {"p": 1442.51, "ch": 7.971, "v": 16361068560}, "USDC": {"p": 1, "ch": 0.007, "v": 14998861622}, "SOL": {"p": 61.89, "ch": 8.216, "v": 4550161625}, "HYPE": {"p": 62.93, "ch": 4.706, "v": 1020615062}, "ARB": {"p": 0.110378, "ch": 8.206, "v": 125499477}, "KITE": {"p": 0.092488, "ch": -5.061, "v": 11531423}, "PURR": {"p": 0.060076, "ch": -4.585, "v": 848965}, "DRIFT": {"p": 0.00727126, "ch": 9.483, "v": 2084913}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 46246, "ch": 5.618, "v": 46036924136}, "ETH": {"p": 1433.1, "ch": 6.698, "v": 16232453102}, "USDC": {"p": 1, "ch": 0.013, "v": 14900315043}, "SOL": {"p": 61.26, "ch": 6.955, "v": 4508884626}, "HYPE": {"p": 62.86, "ch": 4.88, "v": 1008203079}, "ARB": {"p": 0.109328, "ch": 7.312, "v": 125270209}, "KITE": {"p": 0.092453, "ch": -5.404, "v": 12045459}, "PURR": {"p": 0.060279, "ch": -4.435, "v": 835049}, "DRIFT": {"p": 0.00727066, "ch": 9.72, "v": 2110395}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796593733387;
+  window.HPRICE_AT = 1796594619747;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };

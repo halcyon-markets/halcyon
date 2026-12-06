@@ -1,5 +1,7 @@
 # Halcyon
 
+🌐 **https://enterhalcyon.markets**
+
 Halcyon adalah antarmuka trading on-chain dengan background langit, laut dan matahari dari WebGL. Tersedia dalam dua tema, **pagi** dan **senja**.
 
 - **Perps** live di **Hyperliquid mainnet**: order sungguhan yang ditandatangani dompet pengguna.
@@ -107,8 +109,8 @@ Buka http://localhost:8765 (tema senja: http://localhost:8765/senja.html).
 1. Buat app di https://dashboard.privy.io.
 2. Salin **App ID** dari Settings → Basics.
 3. Di Settings → Domains, tambahkan semua alamat situs, misalnya:
-   - `https://domainkamu.com`
-   - `https://www.domainkamu.com`
+   - `https://enterhalcyon.markets`
+   - `https://www.enterhalcyon.markets`
    - `http://localhost:8765` (untuk tes lokal)
 4. Isi App ID di `build.py` (blok `CONFIG`) lalu build ulang, **atau** edit langsung `site/index.html` dan `site/senja.html`:
 
@@ -173,7 +175,7 @@ Repo ini sudah punya workflow `.github/workflows/pages.yml` yang men-deploy fold
 
 1. Di GitHub, buka repo lalu **Settings → Pages**. Pada **Source**, pilih **GitHub Actions**.
 2. Push ke `main`, atau jalankan workflow secara manual dari tab **Actions**. Setelah selesai, situs bisa dibuka di `https://USERNAME.github.io/REPO/`.
-3. Masih di **Settings → Pages**, isi **Custom domain** dengan domain kamu (misalnya `domainkamu.com`), lalu klik Save.
+3. Masih di **Settings → Pages**, isi **Custom domain** dengan `enterhalcyon.markets`, lalu klik Save.
 4. Di Spaceship, buka **Domain list**, pilih domain kamu, lalu buka **Advanced DNS** dan tambahkan record berikut:
 
 | Type  | Host  | Value                 |
@@ -190,7 +192,7 @@ GitHub Pages untuk repo **private** butuh akun GitHub berbayar. Dengan akun grat
 
 **Catatan DNS:**
 - Di Spaceship, hapus dulu record parkir atau record lama untuk `@` dan `www` (A, AAAA, CNAME atau URL redirect) sebelum menambah yang baru.
-- Propagasi biasanya beberapa menit, paling lama 48 jam. Cek dengan `dig domainkamu.com +short`.
+- Propagasi biasanya beberapa menit, paling lama 48 jam. Cek dengan `dig enterhalcyon.markets +short`.
 - Jangan lupa tambahkan domain ke **Privy → Settings → Domains**, baik dengan maupun tanpa `www`.
 
 ---
@@ -252,7 +254,7 @@ Event `hwallet-ready` dikirim ke `window` saat modul siap.
 | "Must deposit before performing actions" | Akun belum punya saldo di Hyperliquid. Deposit USDC dulu. |
 | Order ditolak karena terlalu kecil | Nilai order minimal Hyperliquid adalah $10. |
 | Quote swap tidak muncul | Cek saldo dan jaringan. LI.FI mungkin tidak punya rute untuk pasangan atau jumlah itu. |
-| Domain belum mengarah ke situs | Cek record DNS (`dig domainkamu.com`) dan tunggu propagasi. |
+| Domain belum mengarah ke situs | Cek record DNS (`dig enterhalcyon.markets`) dan tunggu propagasi. |
 
 ---
 

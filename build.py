@@ -95,6 +95,7 @@ import shutil
 shutil.rmtree(SITE, ignore_errors=True)
 shutil.copytree(os.path.join(D, 'wallet', 'dist'), os.path.join(SITE, 'assets'))
 open(os.path.join(SITE, 'index.html'), 'w').write(out)
+open(os.path.join(SITE, 'CNAME'), 'w').write('enterhalcyon.markets\n')
 
 # ---------------- dusk variant ----------------
 h = out
