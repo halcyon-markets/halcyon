@@ -1,0 +1,1 @@
+import{a as o}from"./c-3K3OCJR3.js";import{e as c}from"./c-2NN4MGXG.js";var t=c(o(),1),u=e=>{let[r,s]=(0,t.useState)();return(0,t.useEffect)((()=>{e().then((a=>{s(a)})).catch((()=>{}))}),[]),r};export{u as a};

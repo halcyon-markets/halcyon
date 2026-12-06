@@ -1,0 +1,357 @@
+<div class="view" id="view-app">
+<header class="app-top">
+  <a class="logo" href="#top">__LOGO__<span class="lt">halcyon</span></a>
+  <nav class="app-tabs" aria-label="App">
+    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a>
+  </nav>
+  <div class="app-right"><span class="net live" title="Perps trade on Hyperliquid mainnet"><i></i>Hyperliquid · Mainnet</span>
+    <div class="dd wdd"><button class="wallet" id="walletBtn">Connect wallet</button>
+      <div class="pop wmenu" id="wMenu"><small id="wmKind" class="q"></small><b id="wmAddr" class="num"></b>
+        <a class="sbtn" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit / withdraw on Hyperliquid ↗</a>
+        <button class="sbtn" id="wmCopy">Copy address</button><button class="sbtn" id="wmForget" title="Removes the Halcyon trading key from this browser">Forget trading key</button><button class="sbtn r" id="wmOut">Disconnect</button></div></div></div>
+</header>
+
+<!-- ================= PERPS ================= -->
+<section class="app-page" id="pg-perps">
+  <div class="mbar">
+    <div class="dd">
+      <button class="pairbtn" id="pairBtn"><span id="pairIc"></span><span id="pairNm">BTC-USD</span><span class="cv">▼</span></button>
+      <div class="ddl" id="pairList"><input class="srch" id="pairSearch" placeholder="Search markets"><table class="t" id="pairTbl"></table></div>
+    </div>
+    <span class="bigpx num" id="pPx">—</span>
+    <div class="st"><span>24h change</span><b id="pCh">—</b></div>
+    <div class="st"><span>Mark</span><b id="pMark" class="num">—</b></div>
+    <div class="st"><span>Oracle</span><b id="pOracle" class="num">—</b></div>
+    <div class="st"><span>24h volume</span><b id="pVol">—</b></div>
+    <div class="st"><span>Open interest</span><b id="pOi">—</b></div>
+    <div class="st"><span>Funding / countdown</span><b><span id="pFund">—</span> <span class="q" id="pCd">00:00:00</span></b></div>
+  </div>
+
+  <div class="tgrid">
+    <div class="pn">
+      <div class="hd" style="margin-bottom:10px">
+        <div class="tabs2 sm" id="tfTabs"><button data-tf="1m">1m</button><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1D</button></div>
+        <small id="ohlc" class="num">O — H — L — C —</small>
+      </div>
+      <div class="ch" id="pChart" style="height:440px"><div class="tip" id="pTip"></div></div>
+    </div>
+    <div class="pn ob2">
+      <div class="hd" style="margin-bottom:10px"><div class="tabs2 sm" id="bookTabs"><button class="on" data-b="book">Order book</button><button data-b="trades">Trades</button></div></div>
+      <div id="bookView">
+        <div class="hdr"><span>Price</span><span>Size</span><span>Total</span></div>
+        <div id="asks2"></div>
+        <div class="spread"><b id="midPx" class="num">—</b><small id="sprd">Spread —</small></div>
+        <div id="bids2"></div>
+      </div>
+      <div id="tradesView" class="trd" style="display:none">
+        <div class="hdr"><span>Price</span><span>Size</span><span>Time</span></div>
+        <div id="tradeRows"></div>
+      </div>
+    </div>
+    <div class="pn tk2 tkp">
+      <div class="two"><button class="sd l on" data-sd="long">Long</button><button class="sd s" data-sd="short">Short</button></div>
+      <div class="tabs2 sm" id="otype" style="margin:12px 0"><button class="on" data-o="market">Market</button><button data-o="limit">Limit</button><button data-o="stop">Stop</button></div>
+      <label class="inp s" id="limWrap" style="display:none;margin-bottom:8px"><span class="lb"><span id="limLb">Limit price</span><span class="lnk" id="useMid">Mid</span></span><span class="rw"><input id="limPx" inputmode="decimal"><span class="sx">USD</span></span></label>
+      <label class="inp s"><span class="lb"><span>Size</span><span>Free margin <span id="availTx" class="num">—</span></span></span><span class="rw"><input id="szIn" placeholder="0" inputmode="decimal" value="5000"><span class="sx">USD</span></span></label>
+      <input type="range" id="szPct" min="0" max="100" value="20" style="margin-top:14px" aria-label="Size percent">
+      <div class="mk-ticks"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <div class="levrow"><span>Leverage</span><b id="levTx">10x</b></div>
+      <input type="range" id="levIn" min="1" max="50" value="10" aria-label="Leverage">
+      <div class="mk-ticks"><span>1x</span><span>10x</span><span>20x</span><span>30x</span><span>40x</span><span>50x</span></div>
+      <div style="margin-top:12px">
+        <div class="swl"><span>Take profit / Stop loss</span><button class="sw" id="tpslSw" aria-label="TP/SL"></button></div>
+        <div id="tpslBox" style="display:none" class="g g2"><label class="inp s"><span class="lb">TP price</span><span class="rw"><input id="tpIn" inputmode="decimal"></span></label><label class="inp s"><span class="lb">SL price</span><span class="rw"><input id="slIn" inputmode="decimal"></span></label></div>
+        <div class="swl"><span>Reduce only</span><button class="sw" id="roSw" aria-label="Reduce only"></button></div>
+      </div>
+      <button class="btn green" id="placeBtn" style="margin:14px 0 12px;height:50px">Long BTC</button>
+      <div class="kv2">
+        <div class="r"><span>Est. entry</span><b class="num" id="sEntry">—</b></div>
+        <div class="r"><span>Position size</span><b class="num" id="sQty">—</b></div>
+        <div class="r"><span>Margin required</span><b class="num" id="sMargin">—</b></div>
+        <div class="r"><span>Est. liquidation</span><b class="num down" id="sLiq">—</b></div>
+        <div class="r"><span>Est. fee (Hyperliquid)</span><b class="num" id="sFee">—</b></div>
+      </div>
+      <div class="acct pn flat" id="acctBox" style="padding:14px">
+        <div class="acct-hd"><b>Hyperliquid account</b><a class="lnk" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit ↗</a></div>
+        <div class="kv2">
+          <div class="r"><span>Account equity</span><b class="num" id="aEq">—</b></div>
+          <div class="r"><span>Unrealized PnL</span><b class="num" id="aPnl">—</b></div>
+          <div class="r"><span>Withdrawable</span><b class="num" id="aWd">—</b></div>
+          <div class="r"><span>Margin usage</span><b class="num" id="aUse">—</b></div>
+        </div>
+        <div class="meter" style="margin-top:8px"><i id="aUseBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn" style="margin-top:14px">
+    <div class="ptabs" id="posTabs"><button class="on" data-t="pos">Positions<i id="cPos">0</i></button><button data-t="ord">Open orders<i id="cOrd">0</i></button><button data-t="hist">Trade history<i id="cHist">0</i></button></div>
+    <div class="tw" id="posView"></div>
+  </div>
+
+  <div class="blk">
+    <h2>All markets.</h2><p class="lead">Every perpetual market, quoted live. Pick one to load it in the terminal.</p>
+    <div class="pn tw"><table class="t" id="mktTbl"></table></div>
+  </div>
+
+  <div class="blk">
+    <h2>How an order reaches the book.</h2><p class="lead">Halcyon is a front end for Hyperliquid. Your funds stay in your own Hyperliquid account; Halcyon never holds them.</p>
+    <div class="steps">
+      <div><h4>Connect</h4><p>Sign in with Privy: an existing wallet, or email with an embedded wallet. Deposit USDC to Hyperliquid once.</p></div>
+      <div><h4>Enable trading</h4><p>One signature approves a trading key that lives only in this browser. It can place and cancel orders, never withdraw.</p></div>
+      <div><h4>Trade</h4><p>Market, limit and stop orders with optional take profit and stop loss, sent straight to the Hyperliquid order book.</p></div>
+      <div><h4>Settle</h4><p>Positions, PnL and fills update live from Hyperliquid. Withdraw any time from your Hyperliquid account.</p></div>
+    </div>
+  </div>
+
+  <div class="blk g g2">
+    <div class="pn">
+      <div class="hd"><h3>Fees</h3><small>Hyperliquid base tier</small></div>
+      <table class="t feetbl"><thead><tr><th>Order</th><th>Fee</th><th>Halcyon</th></tr></thead><tbody>
+        <tr><td>Taker (market, crossing limit)</td><td>0.045%</td><td>0%</td></tr>
+        <tr><td>Maker (resting limit)</td><td>0.015%</td><td>0%</td></tr>
+        <tr><td>Funding</td><td>Hourly, between traders</td><td>0%</td></tr></tbody></table>
+      <p class="q" style="font-size:13px;margin-top:12px">Fees are charged by Hyperliquid and fall with 14-day volume. Halcyon adds nothing on top.</p>
+    </div>
+    <div class="pn">
+      <div class="hd"><h3>Funding</h3><small id="fundCoin">Paid hourly</small></div>
+      <p style="color:var(--body);font-size:15px;line-height:1.65">Funding keeps the perp price close to spot. When the rate is positive, longs pay shorts; when negative, shorts pay longs. It is exchanged every hour between traders. Halcyon takes no part of it.</p>
+      <div class="ch" id="fundChart" style="height:140px;margin-top:14px"></div>
+    </div>
+  </div>
+  <div class="blk note2"><b>Risk</b><span>Leverage magnifies gains and losses. A position is liquidated if its margin falls below the maintenance requirement. Orders on this page are real and execute on Hyperliquid mainnet.</span></div>
+</section>
+
+<!-- ================= SWAP ================= -->
+<section class="app-page" id="pg-swap">
+  <div class="ph"><div><div class="eyebrow">Swap</div><h1>Any token, sharpest route.</h1><p>Every quote is priced across the DEXs and aggregators LI.FI connects, and the best route is sent to your wallet to sign. Halcyon adds no fee.</p></div>
+    <div class="kpis"><div class="kpi"><span>Chains</span><b>5</b><small class="q">Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><div class="kpi"><span>Liquidity sources</span><b id="swVenues">—</b><small class="q">DEXs and aggregators</small></div><div class="kpi"><span>Halcyon fee</span><b>0%</b><small class="q">you pay only network gas</small></div><div class="kpi"><span>Your swaps</span><b id="swCount">—</b><small class="q">from this browser</small></div></div></div>
+
+  <div class="swwrap">
+    <div class="pn swcard">
+      <div class="tabs2 sm swchains" id="swChains"></div>
+      <div class="hd"><h3>Swap</h3><div class="dd"><button class="sbtn" id="slipBtn">⚙ Slippage <span id="slipTx">0.50%</span></button>
+        <div class="pop" id="slipPop"><p style="font-size:14px;font-weight:600;margin-bottom:10px">Max slippage</p><div class="chips" id="slipChips"><button class="chip2" data-s="0.1">0.1%</button><button class="chip2 on" data-s="0.5">0.5%</button><button class="chip2" data-s="1">1.0%</button><button class="chip2" data-s="3">3.0%</button></div><p style="font-size:12px;color:var(--mist);margin-top:10px">The swap reverts if the price moves against you by more than this.</p></div></div></div>
+      <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="balIn" class="num">—</span> <span class="lnk" id="maxIn">Max</span></span></span><span class="rw"><input id="swIn" inputmode="decimal" value="100"><button class="tk" id="tokIn"></button></span><span class="lb" style="margin-top:4px"><span id="usdIn">—</span></span></label>
+      <div class="swflip"><button id="swFlip" aria-label="Flip">⇅</button></div>
+      <label class="inp"><span class="lb"><span>You receive</span><span>Balance <span id="balOut" class="num">—</span></span></span><span class="rw"><input id="swOut" readonly><button class="tk" id="tokOut"></button></span><span class="lb" style="margin-top:4px"><span id="usdOut">—</span></span></label>
+      <div class="rate2" id="rateTx">—</div>
+      <div class="kv2">
+        <div class="r"><span>Total cost vs market</span><b id="impTx">—</b></div>
+        <div class="r"><span>Minimum received</span><b class="num" id="minTx">—</b></div>
+        <div class="r"><span>Protocol fees</span><b class="num" id="feeTx">—</b></div>
+        <div class="r"><span>Network cost</span><b class="num" id="gasTx">—</b></div>
+        <div class="r"><span>Route</span><b id="routeTx">—</b></div>
+      </div>
+      <button class="btn" id="swBtn" style="margin-top:16px">Swap</button>
+    </div>
+    <div class="g">
+      <div class="pn">
+        <div class="hd"><div><h3 id="swPairTx">—</h3><small id="swPairPx">—</small></div><div class="tabs2 sm" id="swRange"><button data-r="1h">1H</button><button class="on" data-r="1d">1D</button><button data-r="1w">1W</button><button data-r="1m">1M</button></div></div>
+        <div class="ch" id="swChart" style="height:230px"><div class="tip" id="swTip"></div></div>
+      </div>
+      <div class="pn">
+        <div class="hd"><h3>Routes</h3><small>Live quotes via LI.FI</small></div>
+        <div class="ch route2" id="routeViz"></div>
+        <table class="t vcmp" id="venueTbl" style="margin-top:10px"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk"><h2>Your swaps.</h2><p class="lead">Swaps sent from this browser, with a link to follow each transaction on-chain.</p>
+    <div class="pn tw"><table class="t" id="recentSw"></table></div></div>
+
+  <div class="blk"><h2>How a swap works.</h2><p class="lead">A single pool rarely holds the best price for size. Halcyon asks LI.FI for every route, and you sign the best one.</p>
+    <div class="steps"><div><h4>Quote everywhere</h4><p>DEXs and aggregators with liquidity for the pair are priced at your exact size, refreshed every 20 seconds.</p></div><div><h4>Approve once</h4><p>The first time you sell a token, your wallet asks to approve exactly the amount you swap. Nothing more.</p></div><div><h4>Protect the fill</h4><p>Minimum received is enforced on-chain. If the market moves too far, it reverts.</p></div><div><h4>Settle on-chain</h4><p>Tokens go from your wallet to the route contract and back to your wallet in one transaction.</p></div></div></div>
+
+  <div class="blk"><h2>Questions.</h2>
+    <div class="acc">
+      <details open><summary>What does slippage mean?</summary><p>It is the most the final price may move against your quote before the swap is cancelled. 0.5% suits most pairs; volatile or thin tokens may need more.</p></details>
+      <details><summary>Why is my output different from another app?</summary><p>Quotes change every block and each app routes differently. Compare the minimum received rather than the headline rate. Halcyon adds no fee of its own.</p></details>
+      <details><summary>Do I need to approve tokens?</summary><p>The first time you sell a token, your wallet asks for an approval. After that, swaps need a single signature.</p></details>
+      <details><summary>Which tokens can I swap?</summary><p>Any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM. Unverified tokens are marked; check the contract address before you buy one.</p></details>
+    </div></div>
+</section>
+
+<!-- ================= OTC ================= -->
+<section class="app-page soonpg" id="pg-otc">
+  <div class="soon"><b>Coming soon</b><span>OTC escrow is being built. Live prices come from the market; the offers and fills below are examples. Posting and filling open once the escrow contract is audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
+  <div class="ph"><div><div class="eyebrow">OTC</div><h1>Name your price.</h1><p>Sell or buy any amount of any token at a fixed price. Escrowed until filled, settled in one transaction.</p></div>
+    <div class="kpis"><div class="kpi"><span>24h volume</span><b>$1.24M</b><small class="up">+8.1%</small></div><div class="kpi"><span>Open offers</span><b id="otcOpen">186</b><small class="q">across 23 tokens</small></div><div class="kpi"><span>Avg. premium</span><b>+3.8%</b><small class="q">sell side</small></div><div class="kpi"><span>Settled (30d)</span><b>2,412</b><small class="q">trades</small></div></div></div>
+
+  <div class="otcgrid">
+    <div class="g">
+      <div class="pn">
+        <div class="hd"><div class="chips" id="otcTok"></div><div class="tabs2 sm" id="otcSide"><button class="on" data-s="sell">Sell offers</button><button data-s="buy">Buy requests</button></div></div>
+        <div class="tw"><table class="t" id="otcTbl"></table></div>
+      </div>
+      <div class="pn">
+        <div class="hd"><h3>Offer ladder</h3><small id="ladderTx">Distribution around market price</small></div>
+        <div class="ch ladder" id="ladder"><div class="tip" id="ladTip"></div></div>
+      </div>
+    </div>
+    <div class="pn" id="otcForm">
+      <div class="hd"><h3>Create offer</h3></div>
+      <div class="tabs2" id="ofSide" style="margin-bottom:12px"><button class="on" data-s="sell" style="flex:1">Sell</button><button data-s="buy" style="flex:1">Buy</button></div>
+      <label class="inp s"><span class="lb"><span>Token</span><span>Market <span id="ofMkt" class="num gold">—</span></span></span><span class="rw"><select id="ofTok"></select></span></label>
+      <label class="inp s" style="margin-top:8px"><span class="lb"><span>Amount</span><span>Balance <span id="ofBal" class="num">—</span></span></span><span class="rw"><input id="ofAmt" value="2500" inputmode="decimal"></span></label>
+      <label class="inp s" style="margin-top:8px"><span class="lb"><span>Price per token</span><span id="ofPrem" class="gold">—</span></span><span class="rw"><input id="ofPx" inputmode="decimal"><span class="sx">USDC</span></span></label>
+      <div class="prem" id="premChips"><button class="chip2" data-p="-5">−5%</button><button class="chip2" data-p="0">Market</button><button class="chip2 on" data-p="5">+5%</button><button class="chip2" data-p="10">+10%</button></div>
+      <p style="font-size:13px;color:var(--mist);margin:14px 0 6px">Expires in</p>
+      <div class="tabs2" id="ofExp"><button data-e="1" style="flex:1">1 day</button><button class="on" data-e="7" style="flex:1">7 days</button><button data-e="30" style="flex:1">30 days</button></div>
+      <div class="swl" style="margin-top:10px"><span>Allow partial fills</span><button class="sw on" id="ofPart" aria-label="Partial fills"></button></div>
+      <div class="kv2" style="margin-top:8px">
+        <div class="r"><span>Total value</span><b class="num" id="ofTot">—</b></div>
+        <div class="r"><span>Fee on fill (0.10%)</span><b class="num" id="ofFee">—</b></div>
+        <div class="r"><span id="ofRecL">You receive</span><b class="num" id="ofRec">—</b></div>
+      </div>
+      <button class="btn" id="ofPost" style="margin-top:14px">Post offer</button>
+      <p style="font-size:12px;color:var(--quiet);margin-top:10px">Tokens move to escrow when posted. Cancel at any time to get them back.</p>
+    </div>
+  </div>
+
+  <div class="blk"><h2>Your offers.</h2><p class="lead">Track fills in real time. Cancelled offers return tokens to your wallet straight away.</p>
+    <div class="pn tw" id="myOffers"></div></div>
+
+  <div class="blk"><h2>How escrow works.</h2><p class="lead">Neither side ever has to trust the other.</p>
+    <div class="steps"><div><h4>Post</h4><p>Your tokens move into a contract that can only release them on the terms you set.</p></div><div><h4>Wait</h4><p>The offer stays at your price, whatever the market does, until it expires.</p></div><div><h4>Fill</h4><p>A buyer takes all of it or part of it. Payment and tokens swap atomically.</p></div><div><h4>Cancel</h4><p>Change your mind? Cancel and the remaining tokens return in the same block.</p></div></div></div>
+
+  <div class="blk"><h2>Recent fills.</h2><div class="pn tw"><table class="t" id="otcFills"></table></div></div>
+</section>
+
+<!-- ================= BORROW ================= -->
+<section class="app-page soonpg" id="pg-borrow">
+  <div class="soon"><b>Coming soon</b><span>Lending is being built. Collateral prices are live; rates, offers and loans below are examples. Borrowing opens once the lending contracts are audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
+  <div class="ph"><div><div class="eyebrow">Borrow</div><h1>Liquidity without selling.</h1><p>Lock tokens or an open perp position and draw USDC. Choose a flexible rate from the pool or a fixed rate from lenders.</p></div>
+    <div class="kpis"><div class="kpi"><span>Total borrowed</span><b>$4.82M</b><small class="up">+3.2% 7d</small></div><div class="kpi"><span>Pool available</span><b>$1.37M</b><small class="q">USDC</small></div><div class="kpi"><span>Flexible rate</span><b>6.54%</b><small class="q">APR, variable</small></div><div class="kpi"><span>Fixed offers</span><b>7.90%+</b><small class="q">7 to 90 days</small></div></div></div>
+
+  <div class="bwrap">
+    <div class="pn">
+      <div class="hd"><h3>New loan</h3><div class="tabs2" id="bMode"><button class="on" data-m="flex">Flexible</button><button data-m="fixed">Fixed</button></div></div>
+      <label class="inp"><span class="lb"><span>Collateral</span><span>Balance <span id="bBal" class="num">—</span> <span class="lnk" id="bMax">Max</span></span></span><span class="rw"><input id="bColl" value="250" inputmode="decimal"><select id="bTok" style="flex:none;width:auto;font-weight:600"></select></span><span class="lb" style="margin-top:4px"><span id="bCollUsd">—</span><span id="bColPx">—</span></span></label>
+      <label class="inp" style="margin-top:8px"><span class="lb"><span>Borrow</span><span>Max <span id="bMaxB" class="num">—</span></span></span><span class="rw"><input id="bAmt2" inputmode="decimal"><span class="tk">__USDC__ USDC</span></span></label>
+      <div class="levrow" style="margin-top:18px"><span>Loan to value</span><b id="bLtvTx">40.0%</b></div>
+      <input type="range" id="bLtv" min="1" max="75" step=".5" value="40" aria-label="Loan to value">
+      <div class="mk-ticks"><span>Safe</span><span>Moderate</span><span id="bMaxLtv">Max 75%</span></div>
+      <div id="bTermWrap" style="display:none;margin-top:16px"><p style="font-size:13px;color:var(--mist);margin-bottom:8px">Term</p><div class="tabs2" id="bTerm"><button data-d="7" style="flex:1">7 days</button><button class="on" data-d="30" style="flex:1">30 days</button><button data-d="90" style="flex:1">90 days</button></div></div>
+      <div class="kv2" style="margin-top:16px">
+        <div class="r"><span>Rate</span><b id="bRate">6.54% APR</b></div>
+        <div class="r"><span>Interest per 30 days</span><b class="num" id="bInt">—</b></div>
+        <div class="r"><span>Liquidation price</span><b class="num down" id="bLiq">—</b></div>
+        <div class="r"><span>Opening fee</span><b>None</b></div>
+      </div>
+      <button class="btn" id="bGo" style="margin-top:16px">Borrow</button>
+    </div>
+    <div class="g">
+      <div class="pn"><div class="hd"><h3>Loan health</h3><small id="bHealthTag" class="tag up">Healthy</small></div>
+        <div class="gauge2"><svg viewBox="0 0 260 150" id="bGauge"></svg><div class="hv num" id="bHv">2.10</div><div class="ghl">Health factor · liquidation below 1.00</div></div>
+        <div class="kv2"><div class="r"><span>Collateral price</span><b class="num" id="bPx">—</b></div><div class="r"><span>Price can fall</span><b class="num" id="bRoom">—</b></div></div>
+      </div>
+      <div class="pn"><div class="hd"><h3>Collateral stress test</h3><small>Your loan if the price moves</small></div><div class="ch liqch" id="bStress"><div class="tip" id="bTip"></div></div></div>
+    </div>
+  </div>
+
+  <div class="blk"><h2>Collateral markets.</h2><p class="lead">Each asset has its own limits, set from on-chain liquidity and volatility.</p>
+    <div class="pn tw"><table class="t" id="collTbl"></table></div></div>
+
+  <div class="blk"><h2>Fixed-rate offers.</h2><p class="lead">Lenders post rates and terms. Take the best ones in a single click, or name your own.</p>
+    <div class="pn tw"><table class="t" id="lendTbl"></table></div></div>
+
+  <div class="blk"><h2>Your loans.</h2><div class="pn tw" id="myLoans"></div></div>
+
+  <div class="blk"><h2>How liquidation works.</h2><p class="lead">Know the line before you get near it.</p>
+    <div class="steps"><div><h4>Health factor</h4><p>Collateral value × liquidation threshold ÷ debt. Above 1.00 the loan is safe.</p></div><div><h4>Warning zone</h4><p>Below 1.20 you are alerted. Add collateral or repay a part to move back up.</p></div><div><h4>Liquidation</h4><p>At 1.00, collateral is sold just enough to repay debt plus a 5% penalty.</p></div><div><h4>Positions too</h4><p>Perp positions used as collateral are reduced on the book before anything else.</p></div></div></div>
+  <div class="blk note2"><b>Risk</b><span>Borrowing against a volatile asset can end in liquidation if its price falls. Rates and loans on this page are examples until lending goes live.</span></div>
+</section>
+
+<!-- ================= EARN ================= -->
+<section class="app-page soonpg" id="pg-earn">
+  <div class="soon"><b>Coming soon</b><span>The Halcyon Vault is being built. Yield figures and borrower requests below are examples. Deposits open once the vault contract is audited.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
+  <div class="ph"><div><div class="eyebrow">Earn</div><h1>Yield from real borrowers.</h1><p>Supply USDC to the Halcyon Vault for a flexible rate, or lend to one borrower at your own fixed rate.</p></div>
+    <div class="kpis"><div class="kpi"><span>Vault deposits</span><b>$6.21M</b><small class="up">+5.6% 30d</small></div><div class="kpi"><span>Current APY</span><b class="gold">4.33%</b><small class="q">after fee</small></div><div class="kpi"><span>30-day average</span><b>4.12%</b><small class="q">APY</small></div><div class="kpi"><span>Safety fund</span><b>$38.4K</b><small class="q">first-loss</small></div></div></div>
+
+  <div class="ewrap">
+    <div class="g">
+      <div class="pn"><div class="hd"><h3>Halcyon Vault</h3><div class="tabs2 sm" id="eMetric"><button class="on" data-m="apy">APY</button><button data-m="tvl">Deposits</button></div></div>
+        <div class="ch apych" id="eChart"><div class="tip" id="eTip"></div></div></div>
+      <div class="g g2">
+        <div class="pn"><div class="hd"><h3>Where it is lent</h3></div><div class="donut"><svg viewBox="0 0 120 120" id="eDonut"></svg><ul id="eLegend"></ul></div></div>
+        <div class="pn"><div class="hd"><h3>Utilization</h3><small>Target 80%</small></div><p class="proj num" style="color:var(--pearl)">74%</p><div class="meter" style="margin:12px 0 14px"><i style="width:74%"></i></div>
+          <div class="kv2"><div class="r"><span>Borrowed</span><b>$4.60M</b></div><div class="r"><span>Free to withdraw</span><b>$1.61M</b></div></div></div>
+      </div>
+    </div>
+    <div class="pn">
+      <div class="tabs2" id="eSide" style="margin-bottom:14px"><button class="on" data-s="dep" style="flex:1">Deposit</button><button data-s="wd" style="flex:1">Withdraw</button></div>
+      <label class="inp"><span class="lb"><span id="eLb">Deposit</span><span>Balance <span id="eBal" class="num">12,480.00</span> <span class="lnk" id="eMax">Max</span></span></span><span class="rw"><input id="eAmt" value="2000" inputmode="decimal"><span class="tk">__USDC__ USDC</span></span></label>
+      <div class="levrow" style="margin-top:18px"><span>Projection period</span><b id="ePerTx">12 months</b></div>
+      <input type="range" id="ePer" min="1" max="36" value="12" aria-label="Months">
+      <div style="margin:20px 0 6px;font-size:13px;color:var(--mist)">Estimated earnings</div>
+      <div class="proj num" id="eProj">$88.34</div>
+      <div class="ch" id="eProjCh" style="height:110px;margin:10px 0"></div>
+      <div class="kv2"><div class="r"><span>APY (after 10% fee)</span><b class="gold">4.33%</b></div><div class="r"><span>Your vault balance</span><b class="num" id="eMine">$0.00</b></div><div class="r"><span>Withdraw</span><b>Any time, while USDC is free</b></div></div>
+      <button class="btn" id="eGo" style="margin-top:16px">Deposit</button>
+    </div>
+  </div>
+
+  <div class="blk"><h2>Lend at your rate.</h2><p class="lead">Fill a borrower's request directly. Every loan is backed by escrowed collateral worth more than the loan.</p>
+    <div class="pn tw"><table class="t" id="reqTbl"></table></div></div>
+
+  <div class="blk"><h2>Where the yield comes from.</h2><p class="lead">Only interest. No emissions, no rehypothecation.</p>
+    <div class="steps"><div><h4>Deposit</h4><p>USDC enters the vault and is available to borrowers in each pool.</p></div><div><h4>Borrowers pay</h4><p>Interest accrues every block on what is lent, at a rate set by demand.</p></div><div><h4>Fee &amp; buffer</h4><p>10% goes to Halcyon; part funds the safety fund that absorbs bad debt first.</p></div><div><h4>Compound</h4><p>Your share grows automatically. Withdraw whenever USDC is free.</p></div></div></div>
+  <div class="blk"><h2>Questions.</h2><div class="acc">
+    <details open><summary>Can I lose money?</summary><p>Loans are overcollateralised and liquidated early, and the safety fund absorbs shortfalls first. A sudden crash beyond both could still cause losses.</p></details>
+    <details><summary>Why can a withdrawal wait?</summary><p>If nearly all USDC is lent out, withdrawals wait until borrowers repay or rates rise to attract repayment. This is rare and usually short.</p></details>
+    <details><summary>Fixed or flexible?</summary><p>Flexible suits money you might need soon. Fixed lending locks a known rate until a date, usually higher than the vault.</p></details></div></div>
+</section>
+
+<!-- ================= REWARDS ================= -->
+<section class="app-page soonpg" id="pg-rewards">
+  <div class="soon"><b>Coming soon</b><span>Season 1 has not started. Points, ranks and referrals below show how the programme will look. Trading on Perps and Swap today does not earn points yet.</span><a class="lnk" href="#/app/perps">Trade perps now →</a></div>
+  <div class="rhero">
+    <div class="sun2"></div>
+    <div>
+      <div class="eyebrow" style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--light)">Season 1 · Week 9 of 12</div>
+      <div class="pts2 num" id="rPts" style="margin-top:14px">0</div>
+      <p style="color:var(--body);margin-top:6px">points · rank <b style="color:var(--pearl)">#37</b> of 2,914 · top 1.3%</p>
+      <div class="meter" style="margin-top:22px;max-width:440px"><i style="width:75%"></i></div>
+      <p style="font-size:13px;color:var(--mist);margin-top:8px">Season ends in 3 weeks. Points convert at season close.</p>
+    </div>
+    <div>
+      <p style="font-size:14px;color:var(--mist)">Next drop · Friday 12:00 UTC</p>
+      <div class="cd" id="rCd"><div><b>0</b><small>Days</small></div><div><b>0</b><small>Hours</small></div><div><b>0</b><small>Min</small></div><div><b>0</b><small>Sec</small></div></div>
+      <div class="kv2" style="margin-top:18px"><div class="r"><span>Last drop</span><b class="up">+22,900</b></div><div class="r"><span>Estimated this week</span><b class="gold" id="rEst">+24,180</b></div><div class="r"><span>Referral bonus included</span><b>+3,120</b></div></div>
+    </div>
+  </div>
+
+  <div class="g g2" style="margin-top:18px">
+    <div class="pn"><div class="hd"><h3>Weekly points</h3><small>Last 12 drops</small></div><div class="ch wkch" id="rWeek"><div class="tip" id="rTip"></div></div></div>
+    <div class="pn"><div class="hd"><h3>By product</h3><small>This season</small></div><ul class="brk" id="rBrk"></ul></div>
+  </div>
+
+  <div class="blk"><h2>How you earn.</h2><p class="lead">Every product counts. Points are calculated on Thursday and credited every Friday at 12:00 UTC.</p>
+    <div class="pn tw"><table class="t"><thead><tr><th>Action</th><th>Points</th><th>Boost</th><th>Notes</th></tr></thead><tbody>
+      <tr><td><span class="nm">Trade perps</span></td><td>10 per $1,000 volume</td><td><span class="tag gd">×1.5 maker</span></td><td class="q">Maker orders count more</td></tr>
+      <tr><td><span class="nm">Swap</span></td><td>15 per $1,000 swapped</td><td><span class="tag mu">—</span></td><td class="q">All routes count</td></tr>
+      <tr><td><span class="nm">OTC</span></td><td>20 per $1,000 filled</td><td><span class="tag gd">Both sides</span></td><td class="q">Seller and buyer earn</td></tr>
+      <tr><td><span class="nm">Borrow</span></td><td>2 per $100 per day</td><td><span class="tag gd">×1.25 fixed</span></td><td class="q">Based on average debt</td></tr>
+      <tr><td><span class="nm">Earn</span></td><td>3 per $100 per day</td><td><span class="tag gd">×1.25 fixed</span></td><td class="q">Based on average deposit</td></tr>
+      <tr><td><span class="nm">Referrals</span></td><td>Tier bonus on friends' points</td><td><span class="tag gd">Up to 25%</span></td><td class="q">Never reduces theirs</td></tr></tbody></table></div></div>
+
+  <div class="blk g g2">
+    <div class="pn">
+      <div class="hd"><h3>Your referral code</h3><small>14 active friends</small></div>
+      <div class="codebox"><b>KINGFISHER</b><button class="sbtn gd" id="cpCode">Copy</button></div>
+      <div class="codebox" style="margin-top:8px;box-shadow:none"><span style="flex:1;font-size:14px;color:var(--body);overflow:hidden;text-overflow:ellipsis">halcyon.app/join/KINGFISHER</span><button class="sbtn" id="cpLink">Copy link</button></div>
+      <div class="tierbar"><div class="done">Dawn<b>10%</b>1+ friend</div><div class="on done">Noon<b>15%</b>10+ friends</div><div>Dusk<b>25%</b>25+ friends</div></div>
+      <div class="levrow" style="margin:10px 0 8px"><span>Progress to Dusk</span><b>14 / 25</b></div><div class="meter"><i style="width:56%"></i></div>
+      <div class="kv2" style="margin-top:14px"><div class="r"><span>Share of friends' fees</span><b>15%</b></div><div class="r"><span>Bonus on friends' points</span><b>15%</b></div><div class="r"><span>Earned to date</span><b class="gold">$1,284.37</b></div></div>
+    </div>
+    <div class="pn tw"><div class="hd"><h3>Friends</h3><small>Last 30 days</small></div><table class="t" id="friendsTbl"></table></div>
+  </div>
+
+  <div class="blk"><h2>Leaderboard.</h2><p class="lead">Season 1 standings, updated with every drop.</p><div class="pn tw"><table class="t" id="lbTbl"></table></div></div>
+</section>
+</div>
+
+<div class="modal-bg" id="mdl"><div class="modal"><div class="hd"><h3 id="mdlT">—</h3><button class="x2" id="mdlX" aria-label="Close">✕</button></div><div id="mdlB"></div></div></div>
+<div class="toast" id="toast"><i></i><span id="toastT">—</span></div>

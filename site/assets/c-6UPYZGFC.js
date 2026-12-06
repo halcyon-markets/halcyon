@@ -1,0 +1,1 @@
+import{e as o,f as t}from"./c-IZVNB6EG.js";import"./c-GZXSTSVX.js";import"./c-S4W7VAC7.js";import"./c-JLEAGVWN.js";import"./c-DBE6YW6D.js";import"./c-LKG26DYS.js";import"./c-4ERX45K7.js";import"./c-2NN4MGXG.js";export{o as tempo,t as tempoModerato};

@@ -1,0 +1,5 @@
+node_modules/
+wallet/dist/
+__pycache__/
+*.zip
+.DS_Store
