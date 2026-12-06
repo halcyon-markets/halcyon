@@ -4,7 +4,7 @@
 
 # Halcyon
 
-**Trade perps at the source. Swap any token. Satu terminal, self-custodial.**
+**Trade perps at the source. Swap any token. One self-custodial terminal.**
 
 [![Website](https://img.shields.io/badge/website-enterhalcyon.markets-E6D38A?style=flat-square)](https://enterhalcyon.markets)
 [![Perps](https://img.shields.io/badge/perps-Hyperliquid%20mainnet-5ED3A3?style=flat-square)](https://hyperliquid.xyz)
@@ -12,117 +12,117 @@
 [![Wallet](https://img.shields.io/badge/wallet-Privy-2A333A?style=flat-square)](https://privy.io)
 [![Deploy](https://github.com/halcyon-markets/halcyon/actions/workflows/pages.yml/badge.svg)](https://github.com/halcyon-markets/halcyon/actions/workflows/pages.yml)
 
-[Website](https://enterhalcyon.markets) · [Fitur](#-fitur) · [Mulai cepat](#-mulai-cepat) · [Deploy](#-deploy-dan-domain) · [Arsitektur](#-arsitektur) · [Keamanan](#-keamanan)
+[Website](https://enterhalcyon.markets) · [Features](#-features) · [Quick start](#-quick-start) · [Deployment](#-deployment-and-domain) · [Architecture](#-architecture) · [Security](#-security)
 
-<img src="docs/images/banner.jpg" alt="Halcyon: tema senja" width="100%">
+<img src="docs/images/banner.jpg" alt="Halcyon, dusk theme" width="100%">
 
 </div>
 
 ---
 
-## Tentang Halcyon
+## About
 
-**Halcyon** adalah antarmuka trading on-chain yang menggabungkan **perpetual futures**, **swap token**, **OTC**, **pinjaman** dan **yield** dalam satu terminal. Tampilannya dibangun di atas background WebGL berupa langit, laut dan matahari yang bergerak pelan.
+**Halcyon** is an on-chain trading interface that brings **perpetual futures**, **token swaps**, **OTC**, **lending** and **yield** into a single terminal. It is set against a slow-moving WebGL scene of sky, sea and sun.
 
-Prinsipnya sederhana:
+The principles are simple:
 
-- **Self-custodial:** dana selalu ada di dompet atau akun Hyperliquid milik pengguna. Halcyon tidak pernah memegang dana, tidak punya alamat operator, dan tidak punya backend.
-- **Langsung ke sumber likuiditas:** order perps masuk langsung ke order book Hyperliquid, dan swap memakai rute terbaik dari puluhan DEX dan aggregator lewat LI.FI.
-- **Tanpa biaya tambahan:** Halcyon fee 0%. Pengguna hanya membayar fee protokol dan gas jaringan.
+- **Self-custodial.** Funds always stay in the user's own wallet or Hyperliquid account. Halcyon never holds funds, has no operator address and runs no backend.
+- **Straight to the liquidity.** Perp orders go directly to the Hyperliquid order book. Swaps take the best route across dozens of DEXs and aggregators through LI.FI.
+- **No added fees.** Halcyon charges 0%. Users pay only protocol fees and network gas.
 
-| Modul | Status | Sumber |
+| Module | Status | Source |
 |---|---|---|
-| **Perps** | 🟢 Live, mainnet | Hyperliquid (REST dan WebSocket, order ditandatangani pengguna) |
-| **Swap** | 🟢 Live, mainnet | LI.FI di Arbitrum, Base, Ethereum, Optimism dan HyperEVM |
-| **Connect wallet** | 🟢 Live | Privy (dompet yang sudah ada atau email); tanpa App ID memakai dompet browser |
-| **OTC** | 🟡 Pratinjau | Harga live, transaksi "Coming soon" |
-| **Borrow** | 🟡 Pratinjau | Harga agunan live, transaksi "Coming soon" |
-| **Earn** | 🟡 Pratinjau | Contoh data vault, transaksi "Coming soon" |
-| **Rewards** | 🟡 Pratinjau | Season 1 belum dimulai |
+| **Perps** | 🟢 Live, mainnet | Hyperliquid (REST and WebSocket, orders signed by the user) |
+| **Swap** | 🟢 Live, mainnet | LI.FI on Arbitrum, Base, Ethereum, Optimism and HyperEVM |
+| **Connect wallet** | 🟢 Live | Privy (existing wallet or email); falls back to the browser wallet without an App ID |
+| **OTC** | 🟡 Preview | Live prices, transactions "Coming soon" |
+| **Borrow** | 🟡 Preview | Live collateral prices, transactions "Coming soon" |
+| **Earn** | 🟡 Preview | Example vault data, transactions "Coming soon" |
+| **Rewards** | 🟡 Preview | Season 1 has not started |
 
 ---
 
-## 🖼 Tampilan
+## 🖼 Screenshots
 
-### Dua tema: pagi dan senja
-<img src="docs/images/themes.jpg" alt="Tema pagi (kiri) dan senja (kanan)" width="100%">
+### Two themes: morning and dusk
+<img src="docs/images/themes.jpg" alt="Morning theme (left) and dusk theme (right)" width="100%">
 
-Tema **pagi** (`index.html`) dan tema **senja** (`senja.html`) memakai layout, animasi dan fitur yang sama. Yang berbeda hanya palet warna langit, laut, matahari dan aksen tombol.
+The **morning** theme (`index.html`) and the **dusk** theme (`senja.html`) share the same layout, animations and features. Only the palette changes: sky, sea, sun and button accents.
 
-### Perps: order book Hyperliquid secara live
-<img src="docs/images/app-perps.jpg" alt="Halaman Perps" width="100%">
+### Perps: the Hyperliquid order book, live
+<img src="docs/images/app-perps.jpg" alt="Perps page" width="100%">
 
-### Swap: rute terbaik lewat LI.FI
-<img src="docs/images/app-swap.jpg" alt="Halaman Swap" width="100%">
+### Swap: best route through LI.FI
+<img src="docs/images/app-swap.jpg" alt="Swap page" width="100%">
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/app-perps-senja.jpg" alt="Perps, tema senja"><p align="center"><sub>Perps, tema senja</sub></p></td>
-<td width="50%"><img src="docs/images/app-earn.jpg" alt="Earn, pratinjau"><p align="center"><sub>Earn, halaman pratinjau dengan banner "Coming soon"</sub></p></td>
+<td width="50%"><img src="docs/images/app-perps-senja.jpg" alt="Perps, dusk theme"><p align="center"><sub>Perps, dusk theme</sub></p></td>
+<td width="50%"><img src="docs/images/app-earn.jpg" alt="Earn, preview"><p align="center"><sub>Earn, preview page with its "Coming soon" banner</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/landing-perps.jpg" alt="Landing, bagian Perps"><p align="center"><sub>Landing, bagian Perps</sub></p></td>
-<td width="50%"><img src="docs/images/docs.jpg" alt="Docs"><p align="center"><sub>Dokumentasi bawaan</sub></p></td>
+<td width="50%"><img src="docs/images/landing-perps.jpg" alt="Landing, Perps section"><p align="center"><sub>Landing, Perps section</sub></p></td>
+<td width="50%"><img src="docs/images/docs.jpg" alt="Docs"><p align="center"><sub>Built-in documentation</sub></p></td>
 </tr>
 </table>
 
 ### Mobile
-<img src="docs/images/mobile.jpg" alt="Tampilan mobile: landing, Perps, Swap" width="100%">
+<img src="docs/images/mobile.jpg" alt="Mobile: landing, Perps, Swap" width="100%">
 
-Semua halaman sudah diuji tanpa overflow horizontal dan tanpa error JavaScript di lebar **360, 390, 768, 1024 dan 1440 px**, untuk kedua tema.
+Every page has been tested with no horizontal overflow and no JavaScript errors at **360, 390, 768, 1024 and 1440 px**, in both themes.
 
 ---
 
-## ✨ Fitur
+## ✨ Features
 
-### Landing dan dokumentasi
-- **Background WebGL**: langit, matahari dan pantulan di laut dirender dengan shader dan bergerak halus.
-- **Animasi scroll**: setiap section muncul dengan efek fade, slide atau zoom berurutan (IntersectionObserver). Animasi otomatis mati untuk pengguna yang mengaktifkan *reduce motion*.
-- **Harga live**: harga BTC, ETH, SOL, HYPE dan token lain diambil dari CoinGecko saat halaman dibuka. Snapshot saat build dipakai sebagai cadangan.
-- **Logo token asli** tertanam langsung di file (WebP 64 px), sehingga tidak bergantung pada CDN pihak ketiga.
-- **Dokumentasi bawaan** (`#/docs`) menjelaskan setiap produk, fee dan risikonya.
+### Landing and documentation
+- **WebGL background:** the sky, the sun and its reflection on the sea are rendered with custom shaders and move gently.
+- **Scroll animations:** each section fades, slides or zooms in with a staggered reveal (IntersectionObserver). Animations are switched off automatically for users who prefer *reduced motion*.
+- **Live prices:** BTC, ETH, SOL, HYPE and other prices are fetched from CoinGecko on page load. A build-time snapshot is used as the fallback.
+- **Real token logos** are embedded in the file (64 px WebP), with no dependency on third-party CDNs.
+- **Built-in docs** (`#/docs`) explain each product, its fees and its risks.
 
 ### Perps (Hyperliquid)
-- Lebih dari **40 market** dengan data real-time: harga, mark, oracle, perubahan 24 jam, volume, open interest, funding dan hitung mundur funding.
-- **Chart candle** dengan timeframe 1m, 5m, 15m, 1h, 4h dan 1D, ditambah volume dan garis harga terakhir.
-- **Order book** dan **trade terbaru** live lewat WebSocket.
-- **Riwayat funding** per market.
-- **Akun**: equity, unrealized PnL, withdrawable, margin usage, posisi, open order dan riwayat fill.
-- **Jenis order**:
-  - Market (dengan batas slippage);
-  - Limit GTC dan Post-only (ALO);
-  - Stop market dan stop limit;
-  - **Take Profit / Stop Loss** terlampir di order (grouping `normalTpsl`);
-  - Reduce-only dan leverage 1x sampai maksimum market.
-- Tombol **cancel** untuk setiap order dan **close** untuk posisi dengan satu klik.
-- Estimasi entry, ukuran posisi, margin, harga likuidasi dan fee sebelum order dikirim.
+- **40+ markets** with real-time data: price, mark, oracle, 24h change, volume, open interest, funding and funding countdown.
+- **Candle chart** with 1m, 5m, 15m, 1h, 4h and 1D timeframes, plus volume and a last-price line.
+- **Order book** and **recent trades** streamed over WebSocket.
+- **Funding history** for each market.
+- **Account:** equity, unrealized PnL, withdrawable, margin usage, positions, open orders and fill history.
+- **Order types:**
+  - Market (with a slippage cap);
+  - Limit GTC and Post-only (ALO);
+  - Stop market and stop limit;
+  - **Take profit / stop loss** attached to the order (`normalTpsl` grouping);
+  - Reduce-only, and leverage from 1x up to the market maximum.
+- One-click **cancel** for any order and **close** for any position.
+- Estimated entry, position size, margin, liquidation price and fee before the order is sent.
 
 ### Swap (LI.FI)
-- **5 jaringan**: Arbitrum, Base, Ethereum, Optimism dan HyperEVM.
-- **Perbandingan rute**: beberapa rute dari DEX dan aggregator ditampilkan berdampingan, dengan output, gas dan selisih terhadap rute terbaik.
-- **Quote otomatis** diperbarui setiap 20 detik dan kedaluwarsa setelah 25 detik, jadi harga yang ditandatangani tidak pernah basi.
-- **Pemilih token** dengan pencarian, daftar token populer, dan dukungan menempel alamat kontrak.
-- **Saldo on-chain** dibaca langsung dari RPC publik, termasuk tombol Max.
-- **Approve tepat jumlah**: tidak pernah ada approval unlimited.
-- **Chart harga** dari candle Hyperliquid untuk token yang tersedia di sana.
-- **Riwayat swap** per dompet, dengan link ke [scan.li.fi](https://scan.li.fi).
+- **5 networks:** Arbitrum, Base, Ethereum, Optimism and HyperEVM.
+- **Route comparison:** several routes from DEXs and aggregators side by side, with output, gas and the difference against the best route.
+- **Auto-refreshing quotes** every 20 seconds, expiring after 25 seconds, so a stale price is never signed.
+- **Token picker** with search, popular tokens and pasting a contract address.
+- **On-chain balances** read directly from public RPCs, with a Max button.
+- **Exact-amount approvals:** never an unlimited approval.
+- **Price chart** from Hyperliquid candles for tokens listed there.
+- **Swap history** per wallet, with links to [scan.li.fi](https://scan.li.fi).
 
 ### Wallet
-- **Privy**: login dengan dompet yang sudah ada (MetaMask, Rabby, Coinbase Wallet, dan lainnya) atau dengan **email**, yang otomatis membuat embedded wallet.
-- **Fallback**: tanpa App ID Privy, Halcyon memakai dompet browser (`window.ethereum`) dan Privy tidak dimuat sama sekali.
-- **Ganti jaringan otomatis**: jaringan ditambahkan ke dompet jika belum ada.
-- Menu dompet berisi link deposit dan withdraw Hyperliquid, salin alamat, **Forget trading key** dan Disconnect.
+- **Privy:** sign in with an existing wallet (MetaMask, Rabby, Coinbase Wallet and others) or with **email**, which creates an embedded wallet automatically.
+- **Fallback:** without a Privy App ID, Halcyon uses the browser wallet (`window.ethereum`) and never loads Privy.
+- **Automatic network switching:** the network is added to the wallet if it is missing.
+- The wallet menu holds a Hyperliquid deposit and withdraw link, Copy address, **Forget trading key** and Disconnect.
 
-### Halaman pratinjau (OTC, Borrow, Earn, Rewards)
-- Desain dan alur lengkap, dengan harga live dari pasar.
-- Banner **Coming soon** di atas setiap halaman yang menjelaskan statusnya.
-- Semua tombol yang akan memindahkan dana **diblokir** dan diberi badge "Soon".
+### Preview pages (OTC, Borrow, Earn, Rewards)
+- Full design and flow, with live market prices.
+- A **Coming soon** banner at the top of each page explains its status.
+- Every button that would move funds is **blocked** and carries a "Soon" badge.
 
 ---
 
-## 🚀 Mulai cepat
+## 🚀 Quick start
 
-Folder `site/` sudah berisi hasil build yang siap dipakai:
+The `site/` folder already holds a ready-to-serve build:
 
 ```bash
 git clone https://github.com/halcyon-markets/halcyon.git
@@ -130,68 +130,68 @@ cd halcyon/site
 python3 -m http.server 8765
 ```
 
-Buka **http://localhost:8765**. Tema senja ada di **http://localhost:8765/senja.html**.
+Open **http://localhost:8765**. The dusk theme is at **http://localhost:8765/senja.html**.
 
 > [!IMPORTANT]
-> Jangan membuka file HTML dengan klik ganda (`file://`). Module script dan Privy hanya berjalan lewat `http://` atau `https://`.
+> Do not open the HTML files by double-clicking them (`file://`). Module scripts and Privy only work over `http://` or `https://`.
 
-### Rute di dalam situs
+### Routes
 
-| URL | Halaman |
+| URL | Page |
 |---|---|
 | `/` | Landing |
-| `/#/docs` | Dokumentasi |
+| `/#/docs` | Documentation |
 | `/#/app/perps` | Perps |
 | `/#/app/swap` | Swap |
-| `/#/app/otc` | OTC (pratinjau) |
-| `/#/app/borrow` | Borrow (pratinjau) |
-| `/#/app/earn` | Earn (pratinjau) |
-| `/#/app/rewards` | Rewards (pratinjau) |
+| `/#/app/otc` | OTC (preview) |
+| `/#/app/borrow` | Borrow (preview) |
+| `/#/app/earn` | Earn (preview) |
+| `/#/app/rewards` | Rewards (preview) |
 
 ---
 
-## 🔐 Konfigurasi Privy
+## 🔐 Privy configuration
 
-1. Buat app di **[dashboard.privy.io](https://dashboard.privy.io)**.
-2. Salin **App ID** dari *Settings → Basics*.
-3. Di *Settings → Domains*, tambahkan:
+1. Create an app at **[dashboard.privy.io](https://dashboard.privy.io)**.
+2. Copy the **App ID** from *Settings → Basics*.
+3. Under *Settings → Domains*, add:
    - `https://enterhalcyon.markets`
    - `https://www.enterhalcyon.markets`
-   - `http://localhost:8765` (untuk pengembangan)
-4. (Opsional) Di *Login methods*, aktifkan **Wallet** dan **Email**.
-5. Masukkan App ID, lewat salah satu cara berikut:
-   - **Permanen:** edit blok `CONFIG` di `build.py`, lalu jalankan `python3 build.py`;
-   - **Cepat:** edit langsung `site/index.html` dan `site/senja.html`.
+   - `http://localhost:8765` (for development)
+4. (Optional) Under *Login methods*, enable **Wallet** and **Email**.
+5. Set the App ID in one of two ways:
+   - **Permanent:** edit the `CONFIG` block in `build.py`, then run `python3 build.py`.
+   - **Quick:** edit `site/index.html` and `site/senja.html` directly.
 
 ```js
 window.HALCYON_CONFIG = {
-  privyAppId: 'YOUR_PRIVY_APP_ID',   // ← ganti dengan App ID kamu
+  privyAppId: 'YOUR_PRIVY_APP_ID',   // ← replace with your App ID
   loginMethods: ['wallet', 'email']
 };
 ```
 
-Pengaturan Privy di [`wallet/src/privy.jsx`](wallet/src/privy.jsx):
+Privy settings in [`wallet/src/privy.jsx`](wallet/src/privy.jsx):
 
-| Opsi | Nilai |
+| Option | Value |
 |---|---|
-| Tema | gelap, aksen `#E6D38A` |
-| Tipe dompet | Ethereum saja |
-| Embedded wallet | dibuat untuk pengguna yang belum punya dompet |
-| Jaringan default | Arbitrum |
-| Jaringan yang didukung | Arbitrum, Ethereum, Base, Optimism |
+| Theme | dark, accent `#E6D38A` |
+| Wallet type | Ethereum only |
+| Embedded wallet | created for users without a wallet |
+| Default chain | Arbitrum |
+| Supported chains | Arbitrum, Ethereum, Base, Optimism |
 
 ---
 
-## 🛠 Build dari source
+## 🛠 Building from source
 
-### Kebutuhan
-- **Node.js** 18 atau lebih baru (untuk bundle wallet)
-- **Python** 3.8 atau lebih baru (untuk merakit situs)
+### Requirements
+- **Node.js** 18 or later (for the wallet bundle)
+- **Python** 3.8 or later (to assemble the site)
 
-### Langkah
+### Steps
 
 ```bash
-# 1. Bundle modul wallet (Privy + Hyperliquid SDK + viem)
+# 1. Bundle the wallet module (Privy + Hyperliquid SDK + viem)
 cd wallet
 npm install
 npm run build          # → wallet/dist/
@@ -199,175 +199,175 @@ cd ..
 ```
 
 ```bash
-# 2. Rakit situs → site/
+# 2. Assemble the site → site/
 python3 build.py
 ```
 
-Yang dilakukan `build.py`:
+What `build.py` does:
 
-1. Mengambil **snapshot harga** terbaru dari CoinGecko. Kalau gagal, memakai `data/mk.json`.
-2. Menggabungkan `index.html`, `docs.html`, `app-views.html`, semua CSS dan semua JS ke **satu file HTML per tema**.
-3. Menanam **logo token** dari `data/logos.json` sebagai kelas CSS `.lg-SYMBOL`.
-4. Menyisipkan blok **konfigurasi** (`HALCYON_CONFIG`) dan memuat `assets/wallet.js`.
-5. Menyalin `wallet/dist/` ke `site/assets/`.
-6. Membuat **`senja.html`** dari tema pagi dengan transformasi palet.
-7. Menulis file **`CNAME`** untuk domain kustom.
+1. Fetches a fresh **price snapshot** from CoinGecko, falling back to `data/mk.json` if that fails.
+2. Merges `index.html`, `docs.html`, `app-views.html` and all CSS and JS into **one HTML file per theme**.
+3. Embeds **token logos** from `data/logos.json` as `.lg-SYMBOL` CSS classes.
+4. Injects the **configuration** block (`HALCYON_CONFIG`) and loads `assets/wallet.js`.
+5. Copies `wallet/dist/` to `site/assets/`.
+6. Generates **`senja.html`** from the morning theme with a palette transform.
+7. Writes the **`CNAME`** file for the custom domain.
 
-### Mengubah kode
+### Where to make changes
 
-| Ingin mengubah | Edit file |
+| To change | Edit |
 |---|---|
-| Teks dan section landing | `index.html`, `main.js`, `style.css` |
-| Dokumentasi | `docs.html`, `docs.css` |
-| Markup halaman app | `app-views.html`, `app.css` |
-| Logika Perps | blok `PERPS` di `app.js` (sumber kerja: `perps-live.js`) |
-| Logika Swap | blok `SWAP` di `app.js` (sumber kerja: `swap-live.js`) |
-| Animasi scroll | `anim.js` dan kelas `.sa-*` di `style.css` |
-| Wallet, Privy, Hyperliquid SDK | `wallet/src/*.jsx`, lalu `npm run build` |
-| Daftar harga live | `prices.js` |
+| Landing copy and sections | `index.html`, `main.js`, `style.css` |
+| Documentation | `docs.html`, `docs.css` |
+| App page markup | `app-views.html`, `app.css` |
+| Perps logic | the `PERPS` block in `app.js` (working source: `perps-live.js`) |
+| Swap logic | the `SWAP` block in `app.js` (working source: `swap-live.js`) |
+| Scroll animations | `anim.js` and the `.sa-*` classes in `style.css` |
+| Wallet, Privy, Hyperliquid SDK | `wallet/src/*.jsx`, then `npm run build` |
+| Live price list | `prices.js` |
 
-Setelah mengubah apa pun, jalankan `python3 build.py`, lalu commit folder `site/` sekaligus.
+After any change, run `python3 build.py` and commit the `site/` folder along with it.
 
 ---
 
-## 📁 Struktur repo
+## 📁 Repository layout
 
 ```
 .
-├── site/                       HASIL BUILD, folder yang di-hosting
-│   ├── index.html              tema pagi (semua halaman dalam satu file)
-│   ├── senja.html              tema senja
-│   ├── CNAME                   domain kustom (GitHub Pages)
-│   └── assets/                 bundle wallet ESM, dipecah per chunk
+├── site/                       BUILD OUTPUT, the folder that gets hosted
+│   ├── index.html              morning theme (every page in one file)
+│   ├── senja.html              dusk theme
+│   ├── CNAME                   custom domain (GitHub Pages)
+│   └── assets/                 ESM wallet bundle, split into chunks
 │
-├── index.html                  markup landing
-├── docs.html · docs.css        dokumentasi
-├── app.html                    kerangka app
-├── app-views.html              markup 6 halaman app
-├── style.css · app.css         gaya landing dan app
-├── main.js                     landing: WebGL, interaksi, angka live
-├── app.js                      router dan logika semua halaman app
-├── perps-live.js               sumber kerja modul Perps
-├── swap-live.js                sumber kerja modul Swap
-├── anim.js                     animasi scroll
-├── prices.js                   harga live CoinGecko
+├── index.html                  landing markup
+├── docs.html · docs.css        documentation
+├── app.html                    app shell
+├── app-views.html              markup for the 6 app pages
+├── style.css · app.css         landing and app styles
+├── main.js                     landing: WebGL, interactions, live figures
+├── app.js                      router and logic for every app page
+├── perps-live.js               working source of the Perps module
+├── swap-live.js                working source of the Swap module
+├── anim.js                     scroll animations
+├── prices.js                   live CoinGecko prices
 ├── data/
-│   ├── mk.json                 snapshot harga
-│   └── logos.json              logo token (data URI)
+│   ├── mk.json                 price snapshot
+│   └── logos.json              token logos (data URIs)
 ├── wallet/
-│   ├── src/main.jsx            window.HWallet dan window.HL
-│   ├── src/privy.jsx           integrasi Privy (dimuat jika ada App ID)
-│   ├── build.mjs               konfigurasi esbuild
+│   ├── src/main.jsx            window.HWallet and window.HL
+│   ├── src/privy.jsx           Privy integration (loaded only with an App ID)
+│   ├── build.mjs               esbuild configuration
 │   └── package.json
-├── docs/images/                gambar untuk README
-├── build.py                    perakit situs
-└── .github/workflows/pages.yml deploy otomatis ke GitHub Pages
+├── docs/images/                README images
+├── build.py                    site assembler
+└── .github/workflows/pages.yml automatic deployment to GitHub Pages
 ```
 
 ---
 
-## 🧭 Arsitektur
+## 🧭 Architecture
 
 ```mermaid
 flowchart LR
-    U[Pengguna] -->|browser| H[Halcyon<br/>situs statis]
-    H -->|login / tanda tangan| P[Privy<br/>atau dompet browser]
-    H -->|data market<br/>REST + WebSocket| HLI[Hyperliquid API]
-    H -->|order ditandatangani<br/>agent key| HLX[Hyperliquid Exchange]
-    H -->|quote + rute| L[LI.FI API]
-    P -->|transaksi swap| C[(Chain EVM<br/>Arbitrum · Base · Ethereum<br/>Optimism · HyperEVM)]
-    H -->|harga| G[CoinGecko]
+    U[User] -->|browser| H[Halcyon<br/>static site]
+    H -->|sign-in / signatures| P[Privy<br/>or browser wallet]
+    H -->|market data<br/>REST + WebSocket| HLI[Hyperliquid API]
+    H -->|orders signed<br/>by agent key| HLX[Hyperliquid Exchange]
+    H -->|quotes + routes| L[LI.FI API]
+    P -->|swap transactions| C[(EVM chains<br/>Arbitrum · Base · Ethereum<br/>Optimism · HyperEVM)]
+    H -->|prices| G[CoinGecko]
 ```
 
-Halcyon **tidak punya server**. Semua permintaan dikirim langsung dari browser pengguna ke layanan publik di atas.
+Halcyon has **no server**. Every request goes straight from the user's browser to the public services above.
 
-### Modul wallet
+### Wallet module
 
-[`wallet/src/main.jsx`](wallet/src/main.jsx) di-bundle dengan esbuild ke format ESM dengan code splitting. File utamanya sekitar **125 KB**. Privy, yang berukuran beberapa MB, hanya diunduh jika App ID diisi.
+[`wallet/src/main.jsx`](wallet/src/main.jsx) is bundled with esbuild as ESM with code splitting. The entry file is about **125 KB**. Privy, which weighs several MB, is downloaded only when an App ID is set.
 
 ```js
-// Dompet
-HWallet.connect()                 // buka Privy / dompet browser
-HWallet.address                   // alamat aktif atau null
-HWallet.switchChain(42161)        // pindah (atau tambah) jaringan
+// Wallet
+HWallet.connect()                 // open Privy / the browser wallet
+HWallet.address                   // active address or null
+HWallet.switchChain(42161)        // switch (or add) a network
 HWallet.sendTx({ chainId, to, data, value })
 HWallet.waitTx(hash)
-HWallet.on(fn)                    // dipanggil setiap status dompet berubah
+HWallet.on(fn)                    // called whenever the wallet state changes
 
 // Hyperliquid
-HL.marketsSnapshot()              // semua market + konteks
-HL.enableTrading()                // approveAgent (sekali)
+HL.marketsSnapshot()              // every market with its context
+HL.enableTrading()                // approveAgent (once)
 HL.placeOrder({ coin, isBuy, size, type, price, trigger, reduceOnly, tp, sl })
 HL.cancel(coin, oid)
 HL.closePosition(coin, szi)
 HL.forgetAgent()
 ```
 
-Event `hwallet-ready` dikirim ke `window` setelah modul selesai dimuat.
+A `hwallet-ready` event is dispatched on `window` once the module has loaded.
 
-### Alur order Perps
+### Perps order flow
 
 ```mermaid
 sequenceDiagram
-    participant U as Pengguna
+    participant U as User
     participant H as Halcyon
-    participant W as Dompet (Privy)
+    participant W as Wallet (Privy)
     participant X as Hyperliquid
     U->>H: Connect wallet
-    H->>W: login
+    H->>W: sign in
     U->>H: Enable trading
-    H->>H: buat agent key di browser
-    H->>W: minta tanda tangan approveAgent("Halcyon")
+    H->>H: create agent key in the browser
+    H->>W: request approveAgent("Halcyon") signature
     W->>X: approveAgent (EIP-712)
     U->>H: Long 0.1 BTC
-    H->>H: bulatkan harga dan ukuran sesuai aturan Hyperliquid
-    H->>X: order ditandatangani agent key
-    X-->>H: status order dan fill
-    H-->>U: posisi, PnL, fill diperbarui live
+    H->>H: round price and size to Hyperliquid rules
+    H->>X: order signed by the agent key
+    X-->>H: order status and fills
+    H-->>U: positions, PnL and fills update live
 ```
 
-- Agent key disimpan di `localStorage` dengan kunci `halcyon.hl.agent.<alamat>`.
-- Harga dibulatkan ke **5 angka penting** dan maksimal **6 − szDecimals** desimal.
-- Market order dikirim sebagai limit IOC (`FrontendMarket`) dengan batas slippage.
-- Nilai order minimal **$10**, sesuai aturan Hyperliquid.
+- The agent key is stored in `localStorage` under `halcyon.hl.agent.<address>`.
+- Prices are rounded to **5 significant figures** and at most **6 − szDecimals** decimals.
+- Market orders are sent as IOC limits (`FrontendMarket`) with a slippage cap.
+- The minimum order value is **$10**, per Hyperliquid rules.
 
-### Alur Swap
+### Swap flow
 
 ```mermaid
 sequenceDiagram
-    participant U as Pengguna
+    participant U as User
     participant H as Halcyon
     participant L as LI.FI
-    participant W as Dompet
+    participant W as Wallet
     participant C as Chain
     U->>H: 100 USDC → ETH (Arbitrum)
     H->>L: /v1/quote + /v1/advanced/routes
-    L-->>H: rute, output, gas, approvalAddress
-    H->>C: cek allowance (eth_call)
-    alt allowance kurang
-        H->>W: approve(approvalAddress, jumlah persis)
-        W->>C: transaksi approve
+    L-->>H: routes, output, gas, approvalAddress
+    H->>C: check allowance (eth_call)
+    alt allowance too low
+        H->>W: approve(approvalAddress, exact amount)
+        W->>C: approve transaction
     end
-    H->>W: kirim transactionRequest dari LI.FI
-    W->>C: transaksi swap
+    H->>W: send LI.FI transactionRequest
+    W->>C: swap transaction
     C-->>H: receipt
-    H-->>U: selesai, link ke scan.li.fi
+    H-->>U: done, with a scan.li.fi link
 ```
 
 ---
 
-## 🌐 Deploy dan domain
+## 🌐 Deployment and domain
 
-Domain **enterhalcyon.markets** terdaftar di **Spaceship**. Pilih salah satu cara hosting berikut.
+The domain **enterhalcyon.markets** is registered with **Spaceship**. Pick one of the hosting options below.
 
-### Opsi A: GitHub Pages (gratis, otomatis)
+### Option A: GitHub Pages (free, automatic)
 
-Repo ini punya workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) yang men-deploy folder `site/` setiap ada push ke `main`.
+This repository ships a workflow, [`.github/workflows/pages.yml`](.github/workflows/pages.yml), that deploys the `site/` folder on every push to `main`.
 
-1. Di repo, buka **Settings → Pages**. Pada **Source**, pilih **GitHub Actions**.
-2. Buka tab **Actions** dan jalankan **Deploy to GitHub Pages** (Run workflow).
-3. Di **Settings → Pages**, isi **Custom domain** dengan `enterhalcyon.markets`, lalu Save.
-4. Di Spaceship, buka **Domain list**, pilih `enterhalcyon.markets`, lalu masuk ke **Advanced DNS** dan isi record berikut:
+1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Open the **Actions** tab and run **Deploy to GitHub Pages** (Run workflow).
+3. In **Settings → Pages**, set **Custom domain** to `enterhalcyon.markets` and save.
+4. In Spaceship, open **Domain list**, select `enterhalcyon.markets`, go to **Advanced DNS** and add:
 
 | Type | Host | Value |
 |---|---|---|
@@ -377,104 +377,104 @@ Repo ini punya workflow [`.github/workflows/pages.yml`](.github/workflows/pages.
 | A | `@` | `185.199.111.153` |
 | CNAME | `www` | `halcyon-markets.github.io` |
 
-5. Setelah DNS aktif, centang **Enforce HTTPS** di Settings → Pages.
+5. Once DNS resolves, tick **Enforce HTTPS** in Settings → Pages.
 
-### Opsi B: Spaceship Web Hosting
+### Option B: Spaceship Web Hosting
 
-1. Di Spaceship, buka **Hosting** dan hubungkan paket hosting ke `enterhalcyon.markets`. Record DNS diatur otomatis.
-2. Buka **File Manager** dan masuk ke `public_html`.
-3. Upload **isi** folder `site/` (`index.html`, `senja.html`, `assets/`), lalu Extract jika diupload dalam bentuk zip.
-4. Aktifkan **SSL** gratis. Privy wajib memakai HTTPS.
-5. Setiap ada perubahan, jalankan `python3 build.py` lalu upload ulang isi `site/`.
+1. In Spaceship, open **Hosting** and connect the hosting plan to `enterhalcyon.markets`. DNS records are set automatically.
+2. Open the **File Manager** and go to `public_html`.
+3. Upload the **contents** of the `site/` folder (`index.html`, `senja.html`, `assets/`). If you upload a zip, extract it there.
+4. Turn on the free **SSL** certificate. Privy requires HTTPS.
+5. After every change, run `python3 build.py` and upload the contents of `site/` again.
 
-### Catatan DNS
-- Hapus record parkir atau record lama untuk `@` dan `www` (A, AAAA, CNAME atau URL redirect) sebelum menambah yang baru.
-- Propagasi biasanya beberapa menit, paling lama 48 jam. Cek dengan `dig enterhalcyon.markets +short`.
-- Setelah domain aktif, tambahkan domain itu ke **Privy → Settings → Domains**.
+### DNS notes
+- Remove any parking or old records for `@` and `www` (A, AAAA, CNAME or URL redirect) before adding the new ones.
+- Propagation usually takes minutes and at most 48 hours. Check with `dig enterhalcyon.markets +short`.
+- Once the domain is live, add it under **Privy → Settings → Domains**.
 
 ---
 
-## 🛡 Keamanan
+## 🛡 Security
 
-| Aspek | Penerapan |
+| Area | Implementation |
 |---|---|
-| **Kustodi** | Tidak ada. Dana hanya berpindah antara dompet pengguna, Hyperliquid dan kontrak rute LI.FI. |
-| **Alamat operator** | Tidak ada di kode. Tidak ada fee yang ditarik ke alamat mana pun. |
-| **Agent key Hyperliquid** | Hanya bisa memasang dan membatalkan order, **tidak bisa menarik dana**. Bisa dihapus lewat *Forget trading key*, atau dicabut dengan menyetujui agent baru. |
-| **Approve token** | Hanya sebesar jumlah swap, bukan unlimited. |
-| **Deposit Hyperliquid** | Hanya lewat halaman resmi [app.hyperliquid.xyz](https://app.hyperliquid.xyz/portfolio). Bridge lama sudah deprecated, dan deposit di bawah 5 USDC akan hilang. |
-| **Quote basi** | Quote kedaluwarsa setelah 25 detik dan swap memakai batas slippage. |
-| **Halaman pratinjau** | Semua tombol transaksi diblokir di level event (capture phase). |
+| **Custody** | None. Funds only move between the user's wallet, Hyperliquid and LI.FI route contracts. |
+| **Operator address** | None in the code. No fee is taken to any address. |
+| **Hyperliquid agent key** | Can place and cancel orders only; it **cannot withdraw**. Remove it with *Forget trading key*, or revoke it by approving a new agent. |
+| **Token approvals** | Exactly the swap amount, never unlimited. |
+| **Hyperliquid deposits** | Only through the official [app.hyperliquid.xyz](https://app.hyperliquid.xyz/portfolio) page. The legacy bridge is deprecated, and deposits under 5 USDC are lost. |
+| **Stale quotes** | Quotes expire after 25 seconds and swaps carry a slippage limit. |
+| **Preview pages** | Every transaction button is blocked at the event level (capture phase). |
 
 > [!WARNING]
-> Agent key tersimpan di `localStorage`, jadi siapa pun yang memakai browser yang sama bisa memasang order. Di perangkat bersama, gunakan **Forget trading key** sebelum pergi.
+> The agent key is stored in `localStorage`, so anyone using the same browser can place orders. On shared devices, use **Forget trading key** before you leave.
 
-Menemukan celah keamanan? Laporkan secara privat kepada pengelola repo ini. Jangan membuat issue publik.
+Found a vulnerability? Please report it privately to the maintainers. Do not open a public issue.
 
 ---
 
-## ⚠️ Batasan yang diketahui
+## ⚠️ Known limitations
 
-- Order Perps dan swap **belum diuji dengan dana sungguhan**. Yang sudah diuji: tanda tangan `approveAgent` diterima Hyperliquid, dan quote LI.FI berjalan. **Uji pertama dengan nominal kecil.**
-- Halcyon belum memungut fee (tanpa builder fee Hyperliquid dan tanpa fee integrator LI.FI), jadi belum ada pendapatan.
-- OTC, Borrow, Earn dan Rewards belum punya smart contract. Angka di halaman tersebut adalah contoh.
-- Swap hanya dalam satu jaringan, belum lintas chain.
-- RPC publik bisa lambat atau terkena rate limit. Untuk produksi, pertimbangkan RPC berbayar.
-- Harga CoinGecko memakai API publik tanpa kunci, jadi bisa terkena rate limit saat trafik tinggi.
+- Perp orders and swaps **have not been tested with real funds yet**. What has been verified: Hyperliquid accepts the `approveAgent` signature, and LI.FI quotes work. **Start with a small amount.**
+- Halcyon charges no fees (no Hyperliquid builder fee, no LI.FI integrator fee), so it has no revenue yet.
+- OTC, Borrow, Earn and Rewards have no smart contracts yet. Figures on those pages are examples.
+- Swaps are single-chain; cross-chain is not supported yet.
+- Public RPCs can be slow or rate-limited. Consider a paid RPC for production.
+- CoinGecko prices use the keyless public API, which can be rate-limited under heavy traffic.
 
 ## 🗺 Roadmap
 
-- [x] Perps live di Hyperliquid mainnet
-- [x] Swap live lewat LI.FI di 5 jaringan
-- [x] Login Privy (dompet dan email)
-- [x] Tema pagi dan senja, responsif, animasi scroll
-- [ ] Builder fee Hyperliquid (opsional)
-- [ ] Swap lintas chain
-- [ ] Kontrak escrow OTC (diaudit)
-- [ ] Kontrak lending dan vault (diaudit)
+- [x] Perps live on Hyperliquid mainnet
+- [x] Swap live through LI.FI on 5 networks
+- [x] Privy sign-in (wallet and email)
+- [x] Morning and dusk themes, responsive layout, scroll animations
+- [ ] Hyperliquid builder fee (optional)
+- [ ] Cross-chain swaps
+- [ ] OTC escrow contract (audited)
+- [ ] Lending and vault contracts (audited)
 - [ ] Rewards Season 1
 
 ---
 
-## 🧩 Pemecahan masalah
+## 🧩 Troubleshooting
 
-| Masalah | Penyebab dan solusi |
+| Problem | Cause and fix |
 |---|---|
-| Halaman kosong, tombol Connect tidak bereaksi | Dibuka lewat `file://`. Jalankan `python3 -m http.server` atau deploy. |
-| Privy: *origin not allowed* | Tambahkan domain persis (dengan `https://`) di Privy → Settings → Domains. |
-| *Must deposit before performing actions* | Akun Hyperliquid belum punya saldo. Deposit USDC lewat halaman resmi. |
-| Order ditolak karena terlalu kecil | Nilai order minimal Hyperliquid adalah $10. |
-| *Enable trading* terus diminta | `localStorage` dihapus atau mode privat. Tanda tangani ulang. |
-| Quote swap tidak muncul | LI.FI tidak punya rute untuk pasangan atau jumlah itu. Coba jumlah lain atau jaringan lain. |
-| Swap gagal *insufficient funds for gas* | Isi token native (ETH, atau HYPE di HyperEVM) untuk gas. |
-| Domain belum mengarah ke situs | Cek `dig enterhalcyon.markets +short` dan tunggu propagasi DNS. |
-| GitHub Pages error 404 | Pastikan Source = **GitHub Actions** dan workflow sudah selesai dengan sukses. |
+| Blank page, Connect does nothing | Opened via `file://`. Run `python3 -m http.server` or deploy. |
+| Privy: *origin not allowed* | Add the exact domain (with `https://`) under Privy → Settings → Domains. |
+| *Must deposit before performing actions* | The Hyperliquid account has no balance. Deposit USDC through the official page. |
+| Order rejected as too small | Hyperliquid's minimum order value is $10. |
+| *Enable trading* keeps coming back | `localStorage` was cleared or the browser is in private mode. Sign again. |
+| No swap quote | LI.FI has no route for that pair or amount. Try another amount or network. |
+| Swap fails with *insufficient funds for gas* | Top up the native token (ETH, or HYPE on HyperEVM) for gas. |
+| Domain does not reach the site | Check `dig enterhalcyon.markets +short` and wait for DNS propagation. |
+| GitHub Pages returns 404 | Make sure Source is **GitHub Actions** and the workflow finished successfully. |
 
 ---
 
-## 🧰 Teknologi
+## 🧰 Tech stack
 
-| Lapisan | Teknologi |
+| Layer | Technology |
 |---|---|
-| Tampilan | HTML, CSS, JavaScript tanpa framework, WebGL (shader kustom) |
-| Wallet | [Privy](https://privy.io) `@privy-io/react-auth`, React 19 (hanya untuk Privy), [viem](https://viem.sh) |
-| Perps | [`@nktkas/hyperliquid`](https://github.com/nktkas/hyperliquid) SDK, Hyperliquid REST dan WebSocket |
+| Interface | Framework-free HTML, CSS and JavaScript; WebGL (custom shaders) |
+| Wallet | [Privy](https://privy.io) `@privy-io/react-auth`, React 19 (for Privy only), [viem](https://viem.sh) |
+| Perps | [`@nktkas/hyperliquid`](https://github.com/nktkas/hyperliquid) SDK, Hyperliquid REST and WebSocket |
 | Swap | [LI.FI API](https://docs.li.fi) |
-| Harga | [CoinGecko API](https://www.coingecko.com/en/api) |
+| Prices | [CoinGecko API](https://www.coingecko.com/en/api) |
 | Bundler | [esbuild](https://esbuild.github.io) (ESM, code splitting) |
-| Build situs | Python 3 (`build.py`) |
-| Hosting | GitHub Pages atau Spaceship Web Hosting |
+| Site build | Python 3 (`build.py`) |
+| Hosting | GitHub Pages or Spaceship Web Hosting |
 
 ---
 
 ## ⚖️ Disclaimer
 
-Halcyon adalah antarmuka perangkat lunak, bukan broker, bursa, atau penasihat keuangan. Perdagangan perpetual futures dengan leverage dan swap token memiliki risiko tinggi, termasuk kehilangan seluruh dana. Pengguna bertanggung jawab penuh atas setiap transaksi yang mereka tandatangani. Pastikan layanan ini legal di yurisdiksi kamu sebelum memakainya.
+Halcyon is a software interface, not a broker, exchange or financial adviser. Trading leveraged perpetual futures and swapping tokens carries high risk, including the loss of all funds. Users are solely responsible for every transaction they sign. Make sure this service is legal in your jurisdiction before using it.
 
-## 📄 Lisensi
+## 📄 License
 
-Hak cipta © 2026 Halcyon. Semua hak dilindungi.
+Copyright © 2026 Halcyon. All rights reserved.
 
 <div align="center">
-<sub>Dibuat dengan tenang, di antara pagi dan senja.</sub>
+<sub>Built calmly, somewhere between morning and dusk.</sub>
 </div>
