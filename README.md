@@ -80,7 +80,7 @@ OTC, Borrow, Earn dan Rewards menampilkan harga live dan contoh data. Semua tomb
 │   ├── src/privy.jsx     ← integrasi Privy (dimuat hanya jika App ID diisi)
 │   ├── build.mjs         ← konfigurasi esbuild
 │   └── package.json
-└── netlify.toml          ← konfigurasi deploy (publish = site)
+└── .github/workflows/pages.yml  ← deploy otomatis site/ ke GitHub Pages
 ```
 
 > `perps-live.js` dan `swap-live.js` adalah salinan kerja. Versi yang dipakai ada di dalam `app.js`, di antara penanda `PERPS`/`SWAP` dan `SWAP`/`OTC`. Kalau salah satunya diubah, salin ulang ke `app.js`.
@@ -157,30 +157,41 @@ Setelah build, commit folder `site/` supaya hosting bisa langsung men-deploy-nya
 
 ## Deploy dan domain (DNS)
 
-### Netlify (disarankan)
-1. Di Netlify, pilih **Add new site → Import an existing project → GitHub**, lalu pilih repo ini.
-2. Build command: *(kosong)*. Publish directory: `site`. Keduanya sudah diatur di `netlify.toml`.
-3. Masuk ke **Domain management → Add a domain**, lalu isi domain kamu.
-4. Di panel DNS registrar, isi record berikut:
+Domain dikelola di **Spaceship** (spaceship.com). Ada dua cara untuk meng-hosting situs.
 
-| Type  | Name  | Value                   |
-|-------|-------|-------------------------|
-| A     | `@`   | `75.2.60.5`             |
-| CNAME | `www` | `nama-situs.netlify.app`|
+### Opsi A: Spaceship Web Hosting
+Pakai cara ini kalau kamu punya paket hosting di Spaceship.
 
-### Vercel
-- Import repo, set **Output Directory** ke `site`, dan kosongkan build command.
-- DNS: A `@` ke `76.76.21.21`, dan CNAME `www` ke `cname.vercel-dns.com`.
+1. Di Spaceship, masuk ke **Hosting**, pilih paket hosting, lalu hubungkan dengan domain kamu. Record DNS-nya diatur otomatis oleh Spaceship.
+2. Buka **File Manager** dan masuk ke folder root situs (biasanya `public_html`).
+3. Upload **isi** folder `site/`, yaitu `index.html`, `senja.html` dan folder `assets/`, langsung ke `public_html`. Jangan upload folder `site` itu sendiri. Cara mudahnya: zip isi `site/`, upload, lalu pakai **Extract** di File Manager.
+4. Aktifkan **SSL** (gratis) di pengaturan hosting supaya situs bisa dibuka lewat `https://`. Privy wajib memakai HTTPS.
+5. Setiap kali ada perubahan, jalankan `python3 build.py` lalu upload ulang isi `site/`.
 
-### Cloudflare Pages
-- Hubungkan repo, set build output ke `site`, dan kosongkan build command.
-- Kalau DNS domain sudah di Cloudflare, cukup klik **Custom domains** dan record dibuat otomatis.
+### Opsi B: GitHub Pages (gratis), DNS di Spaceship
+Repo ini sudah punya workflow `.github/workflows/pages.yml` yang men-deploy folder `site/` otomatis setiap ada push ke `main`.
+
+1. Di GitHub, buka repo lalu **Settings → Pages**. Pada **Source**, pilih **GitHub Actions**.
+2. Push ke `main`, atau jalankan workflow secara manual dari tab **Actions**. Setelah selesai, situs bisa dibuka di `https://USERNAME.github.io/REPO/`.
+3. Masih di **Settings → Pages**, isi **Custom domain** dengan domain kamu (misalnya `domainkamu.com`), lalu klik Save.
+4. Di Spaceship, buka **Domain list**, pilih domain kamu, lalu buka **Advanced DNS** dan tambahkan record berikut:
+
+| Type  | Host  | Value                 |
+|-------|-------|-----------------------|
+| A     | `@`   | `185.199.108.153`     |
+| A     | `@`   | `185.199.109.153`     |
+| A     | `@`   | `185.199.110.153`     |
+| A     | `@`   | `185.199.111.153`     |
+| CNAME | `www` | `USERNAME.github.io`  |
+
+5. Setelah DNS aktif, centang **Enforce HTTPS** di Settings → Pages.
+
+GitHub Pages untuk repo **private** butuh akun GitHub berbayar. Dengan akun gratis, repo harus public.
 
 **Catatan DNS:**
-- Hapus record A, AAAA atau CNAME lama untuk `@` dan `www` sebelum menambah yang baru.
-- Kalau DNS di Cloudflare tapi hosting di Netlify atau Vercel, set record ke **DNS only** (awan abu-abu) supaya SSL bisa dibuat.
-- Propagasi biasanya beberapa menit, paling lama 48 jam. HTTPS aktif otomatis.
-- Jangan lupa tambahkan domain ke **Privy → Settings → Domains**.
+- Di Spaceship, hapus dulu record parkir atau record lama untuk `@` dan `www` (A, AAAA, CNAME atau URL redirect) sebelum menambah yang baru.
+- Propagasi biasanya beberapa menit, paling lama 48 jam. Cek dengan `dig domainkamu.com +short`.
+- Jangan lupa tambahkan domain ke **Privy → Settings → Domains**, baik dengan maupun tanpa `www`.
 
 ---
 
