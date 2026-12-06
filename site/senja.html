@@ -1466,7 +1466,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     </div>
     <div class="pn">
       <div class="tabs2" id="eSide" style="margin-bottom:14px"><button class="on" data-s="dep" style="flex:1">Deposit</button><button data-s="wd" style="flex:1">Withdraw</button></div>
-      <label class="inp"><span class="lb"><span id="eLb">Deposit</span><span>Balance <span id="eBal" class="num">12,480.00</span> <span class="lnk" id="eMax">Max</span></span></span><span class="rw"><input id="eAmt" value="2000" inputmode="decimal"><span class="tk"><span class="ic tkl lg-USDC" role="img" aria-label="USDC"></span> USDC</span></span></label>
+      <label class="inp"><span class="lb"><span id="eLb">Deposit</span><span>Balance <span id="eBal" class="num">—</span> <span class="lnk" id="eMax">Max</span></span></span><span class="rw"><input id="eAmt" value="2000" inputmode="decimal"><span class="tk"><span class="ic tkl lg-USDC" role="img" aria-label="USDC"></span> USDC</span></span></label>
       <div class="levrow" style="margin-top:18px"><span>Projection period</span><b id="ePerTx">12 months</b></div>
       <input type="range" id="ePer" min="1" max="36" value="12" aria-label="Months">
       <div style="margin:20px 0 6px;font-size:13px;color:var(--mist)">Estimated earnings</div>
@@ -1556,10 +1556,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 46246, "ch": 5.618, "v": 46036924136}, "ETH": {"p": 1433.1, "ch": 6.698, "v": 16232453102}, "USDC": {"p": 1, "ch": 0.013, "v": 14900315043}, "SOL": {"p": 61.26, "ch": 6.955, "v": 4508884626}, "HYPE": {"p": 62.86, "ch": 4.88, "v": 1008203079}, "ARB": {"p": 0.109328, "ch": 7.312, "v": 125270209}, "KITE": {"p": 0.092453, "ch": -5.404, "v": 12045459}, "PURR": {"p": 0.060279, "ch": -4.435, "v": 835049}, "DRIFT": {"p": 0.00727066, "ch": 9.72, "v": 2110395}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 46277, "ch": 6.294, "v": 46024497373}, "ETH": {"p": 1438.1, "ch": 7.474, "v": 16220077038}, "USDC": {"p": 1, "ch": 0.003, "v": 14859291744}, "SOL": {"p": 61.35, "ch": 7.729, "v": 4485100086}, "HYPE": {"p": 62.93, "ch": 5.487, "v": 1012618350}, "ARB": {"p": 0.109481, "ch": 7.649, "v": 123706334}, "KITE": {"p": 0.092424, "ch": -5.355, "v": 12077596}, "PURR": {"p": 0.060066, "ch": -4.71, "v": 67191}, "DRIFT": {"p": 0.00728318, "ch": 10.719, "v": 2062768}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796594619747;
+  window.HPRICE_AT = 1796595587567;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -2724,7 +2724,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function ofCalc() {
     var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = sell ? fmt(T[t].bal, 2) + ' ' + t : fmt(T.USDC.bal, 2) + ' USDC';
+    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = '—';
     var pm = (px / T[t].p - 1) * 100; $('#ofPrem').textContent = px ? pct(pm, 1) + ' vs market' : '—';
     $('#ofTot').textContent = usd(a * px); $('#ofFee').textContent = usd(a * px * .001);
     $('#ofRecL').textContent = sell ? 'You receive' : 'You receive'; $('#ofRec').textContent = sell ? usd(a * px * .999) + ' USDC' : fmt(a * .999, 2) + ' ' + t;
@@ -2810,7 +2810,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var ltv = +$('#bLtv').value, debt = from === 'amt' ? num($('#bAmt2').value) : cu * ltv / 100;
     if (from !== 'amt') $('#bAmt2').value = Math.floor(debt);
     rangeFill($('#bLtv')); $('#bLtvTx').textContent = ltv.toFixed(1) + '%';
-    $('#bBal').textContent = fmt(cbal(k), 2) + (k === 'HYPE-PERP' ? ' HYPE long' : ''); $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
+    $('#bBal').textContent = '—'; $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
     $('#bMaxB').textContent = usd(cu * c.maxL / 100, 0);
     var rate = B.mode === 'flex' ? c.rate : fixedRate(B.term), hf = debt ? cu * c.th / 100 / debt : 9.99, liq = debt ? debt / (q * c.th / 100) : 0;
     $('#bRate').textContent = rate.toFixed(2) + '% APR ' + (B.mode === 'flex' ? 'variable' : 'fixed ' + B.term + 'd');
@@ -2917,7 +2917,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var base = dep ? E.mine + a : Math.max(0, E.mine - a);
     var earn = (dep ? a : E.mine) * (Math.pow(1.0433, m / 12) - 1);
     $('#eProj').textContent = usd(dep ? a * (Math.pow(1.0433, m / 12) - 1) : earn);
-    $('#eBal').textContent = fmt(dep ? T.USDC.bal : E.mine, 2); $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
+    $('#eBal').textContent = '—'; $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
     var go = $('#eGo'), over = dep ? a > T.USDC.bal : a > E.mine;
     go.disabled = !a || over; go.textContent = !a ? 'Enter an amount' : over ? (dep ? 'Insufficient USDC' : 'More than your balance') : (dep ? 'Deposit ' : 'Withdraw ') + fmt(a, 2) + ' USDC';
     var pts = []; for (var i = 0; i <= m; i++) pts.push((dep ? a : E.mine) * Math.pow(1.0433, i / 12));

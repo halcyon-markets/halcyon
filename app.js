@@ -756,7 +756,7 @@
   }
   function ofCalc() {
     var t = $('#ofTok').value, a = num($('#ofAmt').value), px = num($('#ofPx').value), sell = O.ofSide === 'sell';
-    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = sell ? fmt(T[t].bal, 2) + ' ' + t : fmt(T.USDC.bal, 2) + ' USDC';
+    $('#ofMkt').textContent = fmt(T[t].p, dec(T[t].p)); $('#ofBal').textContent = '—';
     var pm = (px / T[t].p - 1) * 100; $('#ofPrem').textContent = px ? pct(pm, 1) + ' vs market' : '—';
     $('#ofTot').textContent = usd(a * px); $('#ofFee').textContent = usd(a * px * .001);
     $('#ofRecL').textContent = sell ? 'You receive' : 'You receive'; $('#ofRec').textContent = sell ? usd(a * px * .999) + ' USDC' : fmt(a * .999, 2) + ' ' + t;
@@ -842,7 +842,7 @@
     var ltv = +$('#bLtv').value, debt = from === 'amt' ? num($('#bAmt2').value) : cu * ltv / 100;
     if (from !== 'amt') $('#bAmt2').value = Math.floor(debt);
     rangeFill($('#bLtv')); $('#bLtvTx').textContent = ltv.toFixed(1) + '%';
-    $('#bBal').textContent = fmt(cbal(k), 2) + (k === 'HYPE-PERP' ? ' HYPE long' : ''); $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
+    $('#bBal').textContent = '—'; $('#bCollUsd').textContent = '≈ ' + usd(cu); $('#bColPx').textContent = k + ' ' + usd(px, dec(px));
     $('#bMaxB').textContent = usd(cu * c.maxL / 100, 0);
     var rate = B.mode === 'flex' ? c.rate : fixedRate(B.term), hf = debt ? cu * c.th / 100 / debt : 9.99, liq = debt ? debt / (q * c.th / 100) : 0;
     $('#bRate').textContent = rate.toFixed(2) + '% APR ' + (B.mode === 'flex' ? 'variable' : 'fixed ' + B.term + 'd');
@@ -949,7 +949,7 @@
     var base = dep ? E.mine + a : Math.max(0, E.mine - a);
     var earn = (dep ? a : E.mine) * (Math.pow(1.0433, m / 12) - 1);
     $('#eProj').textContent = usd(dep ? a * (Math.pow(1.0433, m / 12) - 1) : earn);
-    $('#eBal').textContent = fmt(dep ? T.USDC.bal : E.mine, 2); $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
+    $('#eBal').textContent = '—'; $('#eMine').textContent = usd(E.mine); $('#eLb').textContent = dep ? 'Deposit' : 'Withdraw';
     var go = $('#eGo'), over = dep ? a > T.USDC.bal : a > E.mine;
     go.disabled = !a || over; go.textContent = !a ? 'Enter an amount' : over ? (dep ? 'Insufficient USDC' : 'More than your balance') : (dep ? 'Deposit ' : 'Withdraw ') + fmt(a, 2) + ' USDC';
     var pts = []; for (var i = 0; i <= m; i++) pts.push((dep ? a : E.mine) * Math.pow(1.0433, i / 12));
