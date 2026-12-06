@@ -29,7 +29,7 @@ function Bridge() {
   const el = document.createElement('div'); el.id = 'privy-root'; document.body.appendChild(el);
   createRoot(el).render(
     <PrivyProvider appId={APP_ID} config={{
-      appearance: { theme: 'dark', accentColor: CFG.accent || '#E6D38A', walletChainType: 'ethereum-only', showWalletLoginFirst: true },
+      appearance: { theme: 'dark', accentColor: CFG.accent || '#F2A65A', walletChainType: 'ethereum-only', showWalletLoginFirst: true },
       loginMethods: CFG.loginMethods || ['wallet', 'email'],
       embeddedWallets: { ethereum: { createOnLogin: 'users-without-wallets' } },
       defaultChain: arbitrum,

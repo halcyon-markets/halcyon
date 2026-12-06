@@ -1,4 +1,4 @@
-"""Build the static site into site/: index.html (morning), senja.html (dusk) and assets/ (wallet bundle)."""
+"""Build the static site into site/: index.html (dusk theme by default; HALCYON_THEME=pagi for morning) and assets/ (wallet bundle)."""
 import re, os
 D = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(D, f)).read()
@@ -94,7 +94,9 @@ SITE = os.path.join(D, 'site')
 import shutil
 shutil.rmtree(SITE, ignore_errors=True)
 shutil.copytree(os.path.join(D, 'wallet', 'dist'), os.path.join(SITE, 'assets'))
-open(os.path.join(SITE, 'index.html'), 'w').write(out)
+THEME = os.environ.get('HALCYON_THEME', 'senja')  # 'senja' (dusk, default) or 'pagi' (morning)
+if THEME == 'pagi':
+    open(os.path.join(SITE, 'index.html'), 'w').write(out)
 open(os.path.join(SITE, 'CNAME'), 'w').write('enterhalcyon.markets\n')
 
 # ---------------- dusk variant ----------------
@@ -144,5 +146,6 @@ for a, b in pal: h = h.replace(a, b)
 h = h.replace('<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFE2B8"/>', '<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFC98A"/>')
 R('<h2 class="rv">Rise with the tide.</h2>', '<h2 class="rv">Trade in the golden hour.</h2>', 1)
 h = h.replace(title, 'Halcyon — trade in the golden hour')
-open(os.path.join(SITE, 'senja.html'), 'w').write(h)
+if THEME != 'pagi':
+    open(os.path.join(SITE, 'index.html'), 'w').write(h)
 print('built', len(out), len(h))

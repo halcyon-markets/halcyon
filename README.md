@@ -6,7 +6,7 @@
 
 **Trade perps at the source. Swap any token. One self-custodial terminal.**
 
-[![Website](https://img.shields.io/badge/website-enterhalcyon.markets-E6D38A?style=flat-square)](https://enterhalcyon.markets)
+[![Website](https://img.shields.io/badge/website-enterhalcyon.markets-F2A65A?style=flat-square)](https://enterhalcyon.markets)
 [![Perps](https://img.shields.io/badge/perps-Hyperliquid%20mainnet-5ED3A3?style=flat-square)](https://hyperliquid.xyz)
 [![Swap](https://img.shields.io/badge/swap-LI.FI-8A7CF0?style=flat-square)](https://li.fi)
 [![Wallet](https://img.shields.io/badge/wallet-Privy-2A333A?style=flat-square)](https://privy.io)
@@ -14,7 +14,7 @@
 
 [Website](https://enterhalcyon.markets) · [Features](#-features) · [Quick start](#-quick-start) · [Deployment](#-deployment-and-domain) · [Architecture](#-architecture) · [Security](#-security)
 
-<img src="docs/images/banner.jpg" alt="Halcyon, dusk theme" width="100%">
+<img src="docs/images/banner.jpg" alt="Halcyon" width="100%">
 
 </div>
 
@@ -44,10 +44,10 @@ The principles are simple:
 
 ## 🖼 Screenshots
 
-### Two themes: morning and dusk
-<img src="docs/images/themes.jpg" alt="Morning theme (left) and dusk theme (right)" width="100%">
+### Landing: golden hour over the sea
+<img src="docs/images/hero.jpg" alt="Halcyon landing page" width="100%">
 
-The **morning** theme (`index.html`) and the **dusk** theme (`senja.html`) share the same layout, animations and features. Only the palette changes: sky, sea, sun and button accents.
+The whole site uses the **dusk** palette: a violet sky, an orange sun setting into the sea, and warm amber accents on a deep plum-black interface.
 
 ### Perps: the Hyperliquid order book, live
 <img src="docs/images/app-perps.jpg" alt="Perps page" width="100%">
@@ -57,11 +57,11 @@ The **morning** theme (`index.html`) and the **dusk** theme (`senja.html`) share
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/app-perps-senja.jpg" alt="Perps, dusk theme"><p align="center"><sub>Perps, dusk theme</sub></p></td>
+<td width="50%"><img src="docs/images/app-borrow.jpg" alt="Borrow, preview"><p align="center"><sub>Borrow, preview page</sub></p></td>
 <td width="50%"><img src="docs/images/app-earn.jpg" alt="Earn, preview"><p align="center"><sub>Earn, preview page with its "Coming soon" banner</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/landing-perps.jpg" alt="Landing, Perps section"><p align="center"><sub>Landing, Perps section</sub></p></td>
+<td width="50%"><img src="docs/images/landing-swap.jpg" alt="Landing, Swap section"><p align="center"><sub>Landing, Swap section</sub></p></td>
 <td width="50%"><img src="docs/images/docs.jpg" alt="Docs"><p align="center"><sub>Built-in documentation</sub></p></td>
 </tr>
 </table>
@@ -69,7 +69,7 @@ The **morning** theme (`index.html`) and the **dusk** theme (`senja.html`) share
 ### Mobile
 <img src="docs/images/mobile.jpg" alt="Mobile: landing, Perps, Swap" width="100%">
 
-Every page has been tested with no horizontal overflow and no JavaScript errors at **360, 390, 768, 1024 and 1440 px**, in both themes.
+Every page has been tested with no horizontal overflow and no JavaScript errors at **360, 390, 768, 1024 and 1440 px**.
 
 ---
 
@@ -130,7 +130,7 @@ cd halcyon/site
 python3 -m http.server 8765
 ```
 
-Open **http://localhost:8765**. The dusk theme is at **http://localhost:8765/senja.html**.
+Open **http://localhost:8765**.
 
 > [!IMPORTANT]
 > Do not open the HTML files by double-clicking them (`file://`). Module scripts and Privy only work over `http://` or `https://`.
@@ -161,7 +161,7 @@ Open **http://localhost:8765**. The dusk theme is at **http://localhost:8765/sen
 4. (Optional) Under *Login methods*, enable **Wallet** and **Email**.
 5. Set the App ID in one of two ways:
    - **Permanent:** edit the `CONFIG` block in `build.py`, then run `python3 build.py`.
-   - **Quick:** edit `site/index.html` and `site/senja.html` directly.
+   - **Quick:** edit `site/index.html` directly.
 
 ```js
 window.HALCYON_CONFIG = {
@@ -174,7 +174,7 @@ Privy settings in [`wallet/src/privy.jsx`](wallet/src/privy.jsx):
 
 | Option | Value |
 |---|---|
-| Theme | dark, accent `#E6D38A` |
+| Theme | dark, accent `#F2A65A` |
 | Wallet type | Ethereum only |
 | Embedded wallet | created for users without a wallet |
 | Default chain | Arbitrum |
@@ -210,7 +210,7 @@ What `build.py` does:
 3. Embeds **token logos** from `data/logos.json` as `.lg-SYMBOL` CSS classes.
 4. Injects the **configuration** block (`HALCYON_CONFIG`) and loads `assets/wallet.js`.
 5. Copies `wallet/dist/` to `site/assets/`.
-6. Generates **`senja.html`** from the morning theme with a palette transform.
+6. Applies the **dusk palette** (sky, sun, sea and UI colours) to produce `site/index.html`. Set `HALCYON_THEME=pagi` to build the original morning palette instead.
 7. Writes the **`CNAME`** file for the custom domain.
 
 ### Where to make changes
@@ -235,8 +235,7 @@ After any change, run `python3 build.py` and commit the `site/` folder along wit
 ```
 .
 ├── site/                       BUILD OUTPUT, the folder that gets hosted
-│   ├── index.html              morning theme (every page in one file)
-│   ├── senja.html              dusk theme
+│   ├── index.html              the whole site in one file (dusk palette)
 │   ├── CNAME                   custom domain (GitHub Pages)
 │   └── assets/                 ESM wallet bundle, split into chunks
 │
@@ -383,7 +382,7 @@ This repository ships a workflow, [`.github/workflows/pages.yml`](.github/workfl
 
 1. In Spaceship, open **Hosting** and connect the hosting plan to `enterhalcyon.markets`. DNS records are set automatically.
 2. Open the **File Manager** and go to `public_html`.
-3. Upload the **contents** of the `site/` folder (`index.html`, `senja.html`, `assets/`). If you upload a zip, extract it there.
+3. Upload the **contents** of the `site/` folder (`index.html`, `CNAME`, `assets/`). If you upload a zip, extract it there.
 4. Turn on the free **SSL** certificate. Privy requires HTTPS.
 5. After every change, run `python3 build.py` and upload the contents of `site/` again.
 
@@ -427,7 +426,7 @@ Found a vulnerability? Please report it privately to the maintainers. Do not ope
 - [x] Perps live on Hyperliquid mainnet
 - [x] Swap live through LI.FI on 5 networks
 - [x] Privy sign-in (wallet and email)
-- [x] Morning and dusk themes, responsive layout, scroll animations
+- [x] Dusk palette, responsive layout, scroll animations
 - [ ] Hyperliquid builder fee (optional)
 - [ ] Cross-chain swaps
 - [ ] OTC escrow contract (audited)
@@ -476,5 +475,5 @@ Halcyon is a software interface, not a broker, exchange or financial adviser. Tr
 Copyright © 2026 Halcyon. All rights reserved.
 
 <div align="center">
-<sub>Built calmly, somewhere between morning and dusk.</sub>
+<sub>Built calmly, in the golden hour.</sub>
 </div>
