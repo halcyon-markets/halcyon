@@ -108,6 +108,32 @@ const apy = (ray) => { const apr = Number(ray) / 1e27; return (Math.pow(1 + apr 
 const bit = (cfg, n) => ((cfg >> BigInt(n)) & 1n) === 1n;
 const units = (v, d) => Number(v) / Math.pow(10, d);
 
+/* HyperLend keeps its own index of pool events, the one its app reads; amounts are raw, so
+   decimals and symbols come from our asset list, or from the token contract for anything else */
+const TOK_META = parseAbi(['function decimals() view returns (uint8)', 'function symbol() view returns (string)']);
+async function hyperlendHistory(c, user, since) {
+  const r = await fetch('https://api.hyperlend.finance/data/user/transactionHistory?chain=hyperEvm&address=' + user + '&limit=1000&skip=0');
+  if (!r.ok) throw new Error('HyperLend API ' + r.status);
+  const j = clean(await r.json()), rows = (j && j.data) || [];
+  const known = {}; c.assets.forEach((x) => { if (!x.native) known[x.a.toLowerCase()] = { s: x.weth ? 'HYPE' : x.s, d: x.d }; });
+  const meta = async (a) => {
+    a = String(a || '').toLowerCase(); if (known[a]) return known[a];
+    if (!/^0x[0-9a-f]{40}$/.test(a)) return { s: '?', d: 18 };
+    try { const p = pc(999); const [d, s] = await Promise.all([p.readContract({ address: a, abi: TOK_META, functionName: 'decimals' }), p.readContract({ address: a, abi: TOK_META, functionName: 'symbol' })]); known[a] = { s: clean(String(s)).slice(0, 20), d: Number(d) }; }
+    catch (e) { known[a] = { s: a.slice(0, 6) + '…' + a.slice(-4), d: 18 }; }
+    return known[a];
+  };
+  const NAME = { Supply: 'Supply', Withdraw: 'Withdraw', Borrow: 'Borrow', Repay: 'Repay', LiquidationCall: 'Liquidated: debt repaid', ReserveUsedAsCollateralEnabled: 'Collateral on', ReserveUsedAsCollateralDisabled: 'Collateral off' };
+  const out = [];
+  for (const x of rows) {
+    const time = (+x.timestamp || 0) * 1000; if (time < since || !NAME[x.event]) continue;
+    const d = x.data || {}, liq = x.event === 'LiquidationCall', m = await meta(liq ? d.debtAsset : d.reserve);
+    let amt = ''; try { const raw = liq ? d.debtToCover : d.amount; if (raw != null) amt = Number(BigInt(raw)) / 10 ** m.d; } catch (e) {}
+    out.push({ time, chain: c.name, proto: c.proto, action: NAME[x.event], asset: m.s, amount: amt, usd: '', hash: x.txHash });
+  }
+  return out;
+}
+
 window.HAave = {
   chains: AAVE,
   /* rates, sizes, prices and risk parameters, straight from the Pool */
@@ -132,7 +158,8 @@ window.HAave = {
   // the totals only, one call: for the portfolio page and the alerts
   /* the account's own history, from Aave's public API (Aave v3 markets only; HyperLend has no such index) */
   async history(chainId, user, since) {
-    const c = AAVE[chainId]; if (!c || c.proto !== 'Aave v3') return [];
+    const c = AAVE[chainId]; if (!c) return [];
+    if (c.proto === 'HyperLend') return hyperlendHistory(c, user, since);
     const pick = '{ amount { amount { value } usd } reserve { underlyingToken { symbol } } txHash timestamp }';
     const q = 'query H($r: UserTransactionHistoryRequest!){ userTransactionHistory(request:$r){ items { __typename' +
       ' ... on UserSupplyTransaction ' + pick + ' ... on UserWithdrawTransaction ' + pick + ' ... on UserBorrowTransaction ' + pick + ' ... on UserRepayTransaction ' + pick +

@@ -84,13 +84,13 @@
   }
   function onBook(b) {
     if (b.coin !== P.coin) return;
-    P.book = b; if (curPage === 'perps') bookRows();
+    P.book = b; if (curPage === 'perps') { bookRows(); grpRender($('#pGrp'), b, P.grp); }
   }
   function bookRows() {
     var b = P.book; if (!b) return;
     var bids = b.levels[0].slice(0, 11), asks = b.levels[1].slice(0, 11);
     if (!bids.length || !asks.length) return;
-    var d = dec(+asks[0].px), szd = (cur() || {}).szDecimals || 2, ta = 0, tb = 0, a = [], bb = [];
+    var d = P.grp ? P.grp.d : dec(+asks[0].px), szd = (cur() || {}).szDecimals || 2, ta = 0, tb = 0, a = [], bb = [];
     asks.forEach(function (l) { ta += +l.sz; a.push([+l.px, +l.sz, ta]); });
     bids.forEach(function (l) { tb += +l.sz; bb.push([+l.px, +l.sz, tb]); });
     var mxT = Math.max(ta, tb), sd = Math.min(szd, 4);
@@ -110,23 +110,31 @@
     var d = P.trades[0] ? dec(P.trades[0].p) : 2, sd = Math.min((cur() || {}).szDecimals || 2, 4);
     $('#tradeRows').innerHTML = P.trades.length ? P.trades.map(function (t) { return '<div class="row2 ' + (t.up ? 'b' : 'a') + '"><span>' + fmt(t.p, d) + '</span><span>' + fmt(t.q, sd) + '</span><span>' + t.t + '</span></div>'; }).join('') : '<div class="empty">Waiting for trades…</div>';
   }
+  // the book has its own subscription so a change of price grouping doesn't restart trades and candles
+  async function subBook() {
+    if (P.bookSub) { try { P.bookSub.unsubscribe(); } catch (e) {} P.bookSub = null; }
+    var coin = P.coin, s = await hl().getSubs().l2Book(grpQuery({ coin: coin }, P.grp), onBook);
+    if (coin !== P.coin) { try { s.unsubscribe(); } catch (e) {} return; }
+    P.bookSub = s;
+  }
   async function subscribeCoin() {
     P.subs.forEach(function (s) { try { s.unsubscribe(); } catch (e) {} }); P.subs = [];
+    if (P.bookSub) { try { P.bookSub.unsubscribe(); } catch (e) {} P.bookSub = null; }
     P.book = null; P.trades = []; $('#asks2').innerHTML = ''; $('#bids2').innerHTML = '<div class="empty">Loading order book…</div>'; renderTrades();
     var coin = P.coin, sc = hl().getSubs();
     try {
-      P.subs.push(await sc.l2Book({ coin: coin }, onBook));
+      await subBook();
       P.subs.push(await sc.trades({ coin: coin }, onTrades));
       P.subs.push(await sc.candle({ coin: coin, interval: P.tf }, onCandle));
     } catch (e) {
       console.warn('websocket unavailable, polling', e);
       var poll = setInterval(async function () {
         if (coin !== P.coin) return clearInterval(poll);
-        try { onBook(await hl().info.l2Book({ coin: coin })); } catch (er) {}
+        try { onBook(await hl().info.l2Book(grpQuery({ coin: coin }, P.grp))); } catch (er) {}
       }, 2500);
       P.subs.push({ unsubscribe: function () { clearInterval(poll); } });
     }
-    hl().info.l2Book({ coin: coin }).then(onBook).catch(function () {});
+    hl().info.l2Book(grpQuery({ coin: coin }, P.grp)).then(onBook).catch(function () {});
     hl().info.recentTrades({ coin: coin }).then(function (t) { onTrades(t.slice().reverse()); }).catch(function () {});
   }
 
@@ -255,7 +263,7 @@
   }
   function selectMarket(s) {
     if (!P.byName[s]) return;
-    P.coin = s; P.cs = []; header(); drawCandles(); summary();
+    P.coin = s; P.cs = []; P.grp = null; if ($('#pGrp')) $('#pGrp').dataset.e = 'x'; header(); drawCandles(); summary();
     $('#pairList').classList.remove('on');
     $('#limPx').value = String(pxOf(cur()));
     subscribeCoin(); loadCandles(); fundingChart();
@@ -432,6 +440,7 @@
   function initPerps() {
     try { var saved = localStorage.getItem('halcyon.coin'); if (saved) P.coin = saved; } catch (e) {}
     drawCandles(); renderPos(); acct();
+    $('#pGrp').addEventListener('change', function () { P.grp = grpParse(this); P.book = null; subBook().catch(function () {}); hl().info.l2Book(grpQuery({ coin: P.coin }, P.grp)).then(onBook).catch(function () {}); });
     tabs($('#tfTabs'), function (b) { P.tf = b.dataset.tf; P.cs = []; drawCandles(); loadCandles(); subscribeCoin(); });
     tabs($('#bookTabs'), function (b) { var t = b.dataset.b === 'trades'; $('#bookView').style.display = t ? 'none' : ''; $('#tradesView').style.display = t ? '' : 'none'; if (t) renderTrades(); });
     $$('.tk2 .sd').forEach(function (b) { b.addEventListener('click', function () { $$('.tk2 .sd').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); P.side = b.dataset.sd; summary(); }); });

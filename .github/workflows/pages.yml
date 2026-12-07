@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # every day the vault list in Earn is refreshed and the site redeployed
+  schedule:
+    - cron: '41 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +29,9 @@ jobs:
       - name: Install Playwright
         working-directory: tests
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Refresh the vault list
+        if: github.event_name == 'schedule'
+        run: python3 vaults.py site/vaults.json || echo 'kept the committed list'
       - name: Smoke test the built site
         # it reads live prices from Hyperliquid and Aave, so give a slow API one more try
         run: node tests/smoke.mjs || (sleep 30 && node tests/smoke.mjs)

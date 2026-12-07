@@ -1189,22 +1189,22 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>Managing a position</h3><p><b>TP/SL</b> on an open position sets a take profit and stop loss that close the whole position, even if you add to it later. Resting limit orders can be edited in place from the Open orders tab. When an order fills you get a message in the corner, and a system notification if the tab is in the background and you allowed them.</p>
 <h3>Withdrawing</h3><p><b>Withdraw</b> in the account panel sends USDC from Hyperliquid to the same address on Arbitrum. Your wallet signs it, not the trading key. Hyperliquid charges $1 and it usually lands within a few minutes.</p>
 <h3>Keyboard</h3><table><tr><th>Key</th><th>Does</th></tr><tr><td><code>B</code> / <code>S</code></td><td>Long / short</td></tr><tr><td><code>M</code> / <code>L</code> / <code>T</code></td><td>Market / limit / stop</td></tr><tr><td><code>/</code></td><td>Jump to the size field</td></tr><tr><td><code>Esc</code></td><td>Leave the field you are in</td></tr></table>
-<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div></section><section id="d-spot" class="rv"><h2>Spot.</h2><p>Hyperliquid&#39;s spot order book: HYPE, the bridged U-tokens and everything else listed there, against USDC. Same exchange and same trading key as perps, but no leverage and nothing to liquidate.</p>
+<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div><p>The menu next to <b>Order book</b> groups prices into bigger steps, the same way as in Spot.</p></section><section id="d-spot" class="rv"><h2>Spot.</h2><p>Hyperliquid&#39;s spot order book: HYPE, the bridged U-tokens and everything else listed there, against USDC. Same exchange and same trading key as perps, but no leverage and nothing to liquidate.</p>
 <ol><li>Spot keeps its own USDC, separate from perps margin. <b>Move USDC</b> under the ticket moves it across, for free. Your wallet signs that, because the trading key can&#39;t move funds.</li><li>Pick a market, buy or sell, market or limit, and an amount. Click a price in the book to use it as your limit.</li><li>Balances and open orders sit under the chart. Cancel from there.</li></ol>
 <p>The minimum order is 10 USDC. Hyperliquid charges 0.07% taker and 0.04% maker at the base tier.</p><p>The chart is in candles, with open, high, low and close on hover. The menu above the order book groups prices into bigger steps, which makes thin books easier to read.</p><h3>Sub-accounts</h3><p>The <b>Account</b> button in the Perps account box and under the Spot ticket picks which Hyperliquid account you trade: the main one, or one of its sub-accounts. Each sub-account has its own margin, positions and spot balances, so a loss in one can&#39;t liquidate another. The same window creates a sub-account and moves USDC between it and the main account, free and signed by your trading key. Hyperliquid only allows sub-accounts after $100k of trading volume, and withdrawals to your wallet always go from the main account.</p></section><section id="d-swap" class="rv"><h2>Swap.</h2><p>When you type an amount, we ask LI.FI for every route it can find on that chain and list the best few. LI.FI does the searching; we just show you the result and hand the transaction to your wallet.</p>
 <ol><li>Pick a chain, two tokens and an amount.</li><li>The first time you sell a token, your wallet asks you to approve it. We ask for the exact amount you are swapping, never an unlimited approval.</li><li>Sign the swap. Quotes refresh every 20 seconds and expire after 25, so you never sign a stale price.</li></ol>
 <h3>Across chains</h3><p>Click the chain name next to <b>You receive on</b> to get the tokens on a different chain. LI.FI picks a bridge, the route shows roughly how long it takes, and you sign one transaction on the chain you are selling from. The history table follows the bridge until the tokens arrive. If a bridge can't finish, it can refund you on the source chain or pay out a different token; the status column says which.</p></section><section id="d-wallet" class="rv"><h2>Signing in.</h2><p>Sign-in is handled by <a href="https://privy.io" target="_blank" rel="noopener">Privy</a>. You can connect a wallet you already have or use an email address, in which case Privy creates and secures a wallet for you. Halcyon never sees your keys or your email password.</p></section><section id="d-borrow" class="rv"><h2>Borrow.</h2><p>Borrowing runs on <a href="https://aave.com" target="_blank" rel="noopener">Aave v3</a> on Arbitrum and Base, and on <a href="https://hyperlend.finance" target="_blank" rel="noopener">HyperLend</a>, an Aave v3 fork, on HyperEVM. Halcyon reads the pool, shows you the numbers, and hands your wallet the transaction. The position is yours: you can see and manage it on app.aave.com or app.hyperlend.finance as well.</p>
 <ol><li>Supply collateral: ETH, WBTC or cbBTC, wstETH, weETH on Aave; HYPE, kHYPE, wstHYPE, UBTC or UETH on HyperLend. For tokens, your wallet approves the exact amount the first time.</li><li>Borrow USDC, ETH or HYPE against it, up to the asset's max loan-to-value.</li><li>Repay whenever you like. <b>Max</b> on Repay clears the whole debt, interest included.</li><li>Withdraw the collateral once the debt allows it.</li></ol>
 <h3>Health factor</h3><p>Your collateral, weighted by each asset's liquidation threshold, divided by your debt. Under 1, part of your collateral can be sold to repay the loan, at a discount that you pay. The ticket shows the health factor before and after every action, and won't send a borrow or withdrawal that would put it under 1.01. Keep it well above 1.5.</p>
-<h3>ETH and HYPE</h3><p>Pick <b>ETH</b> (or <b>HYPE</b> on HyperEVM) and you supply, borrow, repay and withdraw the plain coin. It goes through the protocol&#39;s own WETH gateway, which wraps and unwraps in the same transaction. Withdrawing or borrowing the plain coin asks for one extra approval the first time, because the gateway acts for you. Max leaves a little behind for gas.</p><h3>Collateral switch</h3><p>Each supplied asset has a switch in <b>Your position</b>. Off, it still earns interest but stops counting toward your borrow limit. Turning one off is refused if it would put your health factor under 1.01.</p></section><section id="d-earn" class="rv"><h2>Earn.</h2><dl><dt>Other vaults</dt><dd>Below HLP is a list of the open vaults run by traders on Hyperliquid with more than $50k in them, with size, 30-day APR and a sparkline. Search by name, or paste a vault or leader address to open one that isn&#39;t listed. Opening a vault reads it live from Hyperliquid: its chart, the leader&#39;s share of profits and own stake, and your deposit. Deposits come from your perps balance and are locked for a day. The leader trades the money; you share the profits and the losses, and the leader keeps a cut of the profits, usually 10%. Halcyon doesn&#39;t vet them.</dd><dt>HLP vault</dt><dd>Hyperliquid's own vault. It makes markets, takes over liquidated positions and collects part of the fees. Deposits come from your Hyperliquid perps balance, are signed with your trading key, and are locked for 4 days. The APR shown is what the vault did recently, not a promise; it can be negative.</dd>
+<h3>ETH and HYPE</h3><p>Pick <b>ETH</b> (or <b>HYPE</b> on HyperEVM) and you supply, borrow, repay and withdraw the plain coin. It goes through the protocol&#39;s own WETH gateway, which wraps and unwraps in the same transaction. Withdrawing or borrowing the plain coin asks for one extra approval the first time, because the gateway acts for you. Max leaves a little behind for gas.</p><h3>Collateral switch</h3><p>Each supplied asset has a switch in <b>Your position</b>. Off, it still earns interest but stops counting toward your borrow limit. Turning one off is refused if it would put your health factor under 1.01.</p></section><section id="d-earn" class="rv"><h2>Earn.</h2><dl><dt>Other vaults</dt><dd>Below HLP is a list, refreshed every day, of the open vaults run by traders on Hyperliquid with more than $50k in them, with size, 30-day APR and a sparkline. Search by name, or paste a vault or leader address to open one that isn&#39;t listed. Opening a vault reads it live from Hyperliquid: its chart, the leader&#39;s share of profits and own stake, and your deposit. Deposits come from your perps balance and are locked for a day. The leader trades the money; you share the profits and the losses, and the leader keeps a cut of the profits, usually 10%. Halcyon doesn&#39;t vet them.</dd><dt>HLP vault</dt><dd>Hyperliquid's own vault. It makes markets, takes over liquidated positions and collects part of the fees. Deposits come from your Hyperliquid perps balance, are signed with your trading key, and are locked for 4 days. The APR shown is what the vault did recently, not a promise; it can be negative.</dd>
 <dt>Lending</dt><dd>Lend USDC on Aave (Arbitrum, Base) or HYPE, USDC and others on HyperLend, and earn the interest borrowers pay. No lock-up, but you can only withdraw what isn't lent out at that moment.</dd></dl></section><section id="d-otc" class="rv"><h2>OTC.</h2><p>OTC orders are limit orders on <a href="https://cow.fi" target="_blank" rel="noopener">CoW Protocol</a>. You set a size, a price and an expiry, and sign. Solvers compete to fill it, in one go or in parts, only at your price or better. Gas comes out of the trade, so an order fills once your price still holds after paying for it.</p>
 <ol><li>The first order for a token needs an on-chain approval to CoW's vault relayer, for the amount your open orders need.</li><li>Placing an order is a signature. No gas, and nothing leaves your wallet.</li><li>Cancelling is a signature too, and free.</li></ol>
 <p>CoW orders sell tokens, not native ETH: use WETH.</p></section><section id="d-rewards" class="rv"><h2>Rewards.</h2><p>Rewards are Hyperliquid's referral program, used from your own account. There are no Halcyon points and no token.</p>
 <dl><dt>Using a code</dt><dd>4% off your trading fees for your first $25M of volume. Hyperliquid decides whether an account can still add one. Links like <code>enterhalcyon.markets/?ref=CODE</code> fill the code in for you.</dd>
 <dt>Your own code</dt><dd>Once your account has enough volume, Hyperliquid lets you create one. You earn 10% of your referrals' fees, less their discount, for their first $1B of volume, and claim it to your perps balance.</dd></dl></section><section id="d-portfolio" class="rv"><h2>Portfolio.</h2><p>One read-only page with everything the connected address holds: the perps account and positions, spot tokens and vault deposits on Hyperliquid, loans on Aave and HyperLend, open orders including CoW ones, and ETH, HYPE and USDC on the five chains. Each number is read from the protocol that holds it, so a service that doesn&#39;t answer shows up as missing, never as zero.</p>
 <h3>Alerts</h3><p>Turn on <b>Alerts</b> and Halcyon checks every minute whether a loan&#39;s health factor has fallen below your limit (1.3 by default) or a perps position is closer to liquidation than your margin (10% by default). You get a message on the page and, if you allow notifications, a system notification. They run in your browser, only while a Halcyon tab is open, and each one repeats at most every half hour. They are a convenience, not a guarantee.</p>
-<h3>History and CSV</h3><p>Your Hyperliquid trades, funding payments, and deposits and transfers, for the last 7 days up to a year. On-chain there are three more tabs: <b>Swaps</b> from LI.FI&#39;s record of the wallet (made here or anywhere else that routes through LI.FI), <b>Lending</b> from Aave&#39;s own API for Arbitrum and Base, and <b>CoW orders</b> that filled on Arbitrum, Base or Ethereum. HyperLend has no public history service yet, so its past transactions aren&#39;t listed; your current position is. <b>Download CSV</b> saves every row, with times in UTC and transaction hashes, ready for a spreadsheet or tax software. Text a spreadsheet would run as a formula is quoted.</p><p>Sub-accounts are counted in the Hyperliquid total, one line each.</p></section><section id="d-reliability" class="rv"><h2>Reliability.</h2><dl><dt>Several RPCs per chain</dt><dd>Balances, rates and positions are read through public RPC nodes. Each chain has three or four; if one is slow, rate-limited or down, the next one answers, and the one that worked is tried first next time.</dd>
-<dt>The fee before you sign</dt><dd>After the dry run, the gas it needs is priced in ETH or HYPE and in dollars, and shown just before your wallet asks. On Base and Optimism the real fee also includes a small charge for posting to Ethereum.</dd><dt>Outside text kept inert</dt><dd>Token names, logos, vault names and everything else that comes from another service are cleaned before they reach the page, so a token named like a piece of code is shown as text and never runs.</dd><dt>A dry run before you sign</dt><dd>Every on-chain transaction is simulated first. If it would fail (not enough balance, a health factor that would drop under 1, a frozen market) you see why, and nothing is sent, so no gas is spent on a transaction that was going to revert.</dd>
+<h3>History and CSV</h3><p>Your Hyperliquid trades, funding payments, and deposits and transfers, for the last 7 days up to a year. On-chain there are three more tabs: <b>Swaps</b> from LI.FI&#39;s record of the wallet (made here or anywhere else that routes through LI.FI), <b>Lending</b> from Aave&#39;s own API for Arbitrum and Base and from HyperLend&#39;s for HyperEVM, and <b>CoW orders</b> that filled on Arbitrum, Base or Ethereum. HyperLend reports amounts but not their dollar value at the time, so that column is empty for HyperEVM rows. <b>Download CSV</b> saves every row, with times in UTC and transaction hashes, ready for a spreadsheet or tax software. Text a spreadsheet would run as a formula is quoted.</p><p>Sub-accounts are counted in the Hyperliquid total, one line each.</p></section><section id="d-reliability" class="rv"><h2>Reliability.</h2><dl><dt>Several RPCs per chain</dt><dd>Balances, rates and positions are read through public RPC nodes. Each chain has three or four; if one is slow, rate-limited or down, the next one answers, and the one that worked is tried first next time.</dd>
+<dt>The fee before you sign</dt><dd>After the dry run, the gas it needs is priced in ETH or HYPE and in dollars, and shown just before your wallet asks. On Base and Optimism it includes the charge for posting the transaction to Ethereum, taken from the chain&#39;s own fee oracle as an upper bound.</dd><dt>Outside text kept inert</dt><dd>Token names, logos, vault names and everything else that comes from another service are cleaned before they reach the page, so a token named like a piece of code is shown as text and never runs.</dd><dt>A dry run before you sign</dt><dd>Every on-chain transaction is simulated first. If it would fail (not enough balance, a health factor that would drop under 1, a frozen market) you see why, and nothing is sent, so no gas is spent on a transaction that was going to revert.</dd>
 <dt>Installable</dt><dd>On a phone, <i>Add to Home Screen</i> (or <i>Install</i> in a desktop browser) opens Halcyon in its own window. Prices, balances and orders are never cached: they always come live from the network.</dd>
 <dt>Tested before it ships, and every day after</dt><dd>Every change is opened in a real browser, on desktop and phone size, before it reaches the site, and the arithmetic that decides what you sign (token units, Hyperliquid price and size rounding, health factor) has its own tests. A page that throws an error or can&#39;t load live prices doesn&#39;t ship. The live site is checked the same way every morning.</dd></dl></section><section id="d-fees" class="rv"><h2>Fees.</h2><table><tr><th>What</th><th>You pay</th><th>Halcyon takes</th></tr><tr><td>Perps</td><td>Hyperliquid's fee: 0.045% taker, 0.015% maker at the base tier</td><td>Nothing</td></tr><tr><td>Spot</td><td>Hyperliquid&#39;s fee: 0.07% taker, 0.04% maker at the base tier</td><td>Nothing</td></tr><tr><td>Swap</td><td>The DEX fee inside the route, plus gas</td><td>Nothing</td></tr><tr><td>Borrow, Earn on Aave</td><td>Interest, set by the Aave pool, plus gas</td><td>Nothing</td></tr><tr><td>HLP vault</td><td>Nothing to deposit; Hyperliquid's vault rules apply</td><td>Nothing</td></tr><tr><td>OTC</td><td>Gas, taken from the trade when it fills</td><td>Nothing</td></tr><tr><td>Deposits to Hyperliquid</td><td>The LI.FI route&#39;s bridge fee and gas, shown before you sign</td><td>Nothing</td></tr><tr><td>Withdrawals</td><td>Whatever Hyperliquid charges</td><td>Nothing</td></tr></table>
 <p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="d-risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="d-about" class="rv"><h2>About.</h2>
@@ -1219,7 +1219,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>The name</h3>
 <p>&ldquo;Halcyon days&rdquo; are calm days. Markets are rarely calm, so the screen should be: dusk colours, a slow sea in the background, and nothing flashing for your attention.</p>
 <p>Halcyon is not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. News and updates are posted on X at <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a>.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
-<dl><dt>7 Dec 2026, late</dt><dd>Hyperliquid sub-accounts: trade one, create one, move USDC between them. Every open trader vault on Hyperliquid in Earn, with deposit and withdraw. Spot candles and order book grouping. On-chain history in Portfolio for swaps, Aave loans and CoW fills, with CSV. The network fee in dollars before you sign. Text from other services is cleaned before it is shown, CSV cells can&#39;t run as formulas, and the live site is checked every day.</dd>
+<dl><dt>7 Dec 2026, later still</dt><dd>Price grouping in the perps order book too. HyperLend loans in the Lending history. The fee estimate on Base and Optimism includes the cost of posting to Ethereum. The vault list in Earn refreshes every day.</dd>
+<dt>7 Dec 2026, late</dt><dd>Hyperliquid sub-accounts: trade one, create one, move USDC between them. Every open trader vault on Hyperliquid in Earn, with deposit and withdraw. Spot candles and order book grouping. On-chain history in Portfolio for swaps, Aave loans and CoW fills, with CSV. The network fee in dollars before you sign. Text from other services is cleaned before it is shown, CSV cells can&#39;t run as formulas, and the live site is checked every day.</dd>
 <dt>7 Dec 2026, night</dt><dd>Spot trading on Hyperliquid. A Portfolio page with alerts for health factor and liquidation distance, and trade, funding and transfer history with CSV download. Transactions are simulated before you sign. Several RPCs per chain with automatic fallback. Installable as an app. A stricter content security policy, and every change tested in a browser before it ships.</dd>
 <dt>7 Dec 2026, evening</dt><dd>HYPE and other HyperEVM assets as collateral through HyperLend. Plain ETH and HYPE in Borrow, no wrapping. A collateral switch per asset. Deposit USDC to Hyperliquid from Arbitrum, Base, Ethereum or Optimism without leaving the app.</dd>
 <dt>7 Dec 2026, later</dt><dd>Borrow and Earn now run on Aave v3 and Hyperliquid's HLP vault, OTC on CoW Protocol, and Rewards on Hyperliquid's referral program. No more previews.</dd>
@@ -1268,7 +1269,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <div class="ch" id="pChart" style="height:440px"><div class="tip" id="pTip"></div></div>
     </div>
     <div class="pn ob2">
-      <div class="hd" style="margin-bottom:10px"><div class="tabs2 sm" id="bookTabs"><button class="on" data-b="book">Order book</button><button data-b="trades">Trades</button></div></div>
+      <div class="hd" style="margin-bottom:10px"><div class="tabs2 sm" id="bookTabs"><button class="on" data-b="book">Order book</button><button data-b="trades">Trades</button></div><label class="grp"><span class="sr">Group prices by</span><select id="pGrp" aria-label="Group prices by"><option value="">Every level</option></select></label></div>
       <div id="bookView">
         <div class="hdr"><span>Price</span><span>Size</span><span>Total</span></div>
         <div id="asks2"></div>
@@ -1664,10 +1665,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48195, "ch": 10.679, "v": 49349972324}, "ETH": {"p": 1492.52, "ch": 7.588, "v": 15793902802}, "USDC": {"p": 1, "ch": 0.028, "v": 16116553157}, "SOL": {"p": 61.98, "ch": 6.121, "v": 4534276056}, "HYPE": {"p": 62.94, "ch": 6.962, "v": 1041246087}, "ARB": {"p": 0.10899, "ch": 8.476, "v": 117469860}, "KITE": {"p": 0.093188, "ch": -2.118, "v": 11232713}, "PURR": {"p": 0.061347, "ch": -0.96, "v": 1181892}, "DRIFT": {"p": 0.00740931, "ch": 8.161, "v": 1937610}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48169, "ch": 10.369, "v": 49240787872}, "ETH": {"p": 1493.8, "ch": 7.411, "v": 15821206236}, "USDC": {"p": 1, "ch": 0.025, "v": 16113333904}, "SOL": {"p": 61.98, "ch": 5.778, "v": 4224723949}, "HYPE": {"p": 62.89, "ch": 6.614, "v": 1044110013}, "ARB": {"p": 0.109086, "ch": 7.359, "v": 118430786}, "KITE": {"p": 0.093483, "ch": -1.798, "v": 11221894}, "PURR": {"p": 0.061649, "ch": -0.61, "v": 1187903}, "DRIFT": {"p": 0.00742725, "ch": 7.639, "v": 1927763}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796627060035;
+  window.HPRICE_AT = 1796627675237;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -2364,13 +2365,13 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function onBook(b) {
     if (b.coin !== P.coin) return;
-    P.book = b; if (curPage === 'perps') bookRows();
+    P.book = b; if (curPage === 'perps') { bookRows(); grpRender($('#pGrp'), b, P.grp); }
   }
   function bookRows() {
     var b = P.book; if (!b) return;
     var bids = b.levels[0].slice(0, 11), asks = b.levels[1].slice(0, 11);
     if (!bids.length || !asks.length) return;
-    var d = dec(+asks[0].px), szd = (cur() || {}).szDecimals || 2, ta = 0, tb = 0, a = [], bb = [];
+    var d = P.grp ? P.grp.d : dec(+asks[0].px), szd = (cur() || {}).szDecimals || 2, ta = 0, tb = 0, a = [], bb = [];
     asks.forEach(function (l) { ta += +l.sz; a.push([+l.px, +l.sz, ta]); });
     bids.forEach(function (l) { tb += +l.sz; bb.push([+l.px, +l.sz, tb]); });
     var mxT = Math.max(ta, tb), sd = Math.min(szd, 4);
@@ -2390,23 +2391,31 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var d = P.trades[0] ? dec(P.trades[0].p) : 2, sd = Math.min((cur() || {}).szDecimals || 2, 4);
     $('#tradeRows').innerHTML = P.trades.length ? P.trades.map(function (t) { return '<div class="row2 ' + (t.up ? 'b' : 'a') + '"><span>' + fmt(t.p, d) + '</span><span>' + fmt(t.q, sd) + '</span><span>' + t.t + '</span></div>'; }).join('') : '<div class="empty">Waiting for trades…</div>';
   }
+  // the book has its own subscription so a change of price grouping doesn't restart trades and candles
+  async function subBook() {
+    if (P.bookSub) { try { P.bookSub.unsubscribe(); } catch (e) {} P.bookSub = null; }
+    var coin = P.coin, s = await hl().getSubs().l2Book(grpQuery({ coin: coin }, P.grp), onBook);
+    if (coin !== P.coin) { try { s.unsubscribe(); } catch (e) {} return; }
+    P.bookSub = s;
+  }
   async function subscribeCoin() {
     P.subs.forEach(function (s) { try { s.unsubscribe(); } catch (e) {} }); P.subs = [];
+    if (P.bookSub) { try { P.bookSub.unsubscribe(); } catch (e) {} P.bookSub = null; }
     P.book = null; P.trades = []; $('#asks2').innerHTML = ''; $('#bids2').innerHTML = '<div class="empty">Loading order book…</div>'; renderTrades();
     var coin = P.coin, sc = hl().getSubs();
     try {
-      P.subs.push(await sc.l2Book({ coin: coin }, onBook));
+      await subBook();
       P.subs.push(await sc.trades({ coin: coin }, onTrades));
       P.subs.push(await sc.candle({ coin: coin, interval: P.tf }, onCandle));
     } catch (e) {
       console.warn('websocket unavailable, polling', e);
       var poll = setInterval(async function () {
         if (coin !== P.coin) return clearInterval(poll);
-        try { onBook(await hl().info.l2Book({ coin: coin })); } catch (er) {}
+        try { onBook(await hl().info.l2Book(grpQuery({ coin: coin }, P.grp))); } catch (er) {}
       }, 2500);
       P.subs.push({ unsubscribe: function () { clearInterval(poll); } });
     }
-    hl().info.l2Book({ coin: coin }).then(onBook).catch(function () {});
+    hl().info.l2Book(grpQuery({ coin: coin }, P.grp)).then(onBook).catch(function () {});
     hl().info.recentTrades({ coin: coin }).then(function (t) { onTrades(t.slice().reverse()); }).catch(function () {});
   }
 
@@ -2535,7 +2544,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function selectMarket(s) {
     if (!P.byName[s]) return;
-    P.coin = s; P.cs = []; header(); drawCandles(); summary();
+    P.coin = s; P.cs = []; P.grp = null; if ($('#pGrp')) $('#pGrp').dataset.e = 'x'; header(); drawCandles(); summary();
     $('#pairList').classList.remove('on');
     $('#limPx').value = String(pxOf(cur()));
     subscribeCoin(); loadCandles(); fundingChart();
@@ -2712,6 +2721,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function initPerps() {
     try { var saved = localStorage.getItem('halcyon.coin'); if (saved) P.coin = saved; } catch (e) {}
     drawCandles(); renderPos(); acct();
+    $('#pGrp').addEventListener('change', function () { P.grp = grpParse(this); P.book = null; subBook().catch(function () {}); hl().info.l2Book(grpQuery({ coin: P.coin }, P.grp)).then(onBook).catch(function () {}); });
     tabs($('#tfTabs'), function (b) { P.tf = b.dataset.tf; P.cs = []; drawCandles(); loadCandles(); subscribeCoin(); });
     tabs($('#bookTabs'), function (b) { var t = b.dataset.b === 'trades'; $('#bookView').style.display = t ? 'none' : ''; $('#tradesView').style.display = t ? '' : 'none'; if (t) renderTrades(); });
     $$('.tk2 .sd').forEach(function (b) { b.addEventListener('click', function () { $$('.tk2 .sd').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); P.side = b.dataset.sd; summary(); }); });
@@ -2940,16 +2950,21 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     });
     return out;
   }
-  function spGrpRender() {
-    var sel = $('#spGrp'), b = SP.book, px = b && b.levels[1][0] ? +b.levels[1][0].px : 0, opts = spGrpOpts(px);
-    var key = String(SP.grp ? SP.grp.n + '/' + (SP.grp.mt || '') : '');
+  function spGrpRender() { grpRender($('#spGrp'), SP.book, SP.grp); }
+  // shared by the perps and spot books: fill the menu for this price level, read a choice, add it to a book request
+  function grpParse(sel) { if (!sel.value) return null; var v = sel.value.split('/'); return { n: +v[0], mt: v[1] ? +v[1] : 0, d: Math.max(0, -Math.floor(Math.log10(+sel.options[sel.selectedIndex].textContent.replace(/,/g, '')) + 1e-9)) }; }
+  function grpQuery(q, g) { if (g) { q.nSigFigs = g.n; if (g.mt && g.mt !== 1) q.mantissa = g.mt; } return q; }
+  function grpRender(sel, b, grp) {
+    if (!sel) return;
+    var px = b && b.levels[1][0] ? +b.levels[1][0].px : 0, opts = spGrpOpts(px);
+    var key = String(grp ? grp.n + '/' + (grp.mt || '') : '');
     if (sel.dataset.e === String(px ? Math.floor(Math.log10(px)) : '') && sel.options.length) return;
     sel.dataset.e = px ? Math.floor(Math.log10(px)) : '';
     sel.innerHTML = '<option value="">Every level</option>' + opts.map(function (o) { var v = o.n + '/' + (o.mt || ''); return '<option value="' + v + '"' + (v === key ? ' selected' : '') + '>' + fmt(o.step, Math.max(0, -Math.floor(Math.log10(o.step)))) + '</option>'; }).join('');
   }
   async function spBook() {
     var coin = SP.coin; if (!coin) return;
-    var q = { coin: coin }; if (SP.grp) { q.nSigFigs = SP.grp.n; if (SP.grp.mt && SP.grp.mt !== 1) q.mantissa = SP.grp.mt; }
+    var q = grpQuery({ coin: coin }, SP.grp);
     try { var b = await hl().info.l2Book(q); if (coin === SP.coin) { SP.book = b; spBookRows(); spGrpRender(); } } catch (e) {}
   }
   function spBookRows() {
@@ -3095,7 +3110,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     tabs($('#spSide'), function (b) { SP.side = b.dataset.sd; spSummary(); });
     tabs($('#spOt'), function (b) { SP.ot = b.dataset.o; spSummary(); });
     tabs($('#spTf'), function (b) { SP.tf = b.dataset.tf; spCandles(); });
-    $('#spGrp').addEventListener('change', function () { var v = this.value.split('/'); SP.grp = this.value ? { n: +v[0], mt: v[1] ? +v[1] : 0, d: Math.max(0, -Math.floor(Math.log10(+this.options[this.selectedIndex].textContent.replace(/,/g, '')) + 1e-9)) } : null; spBook(); });
+    $('#spGrp').addEventListener('change', function () { SP.grp = grpParse(this); spBook(); });
     tabs($('#spTabs'), function (b) { SP.tab = b.dataset.t; spRender(); });
     ['#spSz', '#spLim'].forEach(function (s) { $(s).addEventListener('input', spSummary); });
     $('#spPct').addEventListener('input', function (e) {
@@ -4104,7 +4119,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     row: function (x) { return [x.time, x.route, x.sent, x.st, x.got, x.rt, x.usd, x.status, x.via, x.hash]; } };
   HK.lending = { cols: ['Time', 'Protocol', 'Chain', 'Action', 'Asset', 'Amount', 'Value (USD)', 'Tx hash'],
     load: async function (a, since) {
-      var r = await Promise.all([42161, 8453].map(function (c) { return HAave.history(c, a, since); }));
+      var r = await Promise.all([42161, 8453, 999].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
       return [].concat.apply([], r).sort(function (x, y) { return y.time - x.time; });
     },
     row: function (x) { return [x.time, x.proto, x.chain, x.action, x.asset, x.amount, x.usd, x.hash]; } };

@@ -9,7 +9,7 @@ There is no backend and no smart contract of our own. The site reads everything 
 What works today:
 
 - **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, USDC deposits from Arbitrum, Base, Ethereum or Optimism (through LI.FI) and withdrawals to Arbitrum. Real orders on mainnet.
-- **Spot**: Hyperliquid's spot order book with a candle chart and price grouping, market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
+- **Spot**: Hyperliquid's spot order book with a candle chart and price grouping (also in the perps book), market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
 - **Sub-accounts**: pick which Hyperliquid account Perps and Spot trade, create sub-accounts, move USDC between them and the main account.
 - **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
@@ -18,7 +18,7 @@ What works today:
 - **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock), every open trader vault above $50k with deposit and withdraw, and lending on Aave or HyperLend.
 - **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
 - **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
-- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history, plus on-chain swaps (LI.FI), Aave loans and CoW fills, each with CSV download.
+- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history, plus on-chain swaps (LI.FI), Aave and HyperLend loans and CoW fills, each with CSV download.
 
 Underneath: every transaction is simulated before the wallet is asked to sign; each chain has several RPCs with automatic fallback; the site is installable as an app; a content security policy limits where scripts and frames can come from; and every push is smoke-tested in a browser before it deploys.
 
@@ -59,7 +59,7 @@ python3 build.py
 
 `wallet/` is bundled with esbuild into `wallet/dist/` (the entry file is about 145 KB; Privy is loaded only when an App ID is set). `build.py` then stitches the HTML, CSS and JS into a single `site/index.html`, embeds token logos from `data/logos.json`, refreshes the price snapshot from CoinGecko, applies the dusk palette, and copies the wallet bundle, `404.html`, `terms.html`, `privacy.html`, `og.jpg`, `CNAME`, the icons and the files in `pwa/` (manifest, service worker, robots.txt, sitemap) into `site/`.
 
-The build also fetches Hyperliquid's vault list and writes the open trader vaults above $50k to `vaults.json` (cached in `data/vaults.json` if the fetch fails).
+The build also fetches Hyperliquid's vault list and writes the open trader vaults above $50k to `vaults.json` (cached in `data/vaults.json` if the fetch fails). The code is in `vaults.py`; the deploy workflow also runs it on a daily schedule, so the list stays current without a push.
 
 RPC endpoints per chain are in `rpcs` in the same `CONFIG` block. They are tried in order; a paid endpoint can go first.
 

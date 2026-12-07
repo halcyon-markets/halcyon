@@ -49,16 +49,21 @@
     });
     return out;
   }
-  function spGrpRender() {
-    var sel = $('#spGrp'), b = SP.book, px = b && b.levels[1][0] ? +b.levels[1][0].px : 0, opts = spGrpOpts(px);
-    var key = String(SP.grp ? SP.grp.n + '/' + (SP.grp.mt || '') : '');
+  function spGrpRender() { grpRender($('#spGrp'), SP.book, SP.grp); }
+  // shared by the perps and spot books: fill the menu for this price level, read a choice, add it to a book request
+  function grpParse(sel) { if (!sel.value) return null; var v = sel.value.split('/'); return { n: +v[0], mt: v[1] ? +v[1] : 0, d: Math.max(0, -Math.floor(Math.log10(+sel.options[sel.selectedIndex].textContent.replace(/,/g, '')) + 1e-9)) }; }
+  function grpQuery(q, g) { if (g) { q.nSigFigs = g.n; if (g.mt && g.mt !== 1) q.mantissa = g.mt; } return q; }
+  function grpRender(sel, b, grp) {
+    if (!sel) return;
+    var px = b && b.levels[1][0] ? +b.levels[1][0].px : 0, opts = spGrpOpts(px);
+    var key = String(grp ? grp.n + '/' + (grp.mt || '') : '');
     if (sel.dataset.e === String(px ? Math.floor(Math.log10(px)) : '') && sel.options.length) return;
     sel.dataset.e = px ? Math.floor(Math.log10(px)) : '';
     sel.innerHTML = '<option value="">Every level</option>' + opts.map(function (o) { var v = o.n + '/' + (o.mt || ''); return '<option value="' + v + '"' + (v === key ? ' selected' : '') + '>' + fmt(o.step, Math.max(0, -Math.floor(Math.log10(o.step)))) + '</option>'; }).join('');
   }
   async function spBook() {
     var coin = SP.coin; if (!coin) return;
-    var q = { coin: coin }; if (SP.grp) { q.nSigFigs = SP.grp.n; if (SP.grp.mt && SP.grp.mt !== 1) q.mantissa = SP.grp.mt; }
+    var q = grpQuery({ coin: coin }, SP.grp);
     try { var b = await hl().info.l2Book(q); if (coin === SP.coin) { SP.book = b; spBookRows(); spGrpRender(); } } catch (e) {}
   }
   function spBookRows() {
@@ -204,7 +209,7 @@
     tabs($('#spSide'), function (b) { SP.side = b.dataset.sd; spSummary(); });
     tabs($('#spOt'), function (b) { SP.ot = b.dataset.o; spSummary(); });
     tabs($('#spTf'), function (b) { SP.tf = b.dataset.tf; spCandles(); });
-    $('#spGrp').addEventListener('change', function () { var v = this.value.split('/'); SP.grp = this.value ? { n: +v[0], mt: v[1] ? +v[1] : 0, d: Math.max(0, -Math.floor(Math.log10(+this.options[this.selectedIndex].textContent.replace(/,/g, '')) + 1e-9)) } : null; spBook(); });
+    $('#spGrp').addEventListener('change', function () { SP.grp = grpParse(this); spBook(); });
     tabs($('#spTabs'), function (b) { SP.tab = b.dataset.t; spRender(); });
     ['#spSz', '#spLim'].forEach(function (s) { $(s).addEventListener('input', spSummary); });
     $('#spPct').addEventListener('input', function (e) {

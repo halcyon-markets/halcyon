@@ -123,7 +123,7 @@
     row: function (x) { return [x.time, x.route, x.sent, x.st, x.got, x.rt, x.usd, x.status, x.via, x.hash]; } };
   HK.lending = { cols: ['Time', 'Protocol', 'Chain', 'Action', 'Asset', 'Amount', 'Value (USD)', 'Tx hash'],
     load: async function (a, since) {
-      var r = await Promise.all([42161, 8453].map(function (c) { return HAave.history(c, a, since); }));
+      var r = await Promise.all([42161, 8453, 999].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
       return [].concat.apply([], r).sort(function (x, y) { return y.time - x.time; });
     },
     row: function (x) { return [x.time, x.proto, x.chain, x.action, x.asset, x.amount, x.usd, x.hash]; } };

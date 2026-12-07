@@ -20,10 +20,18 @@ async function nativePx(sym) {
   if (!midsP || Date.now() - midsAt > 60000) { midsAt = Date.now(); midsP = info.allMids(); }
   try { return +(await midsP)[sym] || 0; } catch (e) { midsP = null; return 0; }
 }
-async function feeUsd(chainId, gas) {
+// Base and Optimism also charge for posting the transaction to Ethereum; their gas price oracle gives an upper bound
+const OP_STACK = { 8453: 1, 10: 1 };
+async function l1Fee(chainId, data) {
+  if (!OP_STACK[chainId]) return 0n;
+  const size = Math.ceil(((data || '0x').length - 2) / 2) + 120; // calldata plus the rest of a signed transaction
+  const r = await window.HRpc.call(chainId, 'eth_call', [{ to: '0x420000000000000000000000000000000000000F', data: '0xf1c7a58b' + size.toString(16).padStart(64, '0') }, 'latest']).catch(() => '0x0');
+  try { return BigInt(r || '0x0'); } catch (e) { return 0n; }
+}
+async function feeUsd(chainId, gas, data) {
   const sym = NATIVE_SYM[chainId]; if (!sym) return null;
-  const [gp, px] = await Promise.all([window.HRpc.call(chainId, 'eth_gasPrice', []), nativePx(sym)]);
-  const native = Number(BigInt(gas) * BigInt(gp)) / 1e18;
+  const [gp, px, l1] = await Promise.all([window.HRpc.call(chainId, 'eth_gasPrice', []), nativePx(sym), l1Fee(chainId, data)]);
+  const native = Number(BigInt(gas) * BigInt(gp) + l1) / 1e18;
   return { chainId, sym, native, usd: px ? native * px : null };
 }
 const W = {
@@ -84,7 +92,7 @@ const W = {
       const est = await window.HRpc.simulate(id, params);
       if (est && !tx.gasLimit) params.gas = '0x' + ((est * 125n) / 100n).toString(16);
       // what the network fee comes to in dollars, shown before the wallet asks (never holds the transaction up)
-      if (est) await Promise.race([feeUsd(id, est).then((f) => { if (f) window.dispatchEvent(new CustomEvent('hwallet-fee', { detail: f })); }).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+      if (est) await Promise.race([feeUsd(id, est, params.data).then((f) => { if (f) window.dispatchEvent(new CustomEvent('hwallet-fee', { detail: f })); }).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
     }
     if (tx.gasLimit) params.gas = '0x' + BigInt(tx.gasLimit).toString(16);
     return await W.provider().request({ method: 'eth_sendTransaction', params: [params] });
