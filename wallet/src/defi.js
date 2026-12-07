@@ -30,8 +30,9 @@ const WETH_ABI = parseAbi(['function deposit() payable', 'function withdraw(uint
 const GW_ABI = parseAbi([
   'function depositETH(address pool, address onBehalfOf, uint16 referralCode) payable',
   'function withdrawETH(address pool, uint256 amount, address to)',
-  'function repayETH(address pool, uint256 amount, uint256 rateMode, address onBehalfOf) payable',
-  'function borrowETH(address pool, uint256 amount, uint256 interestRateMode, uint16 referralCode)',
+  // Aave v3.2 dropped stable rates, and the deployed gateways dropped the rate-mode argument with them
+  'function repayETH(address pool, uint256 amount, address onBehalfOf) payable',
+  'function borrowETH(address pool, uint256 amount, uint16 referralCode)',
 ]);
 const DEBT_ABI = parseAbi(['function approveDelegation(address delegatee, uint256 amount)', 'function borrowAllowance(address fromUser, address toUser) view returns (uint256)']);
 
@@ -264,7 +265,7 @@ window.HAave = {
       // the gateway borrows on the user's behalf, which needs credit delegation for this amount
       const have = await pc(chainId).readContract({ address: m.vToken, abi: DEBT_ABI, functionName: 'borrowAllowance', args: [hw().address, c.gateway] });
       if (have < amt) await send(chainId, m.vToken, encodeFunctionData({ abi: DEBT_ABI, functionName: 'approveDelegation', args: [c.gateway, amt] }));
-      return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'borrowETH', args: [c.pool, amt, 2n, 0] }));
+      return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'borrowETH', args: [c.pool, amt, 0] }));
     }
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'borrow', args: [m.a, amt, 2n, 0, hw().address] }));
   },
@@ -274,7 +275,7 @@ window.HAave = {
     // interest keeps accruing between reading the debt and the transaction landing: allow a little extra
     const need = amt === 'max' ? debt + debt / 500n + 10n : amt;
     // native: send a little extra for interest; the gateway refunds what isn't needed
-    if (m.native) return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'repayETH', args: [c.pool, amt === 'max' ? maxUint256 : amt, 2n, hw().address] }), '0x' + need.toString(16));
+    if (m.native) return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'repayETH', args: [c.pool, amt === 'max' ? maxUint256 : amt, hw().address] }), '0x' + need.toString(16));
     await approveIfShort(chainId, m.a, c.pool, need);
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'repay', args: [m.a, amt === 'max' ? maxUint256 : amt, 2n, hw().address] }));
   },

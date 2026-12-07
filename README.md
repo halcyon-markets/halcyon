@@ -128,6 +128,8 @@ SMOKE_URL=https://enterhalcyon.markets/ node tests/smoke.mjs
 
 `smoke.mjs` serves `site/`, opens every page at desktop and phone size, and fails on a JavaScript error, a CSP violation, sideways scrolling on a phone, a missing file, or live prices that never arrive. With `SMOKE_URL` it checks a live site instead.
 
+`cd wallet && npm run sim` runs the transactions themselves without sending anything. `sim/lending.mjs` builds every lending action (supply, borrow, repay, withdraw, collateral switch, the native ETH/HYPE paths included) with the real `defi.js` on Arbitrum, Base and HyperEVM, records what the wallet would be asked to sign, and executes the batch in order on the latest block with `eth_simulateV1`, as an address that holds the token. `sim/bridge.mjs` does the same for LI.FI deposits into Hyperliquid from Arbitrum, Base, HyperEVM and Elysium, and for a few swaps. It needs network access and is not part of CI, because it depends on public RPCs and on finding a token holder in recent transfers.
+
 GitHub Actions runs both on every push and only deploys if they pass. Pull requests (Dependabot's included) are rebuilt from source and tested the same way, `.github/workflows/monitor.yml` checks the live site every morning and opens an issue if it fails, and `.github/dependabot.yml` proposes dependency updates weekly.
 
 ## Deploying

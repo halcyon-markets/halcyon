@@ -1221,7 +1221,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>The name</h3>
 <p>&ldquo;Halcyon days&rdquo; are calm days. Markets are rarely calm, so the screen should be: dusk colours, a slow sea in the background, and nothing flashing for your attention.</p>
 <p>Halcyon is not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. News and updates are posted on X at <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a>.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
-<dl><dt>7 Dec 2026, Elysium lending</dt><dd>Deposits to Hyperliquid from HyperEVM and Elysium. Borrow and Earn get an Elysium tab as soon as HyperLend opens markets there; the Lending history and Portfolio already look for Elysium loans.</dd>
+<dl><dt>7 Dec 2026, fix</dt><dd>Borrowing and repaying ETH or HYPE directly (without wrapping it first) failed on every chain: the Aave and HyperLend gateways had dropped an argument Halcyon still sent. Fixed, and every lending action is now run against live chain state before a release.</dd>
+<dt>7 Dec 2026, Elysium lending</dt><dd>Deposits to Hyperliquid from HyperEVM and Elysium. Borrow and Earn get an Elysium tab as soon as HyperLend opens markets there; the Lending history and Portfolio already look for Elysium loans.</dd>
 <dt>7 Dec 2026, Elysium</dt><dd>Elysium, Kinetiq&#39;s chain, as a sixth chain: swaps through LI.FI, HYPE and USDCe in Portfolio, and the network added to your wallet when needed. Embedded wallets can now switch to HyperEVM and Elysium too.</dd>
 <dt>7 Dec 2026, later still</dt><dd>Price grouping in the perps order book too. HyperLend loans in the Lending history. The fee estimate on Base and Optimism includes the cost of posting to Ethereum. The vault list in Earn refreshes every day.</dd>
 <dt>7 Dec 2026, late</dt><dd>Hyperliquid sub-accounts: trade one, create one, move USDC between them. Every open trader vault on Hyperliquid in Earn, with deposit and withdraw. Spot candles and order book grouping. On-chain history in Portfolio for swaps, Aave loans and CoW fills, with CSV. The network fee in dollars before you sign. Text from other services is cleaned before it is shown, CSV cells can&#39;t run as formulas, and the live site is checked every day.</dd>
@@ -1669,10 +1670,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48182, "ch": 9.83, "v": 49466558213}, "ETH": {"p": 1491.69, "ch": 7.016, "v": 15817864154}, "USDC": {"p": 1, "ch": 0.024, "v": 16197520502}, "SOL": {"p": 61.96, "ch": 5.35, "v": 4226404739}, "HYPE": {"p": 62.66, "ch": 3.497, "v": 1036189596}, "ARB": {"p": 0.108704, "ch": 6.107, "v": 115882677}, "KITE": {"p": 0.093275, "ch": -1.235, "v": 11816131}, "PURR": {"p": 0.060934, "ch": -2.893, "v": 1178210}, "DRIFT": {"p": 0.00740898, "ch": 6.153, "v": 1948791}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48402, "ch": 10.116, "v": 50566967981}, "ETH": {"p": 1501.53, "ch": 7.44, "v": 15967016288}, "USDC": {"p": 1, "ch": 0.011, "v": 16640793271}, "SOL": {"p": 62.7, "ch": 6.257, "v": 4306147228}, "HYPE": {"p": 62.53, "ch": 3.802, "v": 1052652483}, "ARB": {"p": 0.109276, "ch": 7.17, "v": 123650039}, "KITE": {"p": 0.094165, "ch": -0.013, "v": 11399491}, "PURR": {"p": 0.05955, "ch": -5.253, "v": 1201221}, "DRIFT": {"p": 0.00744209, "ch": 5.057, "v": 1956421}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796629084838;
+  window.HPRICE_AT = 1796633445183;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
