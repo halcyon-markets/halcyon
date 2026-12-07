@@ -15,7 +15,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # every push is opened in a real browser first; a page that breaks never reaches the site
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Playwright
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Smoke test the built site
+        # it reads live prices from Hyperliquid and Aave, so give a slow API one more try
+        run: node tests/smoke.mjs || (sleep 30 && node tests/smoke.mjs)
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halcyon · Hyperliquid perps and LI.FI swaps</title>
-<meta name="description" content="Hyperliquid perps and vaults, LI.FI swaps, Aave loans and CoW limit orders in one place. Your wallet signs everything. No added fee.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://auth.privy.io https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.reown.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.reown.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.org https://challenges.cloudflare.com; child-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#16151C">
+<meta name="color-scheme" content="dark">
+<title>Halcyon · Hyperliquid perps, spot, swaps and lending</title>
+<meta name="description" content="Hyperliquid perps, spot and vaults, LI.FI swaps, Aave and HyperLend loans, and CoW limit orders in one place. Your wallet signs everything. No added fee.">
 <link rel="canonical" href="https://enterhalcyon.markets/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Halcyon">
 <meta property="og:url" content="https://enterhalcyon.markets/">
-<meta property="og:title" content="Halcyon · Hyperliquid perps and LI.FI swaps">
+<meta property="og:title" content="Halcyon · Hyperliquid perps, spot, swaps and lending">
 <meta property="og:description" content="Hyperliquid perps and vaults, LI.FI swaps, Aave loans and CoW limit orders. Your wallet signs everything, and we don't add a fee.">
 <meta property="og:image" content="https://enterhalcyon.markets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,9 +23,21 @@
 <meta name="twitter:site" content="@enterhalcyon">
 <meta name="twitter:image" content="https://enterhalcyon.markets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161B1F'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFF7D6'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23EEF0EE'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Halcyon">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://enterhalcyon.markets/#org","name":"Halcyon","url":"https://enterhalcyon.markets/","logo":"https://enterhalcyon.markets/icons/icon-512.png","sameAs":["https://x.com/enterhalcyon","https://github.com/halcyon-markets/halcyon"]},
+ {"@type":"WebSite","@id":"https://enterhalcyon.markets/#site","name":"Halcyon","url":"https://enterhalcyon.markets/","publisher":{"@id":"https://enterhalcyon.markets/#org"}},
+ {"@type":"WebApplication","name":"Halcyon","url":"https://enterhalcyon.markets/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A front end for Hyperliquid perps and spot, LI.FI swaps, Aave and HyperLend lending, and CoW Protocol limit orders."}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body id="top">
@@ -48,16 +64,16 @@
   </div>
   <div class="wrap copy">
     <h1><span class="ln"><span>The Hyperliquid order book,</span></span><span class="ln"><span>with nothing in the way.</span></span></h1>
-    <p class="sub">Perps, swaps, loans and limit orders on Hyperliquid, LI.FI, Aave and CoW.<br>Your wallet signs everything, and we don't take a cut.</p>
+    <p class="sub">Perps, spot, swaps, loans and limit orders on Hyperliquid, LI.FI, Aave, HyperLend and CoW.<br>Your wallet signs everything, and we don't take a cut.</p>
     <div class="btns"><a class="cta" href="app.html#perps">Open the app</a><a class="ghost" href="docs.html">How it works</a></div>
   </div>
   <div class="wrap">
     <div class="strip">
-      <a href="#perps"><h3>Perps</h3><p>Every Hyperliquid market, live.</p><span class="ul">Open Perps</span></a>
-      <a href="#swap"><h3>Swap</h3><p>LI.FI routing on five chains.</p><span class="ul">Open Swap</span></a>
-      <a href="#otc"><h3>OTC</h3><p>Limit orders, filled by CoW solvers.</p><span class="ul">Open OTC</span></a>
-      <a href="#borrow"><h3>Borrow</h3><p>Against ETH, BTC or HYPE.</p><span class="ul">Open Borrow</span></a>
-      <a href="#earn"><h3>Earn</h3><p>HLP vault or Aave USDC.</p><span class="ul">Open Earn</span></a>
+      <a href="#perps"><h2>Perps</h2><p>Every Hyperliquid market, live.</p><span class="ul">Open Perps</span></a>
+      <a href="#swap"><h2>Swap</h2><p>LI.FI routing on five chains.</p><span class="ul">Open Swap</span></a>
+      <a href="#otc"><h2>OTC</h2><p>Limit orders, filled by CoW solvers.</p><span class="ul">Open OTC</span></a>
+      <a href="#borrow"><h2>Borrow</h2><p>Against ETH, BTC or HYPE.</p><span class="ul">Open Borrow</span></a>
+      <a href="#earn"><h2>Earn</h2><p>HLP vault or Aave USDC.</p><span class="ul">Open Earn</span></a>
     </div>
   </div>
 </header>
@@ -80,7 +96,7 @@
           <div class="chart" id="candles"></div>
         </div>
         <div class="card ob" id="ob">
-          <div class="chd"><h4>Order book</h4><small>Live</small></div>
+          <div class="chd"><h3>Order book</h3><small>Live</small></div>
           <div class="hd"><span>Price</span><span>Size (HYPE)</span></div>
           <ul><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li><li class="a"><i></i><span class="num"></span><span class="num"></span></li></ul>
           <div class="mid"><span id="obmid" class="num">68.040</span><i></i></div>
@@ -115,10 +131,10 @@
     </div>
 
     <div class="feat rv">
-      <div><h4>Same liquidity</h4><p>You trade against the whole Hyperliquid book, not a copy of it.</p></div>
-      <div><h4>Your account</h4><p>Deposits and withdrawals happen on Hyperliquid. We never hold them.</p></div>
-      <div><h4>Order types</h4><p>Market, limit, post-only and stop, with TP/SL on entry.</p></div>
-      <div><h4>Keyboard</h4><p>B and S pick a side. M, L and T switch the order type.</p></div>
+      <div><h3>Same liquidity</h3><p>You trade against the whole Hyperliquid book, not a copy of it.</p></div>
+      <div><h3>Your account</h3><p>Deposits and withdrawals happen on Hyperliquid. We never hold them.</p></div>
+      <div><h3>Order types</h3><p>Market, limit, post-only and stop, with TP/SL on entry.</p></div>
+      <div><h3>Keyboard</h3><p>B and S pick a side. M, L and T switch the order type.</p></div>
     </div>
   </div>
 </section>
@@ -141,10 +157,10 @@
       </div>
     </div>
     <div class="feat rv">
-      <div><h4>Your price or better</h4><p>If a solver finds more, you keep the difference.</p></div>
-      <div><h4>No escrow</h4><p>Tokens stay in your wallet until the trade settles.</p></div>
-      <div><h4>Partial fills</h4><p>Large orders can fill a slice at a time.</p></div>
-      <div><h4>Free to cancel</h4><p>Placing and cancelling are signatures, not transactions.</p></div>
+      <div><h3>Your price or better</h3><p>If a solver finds more, you keep the difference.</p></div>
+      <div><h3>No escrow</h3><p>Tokens stay in your wallet until the trade settles.</p></div>
+      <div><h3>Partial fills</h3><p>Large orders can fill a slice at a time.</p></div>
+      <div><h3>Free to cancel</h3><p>Placing and cancelling are signatures, not transactions.</p></div>
     </div>
   </div>
 </section>
@@ -159,14 +175,14 @@
     <div class="stage rv">
       <div class="egrid">
         <div class="card">
-          <h4>Borrow USDC</h4><p class="sub">Aave v3, variable rate</p>
+          <h3>Borrow USDC</h3><p class="sub">Aave v3, variable rate</p>
           <div class="rate"><span class="big num" data-lv="bw-usdc-arb">—</span><small>a year on Arbitrum<br>moves with demand</small></div>
           <div class="row"><span>On Base</span><b class="num" data-lv="bw-usdc-base">—</b></div>
           <div class="row"><span>USDC lent out, Arbitrum</span><b class="num" data-lv="bw-usdc-util">—</b></div>
           <div class="row"><span>Halcyon's cut</span><b class="num">None</b></div>
         </div>
         <div class="card">
-          <h4>What you can borrow against</h4><p class="sub">Max loan-to-value on Arbitrum</p>
+          <h3>What you can borrow against</h3><p class="sub">Max loan-to-value on Arbitrum</p>
           <div class="row"><span>WETH</span><b class="num" data-lv="bw-ltv-WETH">—</b></div>
           <div class="row"><span>WBTC</span><b class="num" data-lv="bw-ltv-WBTC">—</b></div>
           <div class="row"><span>wstETH</span><b class="num" data-lv="bw-ltv-wstETH">—</b></div>
@@ -177,9 +193,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Aave's contracts</h4><p>Audited, running since 2022, and the same position you see on app.aave.com.</p></div>
-      <div><h4>Health factor</h4><p>Shown before you sign, and what it becomes after.</p></div>
-      <div><h4>Plain ETH and HYPE</h4><p>No wrapping first. Approvals are for the exact amount, never unlimited.</p></div>
+      <div><h3>Aave's contracts</h3><p>Audited, running since 2022, and the same position you see on app.aave.com.</p></div>
+      <div><h3>Health factor</h3><p>Shown before you sign, and what it becomes after.</p></div>
+      <div><h3>Plain ETH and HYPE</h3><p>No wrapping first. Approvals are for the exact amount, never unlimited.</p></div>
     </div>
   </div>
 </section>
@@ -194,14 +210,14 @@
     <div class="stage rv">
       <div class="egrid">
         <div class="card">
-          <h4>HLP vault</h4><p class="sub">Hyperliquid. Market making and liquidations.</p>
+          <h3>HLP vault</h3><p class="sub">Hyperliquid. Market making and liquidations.</p>
           <div class="rate"><span class="big num" data-lv="hlp-apr">—</span><small>APR, recent<br>not a promise</small></div>
           <div class="row"><span>Vault size</span><b class="num" data-lv="hlp-tvl">—</b></div>
           <div class="row"><span>Lock-up</span><b>4 days per deposit</b></div>
           <div class="row"><span>Halcyon's cut</span><b class="num">None</b></div>
         </div>
         <div class="card">
-          <h4>Aave USDC</h4><p class="sub">Lend to borrowers. Withdraw any time.</p>
+          <h3>Aave USDC</h3><p class="sub">Lend to borrowers. Withdraw any time.</p>
           <div class="rate"><span class="big num" data-lv="ea-usdc-arb">—</span><small>supply APY on Arbitrum<br>moves with demand</small></div>
           <div class="row"><span>On Base</span><b class="num" data-lv="ea-usdc-base">—</b></div>
           <div class="row"><span>Where it comes from</span><b>Interest from borrowers</b></div>
@@ -210,9 +226,9 @@
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Real yield</h4><p>Trading profits and interest. No emissions, no points.</p></div>
-      <div><h4>Your account</h4><p>Deposits are in your name, on Hyperliquid or Aave.</p></div>
-      <div><h4>The risk</h4><p>HLP loses when the market runs over it. Aave lenders lose if collateral can't be sold in time.</p></div>
+      <div><h3>Real yield</h3><p>Trading profits and interest. No emissions, no points.</p></div>
+      <div><h3>Your account</h3><p>Deposits are in your name, on Hyperliquid or Aave.</p></div>
+      <div><h3>The risk</h3><p>HLP loses when the market runs over it. Aave lenders lose if collateral can't be sold in time.</p></div>
     </div>
   </div>
 </section>
@@ -227,13 +243,13 @@
     <div class="stage rv">
       <div class="egrid">
         <div class="card">
-          <h4>Use a code</h4><p class="sub">Paid by Hyperliquid</p>
+          <h3>Use a code</h3><p class="sub">Paid by Hyperliquid</p>
           <div class="rate"><span class="big num">4%</span><small>off your trading fees<br>for your first $25M of volume</small></div>
           <div class="row"><span>Works on</span><b>Your main account</b></div>
           <div class="row"><span>Not on</span><b>Vaults and sub-accounts</b></div>
         </div>
         <div class="card">
-          <h4>Share yours</h4><p class="sub">Once your account has enough volume</p>
+          <h3>Share yours</h3><p class="sub">Once your account has enough volume</p>
           <div class="rate"><span class="big num">10%</span><small>of your referrals' fees, less their discount<br>for their first $1B of volume</small></div>
           <div class="row"><span>Claimed to</span><b>Your perps balance</b></div>
           <div class="row"><span>Your link</span><b>enterhalcyon.markets/?ref=YOURCODE</b></div>
@@ -248,12 +264,12 @@
   <div class="wrap">
     <div class="top"><h2 class="rv">Questions.</h2><div class="rv"><p>The ones people actually ask.</p></div></div>
     <div class="faq rv">
-      <div><h4>What is Halcyon?</h4><p>One screen for Hyperliquid perps and vaults, LI.FI swaps, Aave borrowing and lending, and CoW Protocol limit orders.</p></div>
-      <div><h4>Who holds my funds?</h4><p>You do. Perp margin and vault deposits sit in your Hyperliquid account, loans in your Aave position, and tokens in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
-      <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use on Hyperliquid and your positions show up.</p></div>
-      <div><h4>What can I trade?</h4><p>Every perp listed on Hyperliquid, and any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM.</p></div>
-      <div><h4>Does Halcyon charge a fee?</h4><p>No. You pay what Hyperliquid, Aave, CoW or the DEXs charge, plus gas. We add nothing on top.</p></div>
-      <div><h4>Do I need an invite?</h4><p>No. Open the app, connect a wallet or sign in with email, and you're in.</p></div>
+      <div><h3>What is Halcyon?</h3><p>One screen for Hyperliquid perps and vaults, LI.FI swaps, Aave borrowing and lending, and CoW Protocol limit orders.</p></div>
+      <div><h3>Who holds my funds?</h3><p>You do. Perp margin and vault deposits sit in your Hyperliquid account, loans in your Aave position, and tokens in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
+      <div><h3>Do I need a new perp account?</h3><p>No. Connect the wallet you already use on Hyperliquid and your positions show up.</p></div>
+      <div><h3>What can I trade?</h3><p>Every perp listed on Hyperliquid, and any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM.</p></div>
+      <div><h3>Does Halcyon charge a fee?</h3><p>No. You pay what Hyperliquid, Aave, CoW or the DEXs charge, plus gas. We add nothing on top.</p></div>
+      <div><h3>Do I need an invite?</h3><p>No. Open the app, connect a wallet or sign in with email, and you're in.</p></div>
     </div>
   </div>
 </section>
@@ -276,12 +292,12 @@
     <div class="grid">
       <a class="logo" href="#top"><svg width="38" height="22" viewBox="0 0 38 22" aria-hidden="true"><path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFF7D6"/><rect x="1" y="12.5" width="36" height="1.6" rx=".8" fill="#EEF0EE"/><rect x="8" y="16.5" width="22" height="1.4" rx=".7" fill="#AAB4BA"/><rect x="14" y="20" width="10" height="1.2" rx=".6" fill="#6E7A82"/></svg>halcyon</a>
       <div class="cols">
-        <div><h5>Products</h5><ul><li><a href="#perps">Perps</a></li><li><a href="#swap">Swap</a></li><li><a href="#otc">OTC</a></li><li><a href="#borrow">Borrow</a></li><li><a href="#earn">Earn</a></li></ul></div>
-        <div><h5>Protocol</h5><ul><li><a href="app.html#markets">Markets</a></li><li><a href="#rewards">Rewards</a></li><li><a href="docs.html">Docs</a></li><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="#questions">Questions</a></li></ul></div>
-        <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="https://x.com/enterhalcyon" target="_blank" rel="noopener" aria-label="Halcyon on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
+        <div><h2 class="fh">Products</h2><ul><li><a href="#perps">Perps</a></li><li><a href="app.html#spot">Spot</a></li><li><a href="#swap">Swap</a></li><li><a href="#otc">OTC</a></li><li><a href="#borrow">Borrow</a></li><li><a href="#earn">Earn</a></li><li><a href="app.html#portfolio">Portfolio</a></li></ul></div>
+        <div><h2 class="fh">Protocol</h2><ul><li><a href="app.html#markets">Markets</a></li><li><a href="#rewards">Rewards</a></li><li><a href="docs.html">Docs</a></li><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="#questions">Questions</a></li></ul></div>
+        <div><h2 class="fh">Follow</h2><ul><li><a class="xk" style="padding:5px 0" href="https://x.com/enterhalcyon" target="_blank" rel="noopener" aria-label="Halcyon on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent front end, not affiliated with Hyperliquid, LI.FI, Aave, CoW Protocol or Privy. Perps and vaults run on Hyperliquid, swaps on the DEXs LI.FI routes to, loans on Aave and limit orders on CoW Protocol. Leverage and borrowing can wipe out what you put in. Not available in the United States, Ontario or sanctioned regions; see the <a href="terms.html">Terms</a>.</p>
+    <p class="legal">Halcyon is an independent front end, not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. Perps, spot and vaults run on Hyperliquid, swaps on the DEXs LI.FI routes to, loans on Aave and HyperLend, and limit orders on CoW Protocol. Leverage and borrowing can wipe out what you put in. Not available in the United States, Ontario or sanctioned regions; see the <a href="terms.html">Terms</a>.</p>
   </div>
 </footer>
 

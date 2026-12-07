@@ -1,6 +1,6 @@
 # Halcyon
 
-A front end for [Hyperliquid](https://hyperliquid.xyz) perps and vaults, [LI.FI](https://li.fi) swaps, [Aave](https://aave.com) and [HyperLend](https://hyperlend.finance) borrowing and lending, and [CoW Protocol](https://cow.fi) limit orders. Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
+A front end for [Hyperliquid](https://hyperliquid.xyz) perps, spot and vaults, [LI.FI](https://li.fi) swaps, [Aave](https://aave.com) and [HyperLend](https://hyperlend.finance) borrowing and lending, and [CoW Protocol](https://cow.fi) limit orders. Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
 
 ![Halcyon landing page](docs/images/hero.jpg)
 
@@ -9,6 +9,7 @@ There is no backend and no smart contract of our own. The site reads everything 
 What works today:
 
 - **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, USDC deposits from Arbitrum, Base, Ethereum or Optimism (through LI.FI) and withdrawals to Arbitrum. Real orders on mainnet.
+- **Spot**: Hyperliquid's spot order book, market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
 - **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
 
@@ -16,6 +17,9 @@ What works today:
 - **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock) and lending on Aave or HyperLend.
 - **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
 - **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
+- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history with CSV download.
+
+Underneath: every transaction is simulated before the wallet is asked to sign; each chain has several RPCs with automatic fallback; the site is installable as an app; a content security policy limits where scripts and frames can come from; and every push is smoke-tested in a browser before it deploys.
 
 ## Screenshots
 
@@ -27,6 +31,7 @@ What works today:
 |---|---|
 | ![Borrow](docs/images/app-borrow.jpg) | ![Earn](docs/images/app-earn.jpg) |
 | ![OTC](docs/images/app-otc.jpg) | ![Rewards](docs/images/app-rewards.jpg) |
+| ![Spot](docs/images/app-spot.jpg) | ![Portfolio](docs/images/app-portfolio.jpg) |
 | ![Deposit](docs/images/app-deposit.jpg) | ![Docs](docs/images/docs.jpg) |
 
 ![Mobile](docs/images/mobile.jpg)
@@ -51,7 +56,9 @@ cd wallet && npm install && npm run build && cd ..
 python3 build.py
 ```
 
-`wallet/` is bundled with esbuild into `wallet/dist/` (the entry file is about 125 KB; Privy is loaded only when an App ID is set). `build.py` then stitches the HTML, CSS and JS into a single `site/index.html`, embeds token logos from `data/logos.json`, refreshes the price snapshot from CoinGecko, applies the dusk palette, and copies the wallet bundle, `404.html`, `terms.html`, `privacy.html`, `og.jpg` and `CNAME` into `site/`.
+`wallet/` is bundled with esbuild into `wallet/dist/` (the entry file is about 145 KB; Privy is loaded only when an App ID is set). `build.py` then stitches the HTML, CSS and JS into a single `site/index.html`, embeds token logos from `data/logos.json`, refreshes the price snapshot from CoinGecko, applies the dusk palette, and copies the wallet bundle, `404.html`, `terms.html`, `privacy.html`, `og.jpg`, `CNAME`, the icons and the files in `pwa/` (manifest, service worker, robots.txt, sitemap) into `site/`.
+
+RPC endpoints per chain are in `rpcs` in the same `CONFIG` block. They are tried in order; a paid endpoint can go first.
 
 Set `HALCYON_THEME=pagi` to build with the original morning palette instead.
 
@@ -63,12 +70,16 @@ The Privy App ID lives in the `CONFIG` block of `build.py`. The App ID is public
 |---|---|
 | `index.html`, `main.js`, `style.css` | Landing page and the WebGL sea |
 | `docs.html`, `docs.css` | The docs, including About and Changelog |
-| `app-views.html`, `app.css`, `app.js` | The app: Perps, Swap, OTC, Borrow, Earn and Rewards |
+| `app-views.html`, `app.css` | The app's markup and styles |
+| `app/*.js` | The app's code, one file per page (`10-perps.js`, `15-spot.js`, `20-swap.js`, `31-borrow.js` … `40-portfolio.js`). `build.py` joins them in name order inside one closure: `00-core.js` opens it, `99-boot.js` closes it and holds the router |
 | `anim.js` | The little motion there is: section fade-ins, the line between pages, price ticks, the sky following local time |
 | `prices.js` | Live prices for the landing page |
 | `wallet/src/main.jsx` | `window.HWallet` (connect, switch chain, send) and `window.HL` (Hyperliquid client, trading key, orders) |
 | `wallet/src/defi.js` | `window.HAave` (Aave v3 and HyperLend reads and transactions, native coins through the gateway) and `window.HCow` (CoW quotes, orders, cancels) |
-| `wallet/src/privy.jsx` | Privy setup |
+| `wallet/src/rpc.js` | `window.HRpc`: RPC calls with fallback across endpoints, and the pre-signing simulation with readable revert reasons |
+| `wallet/src/privy.jsx` | Privy setup (loaded straight away in the app, and only when needed on the landing page) |
+| `pwa/` | Web app manifest, service worker, robots.txt and sitemap |
+| `tests/smoke.mjs` | Browser smoke test: every page, desktop and phone, no errors, no CSP violations, live data loads |
 | `terms.html`, `privacy.html`, `404.html` | Standalone pages, copied as they are |
 | `brand/` | Logo, mark, X header, profile picture and the social card (`og.jpg`) |
 | `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on every push to `main` |
@@ -87,21 +98,36 @@ HyperLend (HyperEVM, chain 999) is an Aave v3 fork, so the same code reads it: P
 
 OTC (CoW): orders are signed as EIP-712 `Order`s with `feeAmount` 0 and posted to `api.cow.fi`. The approval goes to the GPv2 vault relayer (checked with `GPv2Settlement.vaultRelayer()`) for what this order and the wallet's other open orders of that token need. Cancels are signed `OrderCancellations`.
 
+Spot orders use the same `order` action with asset id `10000 + pair index`, prices at 5 significant figures and at most `8 - szDecimals` decimals. Moving USDC between perps and spot (`usdClassTransfer`) is signed by the main wallet.
+
+Portfolio reads `clearinghouseState`, `spotClearinghouseState`, `userVaultEquities` and `frontendOpenOrders` from Hyperliquid, `getUserAccountData` from each lending pool, open orders from CoW, and native and USDC balances on each chain. History comes from `userFillsByTime`, `userFunding` and `userNonFundingLedgerUpdates`, which return oldest first in capped pages, so the client asks again from just after the newest row until a page comes back short.
+
+Before any transaction goes to the wallet, `HWallet.sendTx` runs `eth_estimateGas` on a public node. A revert stops it there, with the reason decoded where possible (`Error(string)`, Aave's numeric codes and its newer custom errors, OpenZeppelin ERC-20 errors). A node that is merely unreachable doesn't block anything; the wallet then estimates as usual.
+
 HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `claimRewards`, signed with the trading key. The suggested referral code is `HALCYON`, set in `referralCode` in the `CONFIG` block of `build.py`. A `?ref=` link overrides it.
 
 Deposits to Hyperliquid go through LI.FI, which treats Hyperliquid as chain `1337` and delivers USDC to the perps balance of the same address. The app asks for at least $10 (Hyperliquid loses deposits under 5 USDC) and follows the bridge with `/v1/status` like any cross-chain swap.
 
 The first time someone opens the app they are asked to confirm they are not in a restricted region and accept the Terms. That answer is kept in `localStorage` under `halcyon.ack.v1`.
 
+## Testing
+
+```bash
+cd tests && npm install && npx playwright install chromium && cd ..
+node tests/smoke.mjs
+```
+
+It serves `site/`, opens every page at desktop and phone size, and fails on a JavaScript error, a CSP violation, sideways scrolling on a phone, a missing file, or live prices that never arrive. GitHub Actions runs it on every push and only deploys if it passes.
+
 ## Deploying
 
-GitHub Pages builds from `.github/workflows/pages.yml`. In the repo settings, Pages → Source must be **GitHub Actions**, the custom domain is `enterhalcyon.markets`, and Enforce HTTPS is on.
+GitHub Pages builds from `.github/workflows/pages.yml`: a `test` job runs the smoke test, then `deploy` publishes `site/`. In the repo settings, Pages → Source must be **GitHub Actions**, the custom domain is `enterhalcyon.markets`, and Enforce HTTPS is on.
 
 DNS is at Spaceship: four `A` records for `@` pointing at `185.199.108.153`, `.109.153`, `.110.153` and `.111.153`, and a `CNAME` from `www` to `halcyon-markets.github.io`.
 
 ## Known gaps
 
-- Nobody has placed a real-money order, TWAP, deposit, withdrawal, swap, Aave or HyperLend loan, HLP deposit or CoW order through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
+- Nobody has placed a real-money order, spot trade, TWAP, deposit, withdrawal, swap, Aave or HyperLend loan, HLP deposit or CoW order through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
 - Public RPCs and CoinGecko's keyless API can rate-limit under load.
 - The Terms and Privacy pages are a plain-language starting point, not reviewed by a lawyer.
 - No revenue: there is no builder fee, integrator fee or referral code of Halcyon's own.

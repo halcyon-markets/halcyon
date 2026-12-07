@@ -119,6 +119,7 @@
       if (r.width < 2 || r.height < 2) return;
       var dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75);
       dpr = Math.max(.6, Math.min(dpr, Math.sqrt((coarse ? 9e5 : 2.1e6) / (r.width * r.height))));
+      dpr = Math.max(.45, dpr * (s.q || 1)); // lowered on devices that can't keep up
       var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       gl.viewport(0, 0, w, h);
@@ -140,7 +141,12 @@
     function tick(now) {
       s.raf = 0;
       if (!s.run) return;
-      if (now - s.last >= (coarse ? 30 : 14)) { s.last = now; cfg.step(s, now); draw(now); }
+      if (now - s.last >= (coarse ? 30 : 14)) {
+        // a weak GPU shows up as long gaps between frames: render fewer pixels rather than stutter
+        var gap = s.last ? now - s.last : 0;
+        if (gap && gap < 1000) { s.slow = (s.slow || 0) * .9 + (gap > (coarse ? 70 : 50) ? 1 : 0); if (s.slow > 6 && (s.q || 1) > .5) { s.q = (s.q || 1) * .75; s.slow = 0; size(); } }
+        s.last = now; cfg.step(s, now); draw(now);
+      }
       s.raf = requestAnimationFrame(tick);
     }
     var api = {

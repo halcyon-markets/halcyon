@@ -2,18 +2,18 @@
    Aave v3 (Arbitrum, Base) for lending and borrowing, CoW Protocol for OTC-style limit orders.
    Addresses come from bgd-labs/aave-address-book and were checked on-chain
    (PoolAddressesProvider.getPool, GPv2Settlement.vaultRelayer). */
-import { createPublicClient, http, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
+import { createPublicClient, http, fallback, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
+import { urls } from './rpc.js';
 import { arbitrum, base, mainnet } from 'viem/chains';
 
 // main.jsx sets window.HWallet; imports run first, so look it up on use
 const hw = () => window.HWallet;
 
-const RPC = { 42161: 'https://arb1.arbitrum.io/rpc', 8453: 'https://base-rpc.publicnode.com', 1: 'https://ethereum-rpc.publicnode.com', 999: 'https://rpc.hyperliquid.xyz/evm' };
-const hyperevm = { id: 999, name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: [RPC[999]] } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } };
+const hyperevm = { id: 999, name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: urls(999) } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } };
 const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet, 999: hyperevm };
 const clients = {};
 function pc(id) {
-  if (!clients[id]) clients[id] = createPublicClient({ chain: VCHAIN[id], transport: http(RPC[id]), batch: { multicall: true } });
+  if (!clients[id]) clients[id] = createPublicClient({ chain: VCHAIN[id], transport: fallback(urls(id).map((u) => http(u, { timeout: 8000, retryCount: 1 }))), batch: { multicall: true } });
   return clients[id];
 }
 
@@ -37,11 +37,11 @@ async function approveIfShort(chainId, token, spender, need) {
   const have = await pc(chainId).readContract({ address: token, abi: ERC20, functionName: 'allowance', args: [hw().address, spender] });
   if (have >= need) return;
   const h = await hw().sendTx({ chainId, to: token, data: encodeFunctionData({ abi: ERC20, functionName: 'approve', args: [spender, need] }) });
-  await hw().waitTx(h);
+  await hw().waitTx(h, chainId);
 }
 async function send(chainId, to, data, value) {
   const h = await hw().sendTx({ chainId, to, data, value });
-  await hw().waitTx(h);
+  await hw().waitTx(h, chainId);
   return h;
 }
 
@@ -128,6 +128,12 @@ window.HAave = {
     });
   },
   /* what one address has: per asset, plus the Pool's own health figures */
+  // the totals only, one call: for the portfolio page and the alerts
+  async summary(chainId, user) {
+    const c = AAVE[chainId];
+    const acc = await pc(chainId).readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getUserAccountData', args: [user] });
+    return { chainId, proto: c.proto, collateralUsd: Number(acc[0]) / 1e8, debtUsd: Number(acc[1]) / 1e8, availableUsd: Number(acc[2]) / 1e8, health: acc[1] === 0n ? Infinity : Number(acc[5]) / 1e18 };
+  },
   async account(chainId, user, mk) {
     const c = AAVE[chainId], p = pc(chainId);
     const [acc, rows, ucfg, eth] = await Promise.all([

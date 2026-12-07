@@ -2,7 +2,7 @@
 import re, os
 D = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(D, f)).read()
-css, dcss, js, acss, ajs, views = rd('style.css'), rd('docs.css'), rd('main.js'), rd('app.css'), rd('app.js') + '\n' + rd('anim.js'), rd('app-views.html')
+css, dcss, js, acss, ajs, views = rd('style.css'), rd('docs.css'), rd('main.js'), rd('app.css'), '\n'.join(rd('app/' + f) for f in sorted(os.listdir(os.path.join(D, 'app'))) if f.endswith('.js')) + '\n' + rd('anim.js'), rd('app-views.html')
 idx, docs = rd('index.html'), rd('docs.html')
 
 LOGO = re.search(r'<a class="logo" href="#top">(.*?)halcyon</a>', idx).group(1)
@@ -37,7 +37,7 @@ foot = idx[idx.index('<footer'):idx.index('</footer>') + 9]
 
 def fix(s):
     s = s.replace('href="docs.html"', 'href="#/docs"')
-    s = re.sub(r'href="app\.html#(perps|swap|otc|borrow|earn|rewards)"', r'href="#/app/\1"', s)
+    s = re.sub(r'href="app\.html#(perps|spot|swap|otc|borrow|earn|rewards|portfolio)"', r'href="#/app/\1"', s)
     s = re.sub(r'href="app\.html(#markets)?"', 'href="#/app/perps"', s)
     s = re.sub(r'<a href="#(perps|swap|otc|borrow|earn)"><h3>', r'<a href="#/app/\1"><h3>', s)   # hero strip "Open X"
     s = s.replace('href="index.html#', 'href="#').replace('href="index.html"', 'href="#top"')
@@ -62,6 +62,7 @@ router = r'''
     if(name==='home'&&h&&h.length>1&&h.indexOf('#/')!==0){var t=document.querySelector(h);if(t)setTimeout(function(){t.scrollIntoView()},0);}
   }
   window.addEventListener('hashchange',show);show();
+  if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   document.getElementById('upd').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   var links=[].slice.call(document.querySelectorAll('.toc a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
   links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(a.getAttribute('href'));window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})})});
@@ -84,7 +85,16 @@ window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   // Hyperliquid referral code suggested on the Rewards page; empty means none
   referralCode: 'HALCYON',
-  loginMethods: ['wallet', 'email']
+  loginMethods: ['wallet', 'email'],
+  // RPC endpoints per chain, tried in order; when one is slow or down the next is used.
+  // A paid endpoint (Alchemy, QuickNode, ...) can go first in each list.
+  rpcs: {
+    42161: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-one-rpc.publicnode.com', 'https://arbitrum.drpc.org', 'https://1rpc.io/arb'],
+    8453: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.drpc.org', 'https://1rpc.io/base'],
+    1: ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth'],
+    10: ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com', 'https://optimism.drpc.org', 'https://1rpc.io/op'],
+    999: ['https://rpc.hyperliquid.xyz/evm', 'https://rpc.hypurrscan.io', 'https://hyperliquid.drpc.org']
+  }
 };
 </script>'''
 head = head.replace('<link rel="stylesheet" href="style.css">', CONFIG + '\n<meta name="htitle" content="' + title + '">\n<style>\n' + css + '\n' + dcss + '\n' + acss + '\n' + extra + '\n' + lcss + '\n</style>')
@@ -104,6 +114,13 @@ shutil.copy(os.path.join(D, '404.html'), os.path.join(SITE, '404.html'))
 shutil.copy(os.path.join(D, 'brand', 'og.jpg'), os.path.join(SITE, 'og.jpg'))
 for f in ['terms.html', 'privacy.html']:
     shutil.copy(os.path.join(D, f), os.path.join(SITE, f))
+# installable app + crawlers
+import hashlib
+for f in ['manifest.webmanifest', 'robots.txt', 'sitemap.xml']:
+    shutil.copy(os.path.join(D, 'pwa', f), os.path.join(SITE, f))
+shutil.copytree(os.path.join(D, 'brand', 'icons'), os.path.join(SITE, 'icons'))
+ver = hashlib.sha1(out.encode() + rd('wallet/dist/wallet.js').encode()).hexdigest()[:10]
+open(os.path.join(SITE, 'sw.js'), 'w').write(rd('pwa/sw.js').replace('__VERSION__', ver))
 
 # ---------------- dusk variant ----------------
 h = out

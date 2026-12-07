@@ -1,6 +1,7 @@
 /* Halcyon wallet + Hyperliquid bridge.
    Exposes window.HWallet (connect via Privy, or an injected wallet when no Privy App ID is set)
    and window.HL (Hyperliquid info, websocket and signed trading through an approved agent key). */
+import './rpc.js';
 import { createWalletClient, custom } from 'viem';
 import { arbitrum, mainnet, base, optimism } from 'viem/chains';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -24,6 +25,8 @@ const W = {
   _emit() { listeners.forEach((fn) => { try { fn(W); } catch (e) { console.error(e); } }); },
   async connect() {
     if (W.mode === 'privy') {
+      await loadPrivy();
+      for (let i = 0; i < 100 && !(W.ready && W._login); i++) await new Promise((r) => setTimeout(r, 100));
       if (!W.ready || !W._login) throw new Error('Wallet is still loading, try again in a moment.');
       W._login();
       return;
@@ -62,13 +65,21 @@ const W = {
     if (tx.chainId) await W.switchChain(tx.chainId);
     const params = { from: W.address, to: tx.to, data: tx.data || '0x' };
     if (tx.value && BigInt(tx.value) > 0n) params.value = '0x' + BigInt(tx.value).toString(16);
+    // dry run first: a transaction that would revert is stopped here, before it costs gas
+    if (!tx.skipSim) {
+      const id = tx.chainId || (await W.chainId());
+      const est = await window.HRpc.simulate(id, params);
+      if (est && !tx.gasLimit) params.gas = '0x' + ((est * 125n) / 100n).toString(16);
+    }
     if (tx.gasLimit) params.gas = '0x' + BigInt(tx.gasLimit).toString(16);
     return await W.provider().request({ method: 'eth_sendTransaction', params: [params] });
   },
-  async waitTx(hash, rpc) {
-    // poll the wallet provider for the receipt
+  async waitTx(hash, chainId) {
+    // poll the wallet provider for the receipt; every few tries ask a public node too, in case the wallet's is stuck
+    if (!chainId) chainId = await W.chainId().catch(() => null);
     for (let i = 0; i < 180; i++) {
-      const r = await W.provider().request({ method: 'eth_getTransactionReceipt', params: [hash] }).catch(() => null);
+      let r = await W.provider().request({ method: 'eth_getTransactionReceipt', params: [hash] }).catch(() => null);
+      if (!r && chainId && i % 3 === 2) r = await window.HRpc.call(chainId, 'eth_getTransactionReceipt', [hash]).catch(() => null);
       if (r) { if (r.status === '0x0') throw new Error('Transaction reverted'); return r; }
       await new Promise((s) => setTimeout(s, 2000));
     }
@@ -86,7 +97,22 @@ if (!HAS_PRIVY && window.ethereum) {
   window.ethereum.on && window.ethereum.on('accountsChanged', (a) => { W.address = (a && a[0]) || null; W._provider = W.address ? window.ethereum : null; W._emit(); });
 }
 
-if (HAS_PRIVY) import('./privy.jsx').then((m) => m.mount(W, APP_ID, CFG)).catch((e) => { console.error('Privy failed to load', e); W.ready = false; W._emit(); });
+/* Privy is the heaviest part of the page. Load it at once in the app or when there is a session to restore;
+   on the landing page wait until someone heads for the app or asks to connect. */
+let privyP = null;
+function loadPrivy() {
+  if (!HAS_PRIVY) return Promise.resolve();
+  if (!privyP) privyP = import('./privy.jsx').then((m) => m.mount(W, APP_ID, CFG)).catch((e) => { console.error('Privy failed to load', e); privyP = null; W.ready = false; W._emit(); });
+  return privyP;
+}
+W.loadPrivy = loadPrivy;
+if (HAS_PRIVY) {
+  let session = false;
+  try { session = Object.keys(localStorage).some((k) => k.startsWith('privy:')); } catch (e) {}
+  const inApp = () => (location.hash || '').indexOf('#/app') === 0;
+  if (session || inApp()) loadPrivy();
+  else window.addEventListener('hashchange', function h() { if (inApp()) { window.removeEventListener('hashchange', h); loadPrivy(); } });
+}
 
 /* ------------------------------------------------------------------ Hyperliquid */
 const http = new HttpTransport();
@@ -120,6 +146,24 @@ function fmtPx(px, szDec) {
   s = Number(s.toFixed(maxDec));
   return s.toString();
 }
+// spot prices: 5 significant figures and at most (8 - szDecimals) decimals
+function fmtSpotPx(px, szDec) {
+  if (Number.isInteger(px)) return String(px);
+  return String(Number(Number(px.toPrecision(5)).toFixed(Math.max(0, 8 - szDec))));
+}
+let spotCache = null;
+async function spotMarkets() {
+  const [m, ctx] = await info.spotMetaAndAssetCtxs();
+  const tok = {}; m.tokens.forEach((t) => { tok[t.index] = t; });
+  const byCoin = {}; ctx.forEach((c) => { byCoin[c.coin] = c; });
+  spotCache = {};
+  return m.universe.map((u) => {
+    const b = tok[u.tokens[0]], q = tok[u.tokens[1]];
+    const r = { ...(byCoin[u.name] || {}), coin: u.name, a: 10000 + u.index, base: b.name, quote: q.name, szDecimals: b.szDecimals, canonical: u.isCanonical };
+    spotCache[u.name] = r; return r;
+  });
+}
+async function spotOf(coin) { if (!spotCache || !spotCache[coin]) await spotMarkets(); const x = spotCache[coin]; if (!x) throw new Error('Unknown spot market'); return x; }
 function fmtSz(sz, szDec) { const f = Math.pow(10, szDec); return (Math.floor(sz * f) / f).toFixed(szDec).replace(/\.?0+$/, '') || '0'; }
 
 const AGENT_KEY = (u) => 'halcyon.hl.agent.' + u.toLowerCase();
@@ -223,6 +267,40 @@ window.HL = {
     return ex.updateIsolatedMargin({ asset: x.a, isBuy, ntli: Math.round(usdDelta * 1e6) });
   },
   /* withdrawals need the main wallet: the trading key can't move funds */
+  /* spot: same order API, asset id 10000 + pair index */
+  spotMarkets,
+  async spotOrder(o) { // { coin, isBuy, size (base units), price?, type: 'market'|'limit', postOnly? }
+    const x = await spotOf(o.coin), ex = await agentExchange();
+    let px = o.price;
+    if (o.type === 'market') { const mid = parseFloat((await info.allMids())[o.coin]); if (!mid) throw new Error('No price for this market right now.'); px = mid * (o.isBuy ? 1.02 : 0.98); }
+    const sz = fmtSz(o.size, x.szDecimals);
+    if (parseFloat(sz) <= 0) throw new Error('Size is below the minimum step for ' + x.base);
+    const tif = o.type === 'market' ? 'FrontendMarket' : o.postOnly ? 'Alo' : 'Gtc';
+    return orderErr(await ex.order({ orders: [{ a: x.a, b: o.isBuy, p: fmtSpotPx(px, x.szDecimals), s: sz, r: false, t: { limit: { tif } } }], grouping: 'na' }));
+  },
+  async spotCancel(coin, oid) { const x = await spotOf(coin), ex = await agentExchange(); return ex.cancel({ cancels: [{ a: x.a, o: oid }] }); },
+  /* moving USDC between the perps and spot balances needs the main wallet, like withdrawals */
+  async usdClassTransfer(amount, toPerp) {
+    if (!W.address) throw new Error('Connect a wallet first.');
+    const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
+    return userEx.usdClassTransfer({ amount: String(amount), toPerp });
+  },
+  /* history for the portfolio page. Hyperliquid returns these oldest first and caps each page,
+     so ask again from just after the newest row until a page comes back short. */
+  async history(kind, user, startTime) {
+    const fn = { fills: (a) => info.userFillsByTime({ user, startTime: a }), funding: (a) => info.userFunding({ user, startTime: a }), ledger: (a) => info.userNonFundingLedgerUpdates({ user, startTime: a }) }[kind];
+    let out = [], start = startTime;
+    for (let i = 0; i < 25; i++) {
+      const page = (await fn(start)) || [];
+      out = out.concat(page);
+      if (page.length < 500) break;
+      start = Math.max(...page.map((x) => x.time)) + 1;
+    }
+    const seen = new Set();
+    return out.filter((x) => { const k = (x.hash || '') + x.time + (x.tid || '') + (x.coin || '') + JSON.stringify(x.delta || ''); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.time - a.time);
+  },
+  async spotState(user) { return info.spotClearinghouseState({ user }); },
+  async vaultEquities(user) { return info.userVaultEquities({ user }); },
   async withdraw(amount) {
     if (!W.address) throw new Error('Connect a wallet first.');
     const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });

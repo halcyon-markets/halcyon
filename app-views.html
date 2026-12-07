@@ -2,7 +2,7 @@
 <header class="app-top">
   <a class="logo" href="#top">__LOGO__<span class="lt">halcyon</span></a>
   <nav class="app-tabs" aria-label="App">
-    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a>
+    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/spot" data-p="spot">Spot</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a><a href="#/app/portfolio" data-p="portfolio">Portfolio</a>
   </nav>
   <div class="app-right"><span class="net live" title="Perps trade on Hyperliquid mainnet"><i></i>Hyperliquid · Mainnet</span>
     <div class="dd wdd"><button class="wallet" id="walletBtn">Connect wallet</button>
@@ -100,10 +100,10 @@
   <div class="blk">
     <h2>How an order reaches the book.</h2><p class="lead">We only draw the screen. Your margin stays in your Hyperliquid account the whole time.</p>
     <div class="steps">
-      <div><h4>Connect</h4><p>Sign in with Privy: an existing wallet, or email with an embedded wallet. Deposit USDC to Hyperliquid once.</p></div>
-      <div><h4>Enable trading</h4><p>One signature approves a trading key that lives only in this browser. It can place and cancel orders, never withdraw.</p></div>
-      <div><h4>Trade</h4><p>Market, limit and stop orders with optional take profit and stop loss, sent straight to the Hyperliquid order book.</p></div>
-      <div><h4>Settle</h4><p>Positions, PnL and fills update live from Hyperliquid. Withdraw any time from your Hyperliquid account.</p></div>
+      <div><h3>Connect</h3><p>Sign in with Privy: an existing wallet, or email with an embedded wallet. Deposit USDC to Hyperliquid once.</p></div>
+      <div><h3>Enable trading</h3><p>One signature approves a trading key that lives only in this browser. It can place and cancel orders, never withdraw.</p></div>
+      <div><h3>Trade</h3><p>Market, limit and stop orders with optional take profit and stop loss, sent straight to the Hyperliquid order book.</p></div>
+      <div><h3>Settle</h3><p>Positions, PnL and fills update live from Hyperliquid. Withdraw any time from your Hyperliquid account.</p></div>
     </div>
   </div>
 
@@ -124,6 +124,64 @@
   </div>
   <div class="blk note2"><b>Risk</b><span>Leverage magnifies gains and losses. A position is liquidated if its margin falls below the maintenance requirement. Orders on this page are real and execute on Hyperliquid mainnet.</span></div>
 </section>
+
+<!-- ================= SPOT ================= -->
+<section class="app-page" id="pg-spot">
+  <div class="mbar">
+    <div class="dd">
+      <button class="pairbtn" id="spPairBtn"><span id="spPairIc"></span><span id="spPairNm">HYPE/USDC</span><span class="cv">▼</span></button>
+      <div class="ddl" id="spList"><input class="srch" id="spSearch" placeholder="Search spot markets" aria-label="Search spot markets"><table class="t" id="spTbl"></table></div>
+    </div>
+    <span class="bigpx num" id="spPx">—</span>
+    <div class="st"><span>24h change</span><b id="spCh">—</b></div>
+    <div class="st"><span>24h volume</span><b id="spVol">—</b></div>
+    <div class="st"><span>Market cap</span><b id="spCap">—</b></div>
+    <div class="st"><span>Venue</span><b>Hyperliquid spot</b></div>
+  </div>
+
+  <div class="tgrid">
+    <div class="pn">
+      <div class="hd" style="margin-bottom:10px">
+        <div class="tabs2 sm" id="spTf"><button data-tf="15m">15m</button><button data-tf="1h" class="on">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1D</button></div>
+        <small class="q">Last price, from Hyperliquid</small>
+      </div>
+      <div class="ch" id="spChart" style="height:440px"><div class="tip"></div></div>
+    </div>
+    <div class="pn ob2">
+      <div class="hd" style="margin-bottom:10px"><h3 style="font-size:15px">Order book</h3></div>
+      <div class="hdr"><span>Price</span><span>Size</span><span>Total</span></div>
+      <div id="spAsks"></div>
+      <div class="spread"><b id="spMid" class="num">—</b><small id="spSprd">Spread —</small></div>
+      <div id="spBids"></div>
+    </div>
+    <div class="pn tk2 tkp">
+      <div class="two" id="spSide"><button class="sd l on" data-sd="buy">Buy</button><button class="sd s" data-sd="sell">Sell</button></div>
+      <div class="tabs2 sm" id="spOt" style="margin:12px 0"><button class="on" data-o="market">Market</button><button data-o="limit">Limit</button></div>
+      <label class="inp s" id="spLimWrap" style="display:none;margin-bottom:8px"><span class="lb"><span>Limit price</span><span class="lnk" id="spUseMid">Mid</span></span><span class="rw"><input id="spLim" inputmode="decimal"><span class="sx" id="spPxU">USDC</span></span></label>
+      <label class="inp s"><span class="lb"><span>Amount</span><span>Available <span id="spAvail" class="num">—</span></span></span><span class="rw"><input id="spSz" placeholder="0" inputmode="decimal"><span class="sx" id="spSzU">HYPE</span></span></label>
+      <input type="range" id="spPct" min="0" max="100" value="0" style="margin-top:14px" aria-label="Share of available balance">
+      <div class="mk-ticks"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <button class="btn green" id="spGo" style="margin:14px 0 12px;height:50px">Connect wallet</button>
+      <div class="kv2">
+        <div class="r"><span>Total</span><b class="num" id="spTotal">—</b></div>
+        <div class="r"><span>Est. fee (Hyperliquid)</span><b class="num" id="spFee">—</b></div>
+      </div>
+      <div class="acct pn flat" style="padding:14px;margin-top:12px">
+        <div class="acct-hd"><b>Spot balance</b><span class="acct-a"><button class="lnk" id="spMove" type="button">Move USDC</button></span></div>
+        <p class="hint" style="margin-top:6px">Spot has its own USDC on Hyperliquid, separate from perps margin. Move it across for free.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn" style="margin-top:14px">
+    <div class="ptabs" id="spTabs"><button class="on" data-t="bal">Balances<i id="spCBal">0</i></button><button data-t="ord">Open orders<i id="spCOrd">0</i></button></div>
+    <div class="tw" id="spBody"></div>
+  </div>
+
+  <div class="blk"><h2>Questions.</h2>
+    <div class="acc"><details open><summary>Where do the tokens live?</summary><p>In your Hyperliquid spot account, at your wallet&#39;s address. Hyperliquid holds and settles them, the same as on its own app. Halcyon only sends the orders you sign.</p></details><details><summary>Why is the order signed without a wallet pop-up?</summary><p>Orders use the same trading key as perps. It can place and cancel orders but can&#39;t withdraw or move funds; moving USDC between perps and spot asks your wallet every time.</p></details><details><summary>What does it cost?</summary><p>Hyperliquid&#39;s spot fee: 0.07% taker and 0.04% maker at the base tier. Halcyon adds nothing.</p></details></div></div>
+</section>
+
 
 <!-- ================= SWAP ================= -->
 <section class="app-page" id="pg-swap">
@@ -165,7 +223,7 @@
     <div class="pn tw"><table class="t" id="recentSw"></table></div></div>
 
   <div class="blk"><h2>How a swap works.</h2><p class="lead">One pool rarely has the best price at size, which is the whole reason routing exists.</p>
-    <div class="steps"><div><h4>Quote everywhere</h4><p>DEXs and aggregators with liquidity for the pair are priced at your exact size, refreshed every 20 seconds.</p></div><div><h4>Approve once</h4><p>The first time you sell a token, your wallet asks to approve exactly the amount you swap. Nothing more.</p></div><div><h4>Protect the fill</h4><p>Minimum received is enforced on-chain. If the market moves too far, it reverts.</p></div><div><h4>Settle on-chain</h4><p>Tokens go from your wallet to the route contract and back to your wallet in one transaction.</p></div></div></div>
+    <div class="steps"><div><h3>Quote everywhere</h3><p>DEXs and aggregators with liquidity for the pair are priced at your exact size, refreshed every 20 seconds.</p></div><div><h3>Approve once</h3><p>The first time you sell a token, your wallet asks to approve exactly the amount you swap. Nothing more.</p></div><div><h3>Protect the fill</h3><p>Minimum received is enforced on-chain. If the market moves too far, it reverts.</p></div><div><h3>Settle on-chain</h3><p>Tokens go from your wallet to the route contract and back to your wallet in one transaction.</p></div></div></div>
 
   <div class="blk"><h2>Questions.</h2>
     <div class="acc">
@@ -279,6 +337,46 @@
   <div class="blk"><h2>Where the yield comes from.</h2>
     <div class="acc"><details open><summary>HLP</summary><p>HLP quotes prices on Hyperliquid, takes over positions that get liquidated, and collects part of the trading fees. When that goes well depositors earn; when the market runs over it, they lose. The APR shown is what it did recently, not what it will do.</p></details><details><summary>Aave</summary><p>Interest. Borrowers pay it, lenders receive it, and the rate rises as more of the pool is lent out. If a borrower's collateral crashes faster than it can be sold, lenders can take a loss, which is the main risk.</p></details><details><summary>Why the 4-day lock on HLP?</summary><p>It is Hyperliquid's rule for HLP deposits, so depositors can't jump in and out around big events. Your deposit keeps earning or losing while it is locked.</p></details><details><summary>Does Halcyon take a cut?</summary><p>No. You deal with Hyperliquid and Aave directly, and see the same balances on their own sites.</p></details></div></div>
 </section>
+<!-- ================= PORTFOLIO ================= -->
+<section class="app-page" id="pg-portfolio">
+  <div class="ph"><div><div class="eyebrow">Portfolio</div><h1>Everything in one place.</h1><p>What this address holds on Hyperliquid, Aave, HyperLend, CoW Protocol and five chains, read live from each of them. Read-only: nothing here asks for a signature.</p></div>
+    <div class="kpis"><div class="kpi"><span>Net worth</span><b id="pfTotK">—</b><small class="q">everything below, minus debt</small></div><div class="kpi"><span>Hyperliquid</span><b id="pfHlK">—</b><small class="q">perps, spot, vaults</small></div><div class="kpi"><span>Lending, net</span><b id="pfLnK">—</b><small class="q">collateral minus debt</small></div><div class="kpi"><span>Wallets</span><b id="pfWlK">—</b><small class="q">ETH, HYPE, USDC</small></div></div></div>
+
+  <div class="pn pfalloc">
+    <div class="hd"><div><h3>Where it sits</h3><small id="pfAt"></small></div><button class="sbtn" id="pfRefresh">Refresh</button></div>
+    <div class="pfbar" id="pfBar"></div>
+    <div class="pfleg" id="pfLeg"></div>
+  </div>
+
+  <div class="g g2 pfg">
+    <div class="pn"><div class="hd"><div><h3>Perps positions</h3><small>Hyperliquid</small></div><a class="sbtn" href="#/app/perps">Trade</a></div><div class="tw" id="pfPos"></div></div>
+    <div class="pn"><div class="hd"><div><h3>Loans</h3><small>Aave v3 and HyperLend</small></div><a class="sbtn" href="#/app/borrow">Manage</a></div><div class="tw" id="pfLoans"></div></div>
+    <div class="pn"><div class="hd"><div><h3>On Hyperliquid</h3><small>Perps account, spot tokens, vaults</small></div><a class="sbtn" href="#/app/spot">Spot</a></div><div class="tw" id="pfHl"></div></div>
+    <div class="pn"><div class="hd"><div><h3>In your wallet</h3><small>Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><a class="sbtn" href="#/app/swap">Swap</a></div><div class="tw" id="pfWal"></div></div>
+  </div>
+
+  <div class="g g2 pfg">
+    <div class="pn"><div class="hd"><div><h3>Open orders</h3><small>Perps, spot and OTC</small></div></div><div class="tw" id="pfOrd"></div></div>
+    <div class="pn">
+      <div class="hd"><div><h3>Alerts</h3><small id="alLast">Checked every minute while Halcyon is open</small></div><button class="sw" id="alOn" aria-label="Risk alerts" aria-pressed="false"></button></div>
+      <div class="g g2" style="margin-top:6px">
+        <label class="inp s"><span class="lb">Health factor below</span><span class="rw"><input id="alHf" inputmode="decimal" value="1.3"></span></label>
+        <label class="inp s"><span class="lb">Perps within</span><span class="rw"><input id="alLiq" inputmode="decimal" value="10"><span class="sx">% of liquidation</span></span></label>
+      </div>
+      <p class="hint" id="alPerm"></p>
+      <p class="hint">Alerts run in your browser and stop when every Halcyon tab is closed. They don&#39;t replace watching your positions.</p>
+    </div>
+  </div>
+
+  <div class="blk"><h2>History.</h2><p class="lead">Your Hyperliquid trades, funding and transfers, straight from Hyperliquid. Download them as CSV for your records or your tax software.</p>
+    <div class="pn">
+      <div class="hd pfhh"><div class="tabs2 sm" id="pfHk"><button class="on" data-k="fills">Trades</button><button data-k="funding">Funding</button><button data-k="ledger">Deposits &amp; transfers</button></div>
+        <div class="pfhr"><div class="tabs2 sm" id="pfHr"><button data-r="7">7 days</button><button class="on" data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="365">1 year</button></div><small class="q" id="pfHistN"></small><button class="sbtn" id="pfCsv" disabled>Download CSV</button></div></div>
+      <div class="tw" id="pfHist"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= REWARDS ================= -->
 <section class="app-page" id="pg-rewards">
   <div class="ph"><div><div class="eyebrow">Rewards</div><h1>Pay less, or earn from friends.</h1><p>These are Hyperliquid's own referral rewards, run from your account. Use a code and your trading fees drop 4% for your first $25M of volume. Share yours and you get 10% of the fees the people you bring in pay, less their discount, for their first $1B.</p></div>
