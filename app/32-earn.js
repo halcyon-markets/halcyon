@@ -9,7 +9,7 @@
     erRender(); erChart();
   }
   async function eaLoad() {
-    try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return x.s === 'USDC'; })[0]; } catch (e) { console.warn(e); }
+    try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0]; } catch (e) { console.warn(e); }
     var a = me();
     if (a && E.mk) { try { E.acc = (await HAave.account(E.chain, a, [E.mk])).rows[0]; } catch (e) {} } else E.acc = null;
     erRender();
@@ -65,6 +65,7 @@
     eb.textContent = E.busy ? E.busy : ebad || (sup ? 'Supply ' : 'Withdraw ') + (E.max ? 'all' : fmt(ev, 2)) + ' USDC';
   }
   function initEarn() {
+    elyLend();
     tabs($('#hlAct'), function (b) { E.hact = b.dataset.a; $('#hlAmt').value = ''; erRender(); });
     tabs($('#eaAct'), function (b) { E.act = b.dataset.a; E.max = false; $('#eaAmt').value = ''; erRender(); });
     tabs($('#eaChains'), function (b) { E.chain = +b.dataset.c; E.mk = null; E.acc = null; erRender(); eaLoad(); });

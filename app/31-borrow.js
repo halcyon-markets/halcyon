@@ -5,7 +5,7 @@
   function bwRow(s) { return B.acc ? B.acc.rows.filter(function (r) { return r.s === s; })[0] : null; }
   async function bwLoad() {
     B.mk = null; B.acc = null; bwRender();
-    try { B.mk = await HAave.markets(B.chain); } catch (e) { console.warn(e); toast('Couldn\'t read Aave on ' + CNAME[B.chain] + '. Retrying…'); setTimeout(bwLoad, 6000); return; }
+    try { B.mk = await HAave.markets(B.chain); if (B.mk.length && !bwM()) B.asset = B.mk[0].s; } catch (e) { console.warn(e); toast('Couldn\'t read Aave on ' + CNAME[B.chain] + '. Retrying…'); setTimeout(bwLoad, 6000); return; }
     bwRender(); bwUser();
   }
   async function bwUser() {
@@ -16,7 +16,7 @@
   // what the amount box can hold for the current action, in token units
   function bwLimit() {
     var m = bwM(), r = m && bwRow(m.s); if (!m || !r) return null;
-    var gas = m.native ? (B.chain === 999 ? 5n * 10n ** 16n : 2n * 10n ** 15n) : 0n; // leave some for gas
+    var gas = m.native ? (B.chain === 999 || B.chain === 99901 ? 5n * 10n ** 16n : 2n * 10n ** 15n) : 0n; // leave some for gas
     if (B.act === 'supply') return r.wallet > gas ? r.wallet - gas : 0n;
     if (B.act === 'withdraw') return r.supplied;
     if (B.act === 'repay') { var w = r.wallet > gas ? r.wallet - gas : 0n; return w < r.borrowed ? w : r.borrowed; }
@@ -33,7 +33,7 @@
   }
   function bwAfter(m, v) { return hfAfter(B.acc, m, B.act, v); }
   function bwRender() {
-    var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
+    var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0];
     var proto = window.HAave ? HAave.chains[B.chain].proto : 'Aave v3'; $('#bwProtoK').textContent = proto; $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = proto + ' · ' + CNAME[B.chain];
     $('#bwUsdcK').textContent = usdc ? usdc.borrowApy.toFixed(2) + '%' : '—';
     $('#bwHfK').textContent = a ? hfText(a.health) : '—'; $('#bwHfK').className = a ? hfCls(a.health) : '';
@@ -100,6 +100,15 @@
       $('#bwAmt').value = ''; B.max = false;
     }, label, function () { bwLoad(); });
   }
+  // HyperLend on Elysium has a pool but no markets yet: its tabs appear once it lists some
+  function elyLend() {
+    if (!window.HAave || elyLend.done) return; elyLend.done = 1;
+    HAave.markets(99901).then(function (mk) {
+      if (!mk.length) return;
+      var b = $('#bwChains [data-c="99901"]'); if (b) b.hidden = false;
+      if (mk.some(function (x) { return /^USDCe?$/.test(x.s); })) { var e = $('#eaChains [data-c="99901"]'); if (e) e.hidden = false; }
+    }).catch(function (e) { console.warn(e); });
+  }
   function bwPick() {
     if (!B.mk) return;
     var list = B.act === 'borrow' ? B.mk.filter(function (x) { return x.canBorrow; }) : B.mk;
@@ -110,7 +119,8 @@
     b.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (!t) return; B.asset = t.dataset.a; B.max = false; $('#bwAmt').value = ''; closeModal(); bwRender(); });
   }
   function initBorrow() {
-    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = B.chain === 999 ? 'HYPE' : 'ETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
+    elyLend();
+    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = B.chain === 999 ? 'HYPE' : B.chain === 99901 ? '' : 'ETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
     tabs($('#bwAct'), function (b) {
       B.act = b.dataset.a; B.max = false; $('#bwAmt').value = '';
       if (B.act === 'borrow' || B.act === 'repay') { var r = B.acc && B.acc.rows.filter(function (x) { return x.borrowed > 0n; })[0]; B.asset = B.act === 'repay' && r ? r.s : 'USDC'; }

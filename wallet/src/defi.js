@@ -5,13 +5,14 @@
 import { createPublicClient, http, fallback, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
 import { urls } from './rpc.js';
 import { clean } from './clean.js';
+import { elysium } from './chains.js';
 import { arbitrum, base, mainnet } from 'viem/chains';
 
 // main.jsx sets window.HWallet; imports run first, so look it up on use
 const hw = () => window.HWallet;
 
 const hyperevm = { id: 999, name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: urls(999) } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } };
-const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet, 999: hyperevm };
+const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet, 999: hyperevm, 99901: elysium };
 const clients = {};
 function pc(id) {
   if (!clients[id]) clients[id] = createPublicClient({ chain: VCHAIN[id], transport: fallback(urls(id).map((u) => http(u, { timeout: 8000, retryCount: 1 }))), batch: { multicall: true } });
@@ -56,6 +57,7 @@ const POOL_ABI = parseAbi([
   'function repay(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf) returns (uint256)',
   'function setUserUseReserveAsCollateral(address asset, bool useAsCollateral)',
   'function getUserConfiguration(address user) view returns ((uint256 data))',
+  'function getReservesList() view returns (address[])',
 ]);
 const ORACLE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 
@@ -102,7 +104,29 @@ const AAVE = {
       { s: 'USDe', a: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', d: 18 },
     ],
   },
+  /* HyperLend on Elysium. The pool is deployed but has no reserves yet, so the asset list is read
+     from the pool itself (getReservesList, then each token's symbol and decimals): markets show up
+     here as soon as HyperLend lists them. Plain ERC-20s only; no native HYPE gateway is used. */
+  99901: {
+    name: 'Elysium', proto: 'HyperLend', hl: 'elysium', pool: '0xdd254b2EBabd203684F04F085cA147A038BCB025', oracle: '0xF6A149B4D9e120BDD21E20d2Cb42185c1A6C531F',
+    assets: [], dyn: true,
+  },
 };
+/* fill c.assets from the pool for chains marked dyn, at most once every 10 minutes */
+async function ensureAssets(chainId) {
+  const c = AAVE[chainId]; if (!c || !c.dyn) return c;
+  if (c.at && Date.now() - c.at < 600000) return c;
+  const p = pc(chainId);
+  const list = await p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getReservesList' });
+  const meta = await Promise.all(list.map((a) => Promise.all([
+    p.readContract({ address: a, abi: TOK_META, functionName: 'symbol' }),
+    p.readContract({ address: a, abi: TOK_META, functionName: 'decimals' }),
+  ])));
+  c.assets = list.map((a, i) => ({ s: clean(String(meta[i][0])).replace(/[^A-Za-z0-9.\-]/g, '').slice(0, 16) || a.slice(0, 8), a, d: Number(meta[i][1]) }));
+  c.at = Date.now();
+  return c;
+}
+Object.keys(AAVE).forEach((k) => { AAVE[k].id = +k; });
 const SECS = 31536000;
 const apy = (ray) => { const apr = Number(ray) / 1e27; return (Math.pow(1 + apr / SECS, SECS) - 1) * 100; };
 const bit = (cfg, n) => ((cfg >> BigInt(n)) & 1n) === 1n;
@@ -112,14 +136,14 @@ const units = (v, d) => Number(v) / Math.pow(10, d);
    decimals and symbols come from our asset list, or from the token contract for anything else */
 const TOK_META = parseAbi(['function decimals() view returns (uint8)', 'function symbol() view returns (string)']);
 async function hyperlendHistory(c, user, since) {
-  const r = await fetch('https://api.hyperlend.finance/data/user/transactionHistory?chain=hyperEvm&address=' + user + '&limit=1000&skip=0');
+  const r = await fetch('https://api.hyperlend.finance/data/user/transactionHistory?chain=' + (c.hl || 'hyperEvm') + '&address=' + user + '&limit=1000&skip=0');
   if (!r.ok) throw new Error('HyperLend API ' + r.status);
   const j = clean(await r.json()), rows = (j && j.data) || [];
   const known = {}; c.assets.forEach((x) => { if (!x.native) known[x.a.toLowerCase()] = { s: x.weth ? 'HYPE' : x.s, d: x.d }; });
   const meta = async (a) => {
     a = String(a || '').toLowerCase(); if (known[a]) return known[a];
     if (!/^0x[0-9a-f]{40}$/.test(a)) return { s: '?', d: 18 };
-    try { const p = pc(999); const [d, s] = await Promise.all([p.readContract({ address: a, abi: TOK_META, functionName: 'decimals' }), p.readContract({ address: a, abi: TOK_META, functionName: 'symbol' })]); known[a] = { s: clean(String(s)).slice(0, 20), d: Number(d) }; }
+    try { const p = pc(c.id); const [d, s] = await Promise.all([p.readContract({ address: a, abi: TOK_META, functionName: 'decimals' }), p.readContract({ address: a, abi: TOK_META, functionName: 'symbol' })]); known[a] = { s: clean(String(s)).slice(0, 20), d: Number(d) }; }
     catch (e) { known[a] = { s: a.slice(0, 6) + '…' + a.slice(-4), d: 18 }; }
     return known[a];
   };
@@ -138,7 +162,8 @@ window.HAave = {
   chains: AAVE,
   /* rates, sizes, prices and risk parameters, straight from the Pool */
   async markets(chainId) {
-    const c = AAVE[chainId], p = pc(chainId);
+    const c = await ensureAssets(chainId), p = pc(chainId);
+    if (!c.assets.length) return [];
     const rd = await Promise.all(c.assets.map((x) => p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getReserveData', args: [x.a] })));
     const px = await Promise.all(c.assets.map((x) => p.readContract({ address: c.oracle, abi: ORACLE_ABI, functionName: 'getAssetPrice', args: [x.a] })));
     const sup = await Promise.all(rd.map((r) => p.readContract({ address: r.aTokenAddress, abi: ERC20, functionName: 'totalSupply' })));
@@ -159,7 +184,7 @@ window.HAave = {
   /* the account's own history, from Aave's public API (Aave v3 markets only; HyperLend has no such index) */
   async history(chainId, user, since) {
     const c = AAVE[chainId]; if (!c) return [];
-    if (c.proto === 'HyperLend') return hyperlendHistory(c, user, since);
+    if (c.proto === 'HyperLend') { await ensureAssets(chainId); return hyperlendHistory(c, user, since); }
     const pick = '{ amount { amount { value } usd } reserve { underlyingToken { symbol } } txHash timestamp }';
     const q = 'query H($r: UserTransactionHistoryRequest!){ userTransactionHistory(request:$r){ items { __typename' +
       ' ... on UserSupplyTransaction ' + pick + ' ... on UserWithdrawTransaction ' + pick + ' ... on UserBorrowTransaction ' + pick + ' ... on UserRepayTransaction ' + pick +

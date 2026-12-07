@@ -4,7 +4,7 @@
      ===================================================================== */
   var PF = { d: null, at: 0, busy: false, hk: 'fills', hr: 30, hist: {}, hbusy: false };
   var PF_USDC = { 99901: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', 42161: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', 8453: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 1: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 10: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', 999: '0xb88339CB7199b77E23DB6E890353E22632Ba630f' };
-  var PF_LOANS = [42161, 8453, 999], PF_COW = [42161, 8453, 1];
+  var PF_LOANS = [42161, 8453, 999, 99901], PF_COW = [42161, 8453, 1];
   var HLP_ADDR = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
   function settle(p) { return p.then(function (v) { return { ok: 1, v: v }; }, function (e) { return { ok: 0, e: e }; }); }
 
@@ -123,7 +123,7 @@
     row: function (x) { return [x.time, x.route, x.sent, x.st, x.got, x.rt, x.usd, x.status, x.via, x.hash]; } };
   HK.lending = { cols: ['Time', 'Protocol', 'Chain', 'Action', 'Asset', 'Amount', 'Value (USD)', 'Tx hash'],
     load: async function (a, since) {
-      var r = await Promise.all([42161, 8453, 999].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
+      var r = await Promise.all([42161, 8453, 999, 99901].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
       return [].concat.apply([], r).sort(function (x, y) { return y.time - x.time; });
     },
     row: function (x) { return [x.time, x.proto, x.chain, x.action, x.asset, x.amount, x.usd, x.hash]; } };

@@ -1191,11 +1191,11 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>Managing a position</h3><p><b>TP/SL</b> on an open position sets a take profit and stop loss that close the whole position, even if you add to it later. Resting limit orders can be edited in place from the Open orders tab. When an order fills you get a message in the corner, and a system notification if the tab is in the background and you allowed them.</p>
 <h3>Withdrawing</h3><p><b>Withdraw</b> in the account panel sends USDC from Hyperliquid to the same address on Arbitrum. Your wallet signs it, not the trading key. Hyperliquid charges $1 and it usually lands within a few minutes.</p>
 <h3>Keyboard</h3><table><tr><th>Key</th><th>Does</th></tr><tr><td><code>B</code> / <code>S</code></td><td>Long / short</td></tr><tr><td><code>M</code> / <code>L</code> / <code>T</code></td><td>Market / limit / stop</td></tr><tr><td><code>/</code></td><td>Jump to the size field</td></tr><tr><td><code>Esc</code></td><td>Leave the field you are in</td></tr></table>
-<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div><p>The menu next to <b>Order book</b> groups prices into bigger steps, the same way as in Spot.</p></section><section id="d-spot" class="rv"><h2>Spot.</h2><p>Hyperliquid&#39;s spot order book: HYPE, the bridged U-tokens and everything else listed there, against USDC. Same exchange and same trading key as perps, but no leverage and nothing to liquidate.</p>
+<div class="callout"><b>On shared computers.</b> The trading key sits in the browser's storage. Use <i>Forget trading key</i> in the wallet menu before you walk away.</div><p>The menu next to <b>Order book</b> groups prices into bigger steps, the same way as in Spot.</p><p><b>Deposit</b> moves USDC into your perps balance from Arbitrum, Base, Ethereum, Optimism, HyperEVM or Elysium (USDCe there), through LI.FI, to the same address. From HyperEVM it uses Hyperliquid&#39;s own transfer and has no bridge fee. The minimum is $10, because Hyperliquid loses deposits under 5 USDC.</p></section><section id="d-spot" class="rv"><h2>Spot.</h2><p>Hyperliquid&#39;s spot order book: HYPE, the bridged U-tokens and everything else listed there, against USDC. Same exchange and same trading key as perps, but no leverage and nothing to liquidate.</p>
 <ol><li>Spot keeps its own USDC, separate from perps margin. <b>Move USDC</b> under the ticket moves it across, for free. Your wallet signs that, because the trading key can&#39;t move funds.</li><li>Pick a market, buy or sell, market or limit, and an amount. Click a price in the book to use it as your limit.</li><li>Balances and open orders sit under the chart. Cancel from there.</li></ol>
 <p>The minimum order is 10 USDC. Hyperliquid charges 0.07% taker and 0.04% maker at the base tier.</p><p>The chart is in candles, with open, high, low and close on hover. The menu above the order book groups prices into bigger steps, which makes thin books easier to read.</p><h3>Sub-accounts</h3><p>The <b>Account</b> button in the Perps account box and under the Spot ticket picks which Hyperliquid account you trade: the main one, or one of its sub-accounts. Each sub-account has its own margin, positions and spot balances, so a loss in one can&#39;t liquidate another. The same window creates a sub-account and moves USDC between it and the main account, free and signed by your trading key. Hyperliquid only allows sub-accounts after $100k of trading volume, and withdrawals to your wallet always go from the main account.</p></section><section id="d-swap" class="rv"><h2>Swap.</h2><p>When you type an amount, we ask LI.FI for every route it can find on that chain and list the best few. LI.FI does the searching; we just show you the result and hand the transaction to your wallet.</p>
 <ol><li>Pick a chain, two tokens and an amount.</li><li>The first time you sell a token, your wallet asks you to approve it. We ask for the exact amount you are swapping, never an unlimited approval.</li><li>Sign the swap. Quotes refresh every 20 seconds and expire after 25, so you never sign a stale price.</li></ol>
-<h3>Across chains</h3><p>Click the chain name next to <b>You receive on</b> to get the tokens on a different chain. LI.FI picks a bridge, the route shows roughly how long it takes, and you sign one transaction on the chain you are selling from. The history table follows the bridge until the tokens arrive. If a bridge can't finish, it can refund you on the source chain or pay out a different token; the status column says which.</p></section><section id="d-elysium" class="rv"><h2>Elysium.</h2><p>Elysium is an EVM chain built by Kinetiq. Like HyperEVM it pays gas in HYPE, and its chain ID is 99901. Halcyon treats it like the other five chains: swaps to, from and on Elysium are routed by LI.FI, its HYPE and USDCe show up in Portfolio, and every transaction is simulated and priced before you sign.</p><dl><dt>Getting there</dt><dd>Pick Elysium as <b>You receive on</b> in Swap, or use Kinetiq&#39;s own bridge at <a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">elysium.kinetiq.xyz/bridge</a>. Keep a little HYPE on Elysium for gas.</dd><dt>Your wallet</dt><dd>If your wallet doesn&#39;t know Elysium yet, Halcyon asks it to add the network (RPC <code>rpc.elysium.kinetiq.xyz</code>). Transactions can be looked up in the <a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Elysium explorer</a>.</dd><dt>Lending</dt><dd>HyperLend has a pool on Elysium, but no markets in it yet. Borrow and Earn stay on Arbitrum, Base and HyperEVM until it opens some.</dd><dt>News</dt><dd>Elysium posts updates on X at <a href="https://x.com/enter_elysium" target="_blank" rel="noopener">@enter_elysium</a>.</dd></dl><p>Elysium is younger than the other chains here, with less liquidity and fewer tools around it. A token that trades only there can be hard to sell in size; check the route before you swap.</p></section><section id="d-wallet" class="rv"><h2>Signing in.</h2><p>Sign-in is handled by <a href="https://privy.io" target="_blank" rel="noopener">Privy</a>. You can connect a wallet you already have or use an email address, in which case Privy creates and secures a wallet for you. Halcyon never sees your keys or your email password.</p></section><section id="d-borrow" class="rv"><h2>Borrow.</h2><p>Borrowing runs on <a href="https://aave.com" target="_blank" rel="noopener">Aave v3</a> on Arbitrum and Base, and on <a href="https://hyperlend.finance" target="_blank" rel="noopener">HyperLend</a>, an Aave v3 fork, on HyperEVM. Halcyon reads the pool, shows you the numbers, and hands your wallet the transaction. The position is yours: you can see and manage it on app.aave.com or app.hyperlend.finance as well.</p>
+<h3>Across chains</h3><p>Click the chain name next to <b>You receive on</b> to get the tokens on a different chain. LI.FI picks a bridge, the route shows roughly how long it takes, and you sign one transaction on the chain you are selling from. The history table follows the bridge until the tokens arrive. If a bridge can't finish, it can refund you on the source chain or pay out a different token; the status column says which.</p></section><section id="d-elysium" class="rv"><h2>Elysium.</h2><p>Elysium is an EVM chain built by Kinetiq. Like HyperEVM it pays gas in HYPE, and its chain ID is 99901. Halcyon treats it like the other five chains: swaps to, from and on Elysium are routed by LI.FI, its HYPE and USDCe show up in Portfolio, and every transaction is simulated and priced before you sign.</p><dl><dt>Getting there</dt><dd>Pick Elysium as <b>You receive on</b> in Swap, or use Kinetiq&#39;s own bridge at <a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">elysium.kinetiq.xyz/bridge</a>. Keep a little HYPE on Elysium for gas.</dd><dt>Your wallet</dt><dd>If your wallet doesn&#39;t know Elysium yet, Halcyon asks it to add the network (RPC <code>rpc.elysium.kinetiq.xyz</code>). Transactions can be looked up in the <a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Elysium explorer</a>.</dd><dt>Lending</dt><dd>HyperLend has a pool on Elysium, but no markets in it yet. Halcyon reads the pool&#39;s list of assets each time you open Borrow or Earn, so an <b>Elysium</b> tab appears there on its own once HyperLend lists something (in Earn, once there is a USDC market). Until then the tab stays hidden.</dd><dt>Deposits to Hyperliquid</dt><dd>The perps <b>Deposit</b> button takes USDCe from Elysium as well as USDC from the other chains. LI.FI routes it through Relay, and the fees are shown before you sign: about 0.5% at the moment, half of it LI.FI&#39;s own charge. You pay gas in HYPE.</dd><dt>News</dt><dd>Elysium posts updates on X at <a href="https://x.com/enter_elysium" target="_blank" rel="noopener">@enter_elysium</a>.</dd></dl><p>Elysium is younger than the other chains here, with less liquidity and fewer tools around it. A token that trades only there can be hard to sell in size; check the route before you swap.</p></section><section id="d-wallet" class="rv"><h2>Signing in.</h2><p>Sign-in is handled by <a href="https://privy.io" target="_blank" rel="noopener">Privy</a>. You can connect a wallet you already have or use an email address, in which case Privy creates and secures a wallet for you. Halcyon never sees your keys or your email password.</p></section><section id="d-borrow" class="rv"><h2>Borrow.</h2><p>Borrowing runs on <a href="https://aave.com" target="_blank" rel="noopener">Aave v3</a> on Arbitrum and Base, and on <a href="https://hyperlend.finance" target="_blank" rel="noopener">HyperLend</a>, an Aave v3 fork, on HyperEVM. Halcyon reads the pool, shows you the numbers, and hands your wallet the transaction. The position is yours: you can see and manage it on app.aave.com or app.hyperlend.finance as well.</p>
 <ol><li>Supply collateral: ETH, WBTC or cbBTC, wstETH, weETH on Aave; HYPE, kHYPE, wstHYPE, UBTC or UETH on HyperLend. For tokens, your wallet approves the exact amount the first time.</li><li>Borrow USDC, ETH or HYPE against it, up to the asset's max loan-to-value.</li><li>Repay whenever you like. <b>Max</b> on Repay clears the whole debt, interest included.</li><li>Withdraw the collateral once the debt allows it.</li></ol>
 <h3>Health factor</h3><p>Your collateral, weighted by each asset's liquidation threshold, divided by your debt. Under 1, part of your collateral can be sold to repay the loan, at a discount that you pay. The ticket shows the health factor before and after every action, and won't send a borrow or withdrawal that would put it under 1.01. Keep it well above 1.5.</p>
 <h3>ETH and HYPE</h3><p>Pick <b>ETH</b> (or <b>HYPE</b> on HyperEVM) and you supply, borrow, repay and withdraw the plain coin. It goes through the protocol&#39;s own WETH gateway, which wraps and unwraps in the same transaction. Withdrawing or borrowing the plain coin asks for one extra approval the first time, because the gateway acts for you. Max leaves a little behind for gas.</p><h3>Collateral switch</h3><p>Each supplied asset has a switch in <b>Your position</b>. Off, it still earns interest but stops counting toward your borrow limit. Turning one off is refused if it would put your health factor under 1.01.</p></section><section id="d-earn" class="rv"><h2>Earn.</h2><dl><dt>Other vaults</dt><dd>Below HLP is a list, refreshed every day, of the open vaults run by traders on Hyperliquid with more than $50k in them, with size, 30-day APR and a sparkline. Search by name, or paste a vault or leader address to open one that isn&#39;t listed. Opening a vault reads it live from Hyperliquid: its chart, the leader&#39;s share of profits and own stake, and your deposit. Deposits come from your perps balance and are locked for a day. The leader trades the money; you share the profits and the losses, and the leader keeps a cut of the profits, usually 10%. Halcyon doesn&#39;t vet them.</dd><dt>HLP vault</dt><dd>Hyperliquid's own vault. It makes markets, takes over liquidated positions and collects part of the fees. Deposits come from your Hyperliquid perps balance, are signed with your trading key, and are locked for 4 days. The APR shown is what the vault did recently, not a promise; it can be negative.</dd>
@@ -1221,7 +1221,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>The name</h3>
 <p>&ldquo;Halcyon days&rdquo; are calm days. Markets are rarely calm, so the screen should be: dusk colours, a slow sea in the background, and nothing flashing for your attention.</p>
 <p>Halcyon is not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. News and updates are posted on X at <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a>.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
-<dl><dt>7 Dec 2026, Elysium</dt><dd>Elysium, Kinetiq&#39;s chain, as a sixth chain: swaps through LI.FI, HYPE and USDCe in Portfolio, and the network added to your wallet when needed. Embedded wallets can now switch to HyperEVM and Elysium too.</dd>
+<dl><dt>7 Dec 2026, Elysium lending</dt><dd>Deposits to Hyperliquid from HyperEVM and Elysium. Borrow and Earn get an Elysium tab as soon as HyperLend opens markets there; the Lending history and Portfolio already look for Elysium loans.</dd>
+<dt>7 Dec 2026, Elysium</dt><dd>Elysium, Kinetiq&#39;s chain, as a sixth chain: swaps through LI.FI, HYPE and USDCe in Portfolio, and the network added to your wallet when needed. Embedded wallets can now switch to HyperEVM and Elysium too.</dd>
 <dt>7 Dec 2026, later still</dt><dd>Price grouping in the perps order book too. HyperLend loans in the Lending history. The fee estimate on Base and Optimism includes the cost of posting to Ethereum. The vault list in Earn refreshes every day.</dd>
 <dt>7 Dec 2026, late</dt><dd>Hyperliquid sub-accounts: trade one, create one, move USDC between them. Every open trader vault on Hyperliquid in Earn, with deposit and withdraw. Spot candles and order book grouping. On-chain history in Portfolio for swaps, Aave loans and CoW fills, with CSV. The network fee in dollars before you sign. Text from other services is cleaned before it is shown, CSV cells can&#39;t run as formulas, and the live site is checked every day.</dd>
 <dt>7 Dec 2026, night</dt><dd>Spot trading on Hyperliquid. A Portfolio page with alerts for health factor and liquidation distance, and trade, funding and transfer history with CSV download. Transactions are simulated before you sign. Several RPCs per chain with automatic fallback. Installable as an app. A stricter content security policy, and every change tested in a browser before it ships.</dd>
@@ -1512,7 +1513,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 
   <div class="swwrap">
     <div class="pn swcard">
-      <div class="tabs2 sm swchains" id="bwChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div>
+      <div class="tabs2 sm swchains" id="bwChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button><button data-c="99901" hidden>Elysium</button></div>
       <div class="tabs2" id="bwAct" style="margin:12px 0 14px"><button class="on" data-a="supply">Supply</button><button data-a="borrow">Borrow</button><button data-a="repay">Repay</button><button data-a="withdraw">Withdraw</button></div>
       <label class="inp"><span class="lb"><span id="bwAmtLb">Supply</span><span><span id="bwBalLb">Wallet</span> <span id="bwBal" class="num">—</span> <span class="lnk" id="bwMax">Max</span></span></span><span class="rw"><input id="bwAmt" inputmode="decimal" placeholder="0"><button class="tk" id="bwTok"></button></span><span class="lb" style="margin-top:4px"><span id="bwUsd">&nbsp;</span></span></label>
       <div class="kv2">
@@ -1559,7 +1560,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <p class="hint">Deposits are locked for 4 days. USDC has to be in your Hyperliquid perps account first.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h2>Lend USDC</h2><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
+      <div class="hd"><div><h2>Lend USDC</h2><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button><button data-c="99901" hidden>Elysium</button></div></div>
       <div class="kv2">
         <div class="r"><span>Supply APY</span><b class="num" id="eaApy">—</b></div>
         <div class="r"><span>Pool size · borrowed</span><b class="num" id="eaSize">—</b></div>
@@ -1668,10 +1669,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48042, "ch": 10.205, "v": 49262150535}, "ETH": {"p": 1489.96, "ch": 7.479, "v": 15787949154}, "USDC": {"p": 1, "ch": 0.029, "v": 16110919336}, "SOL": {"p": 61.95, "ch": 5.693, "v": 4219500603}, "HYPE": {"p": 62.58, "ch": 4.651, "v": 1035866029}, "ARB": {"p": 0.10903, "ch": 7.473, "v": 117588533}, "KITE": {"p": 0.093248, "ch": -1.474, "v": 11791653}, "PURR": {"p": 0.06142, "ch": -1.357, "v": 1130242}, "DRIFT": {"p": 0.00741453, "ch": 6.879, "v": 1942371}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48182, "ch": 9.83, "v": 49466558213}, "ETH": {"p": 1491.69, "ch": 7.016, "v": 15817864154}, "USDC": {"p": 1, "ch": 0.024, "v": 16197520502}, "SOL": {"p": 61.96, "ch": 5.35, "v": 4226404739}, "HYPE": {"p": 62.66, "ch": 3.497, "v": 1036189596}, "ARB": {"p": 0.108704, "ch": 6.107, "v": 115882677}, "KITE": {"p": 0.093275, "ch": -1.235, "v": 11816131}, "PURR": {"p": 0.060934, "ch": -2.893, "v": 1178210}, "DRIFT": {"p": 0.00740898, "ch": 6.153, "v": 1948791}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796628372350;
+  window.HPRICE_AT = 1796629084838;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -2622,7 +2623,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function depositDlg() {
     if (!window.HWallet || !HWallet.address) return connectWallet();
     var D = { chain: 42161, tok: null, bal: null, q: null, seq: 0, busy: null }, a = HWallet.address;
-    var src = CHAINS.filter(function (c) { return c.id !== 999 && c.id !== 99901; });
+    var src = CHAINS;
     var b = modal('Deposit to Hyperliquid', '<div class="fm"><p>LI.FI moves USDC from another chain into your Hyperliquid perps balance, at the same address. One transaction from your wallet; the bridge then takes a few minutes.</p>' +
       '<div class="chips" id="dpCh">' + src.map(function (c) { return '<button class="chip2' + (c.id === D.chain ? ' on' : '') + '" data-c="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div>' +
       field('dpAmt', '<span>Amount</span><span class="lnk" id="dpBal">Wallet —</span>', '', 'USDC') +
@@ -2659,7 +2660,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     async function setCh(id) {
       D.chain = id; D.tok = null; D.bal = null; D.q = null; draw();
       try { await loadTokens(ch()); } catch (e) { return draw('Could not load tokens'); }
-      D.tok = findTokIn(S.tokens[id], 'USDC');
+      var l = S.tokens[id] || [], usdc = function (sym) { return l.filter(function (x) { return x.symbol === sym; }).sort(function (x, y) { return (y.verificationStatus === 'verified') - (x.verificationStatus === 'verified'); })[0]; };
+      D.tok = usdc('USDC') || usdc('USDCe'); // Elysium's USDC is USDCe
+      if (!D.tok) return draw('No USDC on ' + ch().n);
       try { D.bal = await balanceOf(ch(), D.tok, a); } catch (e) {}
       draw(); quote();
     }
@@ -3482,7 +3485,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function bwRow(s) { return B.acc ? B.acc.rows.filter(function (r) { return r.s === s; })[0] : null; }
   async function bwLoad() {
     B.mk = null; B.acc = null; bwRender();
-    try { B.mk = await HAave.markets(B.chain); } catch (e) { console.warn(e); toast('Couldn\'t read Aave on ' + CNAME[B.chain] + '. Retrying…'); setTimeout(bwLoad, 6000); return; }
+    try { B.mk = await HAave.markets(B.chain); if (B.mk.length && !bwM()) B.asset = B.mk[0].s; } catch (e) { console.warn(e); toast('Couldn\'t read Aave on ' + CNAME[B.chain] + '. Retrying…'); setTimeout(bwLoad, 6000); return; }
     bwRender(); bwUser();
   }
   async function bwUser() {
@@ -3493,7 +3496,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   // what the amount box can hold for the current action, in token units
   function bwLimit() {
     var m = bwM(), r = m && bwRow(m.s); if (!m || !r) return null;
-    var gas = m.native ? (B.chain === 999 ? 5n * 10n ** 16n : 2n * 10n ** 15n) : 0n; // leave some for gas
+    var gas = m.native ? (B.chain === 999 || B.chain === 99901 ? 5n * 10n ** 16n : 2n * 10n ** 15n) : 0n; // leave some for gas
     if (B.act === 'supply') return r.wallet > gas ? r.wallet - gas : 0n;
     if (B.act === 'withdraw') return r.supplied;
     if (B.act === 'repay') { var w = r.wallet > gas ? r.wallet - gas : 0n; return w < r.borrowed ? w : r.borrowed; }
@@ -3510,7 +3513,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function bwAfter(m, v) { return hfAfter(B.acc, m, B.act, v); }
   function bwRender() {
-    var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
+    var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0];
     var proto = window.HAave ? HAave.chains[B.chain].proto : 'Aave v3'; $('#bwProtoK').textContent = proto; $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = proto + ' · ' + CNAME[B.chain];
     $('#bwUsdcK').textContent = usdc ? usdc.borrowApy.toFixed(2) + '%' : '—';
     $('#bwHfK').textContent = a ? hfText(a.health) : '—'; $('#bwHfK').className = a ? hfCls(a.health) : '';
@@ -3577,6 +3580,15 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       $('#bwAmt').value = ''; B.max = false;
     }, label, function () { bwLoad(); });
   }
+  // HyperLend on Elysium has a pool but no markets yet: its tabs appear once it lists some
+  function elyLend() {
+    if (!window.HAave || elyLend.done) return; elyLend.done = 1;
+    HAave.markets(99901).then(function (mk) {
+      if (!mk.length) return;
+      var b = $('#bwChains [data-c="99901"]'); if (b) b.hidden = false;
+      if (mk.some(function (x) { return /^USDCe?$/.test(x.s); })) { var e = $('#eaChains [data-c="99901"]'); if (e) e.hidden = false; }
+    }).catch(function (e) { console.warn(e); });
+  }
   function bwPick() {
     if (!B.mk) return;
     var list = B.act === 'borrow' ? B.mk.filter(function (x) { return x.canBorrow; }) : B.mk;
@@ -3587,7 +3599,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     b.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (!t) return; B.asset = t.dataset.a; B.max = false; $('#bwAmt').value = ''; closeModal(); bwRender(); });
   }
   function initBorrow() {
-    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = B.chain === 999 ? 'HYPE' : 'ETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
+    elyLend();
+    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = B.chain === 999 ? 'HYPE' : B.chain === 99901 ? '' : 'ETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
     tabs($('#bwAct'), function (b) {
       B.act = b.dataset.a; B.max = false; $('#bwAmt').value = '';
       if (B.act === 'borrow' || B.act === 'repay') { var r = B.acc && B.acc.rows.filter(function (x) { return x.borrowed > 0n; })[0]; B.asset = B.act === 'repay' && r ? r.s : 'USDC'; }
@@ -3634,7 +3647,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     erRender(); erChart();
   }
   async function eaLoad() {
-    try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return x.s === 'USDC'; })[0]; } catch (e) { console.warn(e); }
+    try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0]; } catch (e) { console.warn(e); }
     var a = me();
     if (a && E.mk) { try { E.acc = (await HAave.account(E.chain, a, [E.mk])).rows[0]; } catch (e) {} } else E.acc = null;
     erRender();
@@ -3690,6 +3703,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     eb.textContent = E.busy ? E.busy : ebad || (sup ? 'Supply ' : 'Withdraw ') + (E.max ? 'all' : fmt(ev, 2)) + ' USDC';
   }
   function initEarn() {
+    elyLend();
     tabs($('#hlAct'), function (b) { E.hact = b.dataset.a; $('#hlAmt').value = ''; erRender(); });
     tabs($('#eaAct'), function (b) { E.act = b.dataset.a; E.max = false; $('#eaAmt').value = ''; erRender(); });
     tabs($('#eaChains'), function (b) { E.chain = +b.dataset.c; E.mk = null; E.acc = null; erRender(); eaLoad(); });
@@ -4004,7 +4018,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
      ===================================================================== */
   var PF = { d: null, at: 0, busy: false, hk: 'fills', hr: 30, hist: {}, hbusy: false };
   var PF_USDC = { 99901: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', 42161: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', 8453: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 1: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 10: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', 999: '0xb88339CB7199b77E23DB6E890353E22632Ba630f' };
-  var PF_LOANS = [42161, 8453, 999], PF_COW = [42161, 8453, 1];
+  var PF_LOANS = [42161, 8453, 999, 99901], PF_COW = [42161, 8453, 1];
   var HLP_ADDR = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
   function settle(p) { return p.then(function (v) { return { ok: 1, v: v }; }, function (e) { return { ok: 0, e: e }; }); }
 
@@ -4123,7 +4137,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     row: function (x) { return [x.time, x.route, x.sent, x.st, x.got, x.rt, x.usd, x.status, x.via, x.hash]; } };
   HK.lending = { cols: ['Time', 'Protocol', 'Chain', 'Action', 'Asset', 'Amount', 'Value (USD)', 'Tx hash'],
     load: async function (a, since) {
-      var r = await Promise.all([42161, 8453, 999].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
+      var r = await Promise.all([42161, 8453, 999, 99901].map(function (c) { return HAave.history(c, a, since).catch(function (e) { console.warn(e); toast('Couldn\'t load the ' + CNAME[c] + ' lending history.'); return []; }); }));
       return [].concat.apply([], r).sort(function (x, y) { return y.time - x.time; });
     },
     row: function (x) { return [x.time, x.proto, x.chain, x.action, x.asset, x.amount, x.usd, x.hash]; } };

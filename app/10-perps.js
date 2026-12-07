@@ -338,7 +338,7 @@
   function depositDlg() {
     if (!window.HWallet || !HWallet.address) return connectWallet();
     var D = { chain: 42161, tok: null, bal: null, q: null, seq: 0, busy: null }, a = HWallet.address;
-    var src = CHAINS.filter(function (c) { return c.id !== 999 && c.id !== 99901; });
+    var src = CHAINS;
     var b = modal('Deposit to Hyperliquid', '<div class="fm"><p>LI.FI moves USDC from another chain into your Hyperliquid perps balance, at the same address. One transaction from your wallet; the bridge then takes a few minutes.</p>' +
       '<div class="chips" id="dpCh">' + src.map(function (c) { return '<button class="chip2' + (c.id === D.chain ? ' on' : '') + '" data-c="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div>' +
       field('dpAmt', '<span>Amount</span><span class="lnk" id="dpBal">Wallet —</span>', '', 'USDC') +
@@ -375,7 +375,9 @@
     async function setCh(id) {
       D.chain = id; D.tok = null; D.bal = null; D.q = null; draw();
       try { await loadTokens(ch()); } catch (e) { return draw('Could not load tokens'); }
-      D.tok = findTokIn(S.tokens[id], 'USDC');
+      var l = S.tokens[id] || [], usdc = function (sym) { return l.filter(function (x) { return x.symbol === sym; }).sort(function (x, y) { return (y.verificationStatus === 'verified') - (x.verificationStatus === 'verified'); })[0]; };
+      D.tok = usdc('USDC') || usdc('USDCe'); // Elysium's USDC is USDCe
+      if (!D.tok) return draw('No USDC on ' + ch().n);
       try { D.bal = await balanceOf(ch(), D.tok, a); } catch (e) {}
       draw(); quote();
     }
