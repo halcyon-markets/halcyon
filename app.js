@@ -639,7 +639,7 @@
   var HL_MAP = { WETH: 'ETH', ETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC', tBTC: 'BTC', WHYPE: 'HYPE', HYPE: 'HYPE', cbETH: 'ETH', wstETH: 'ETH', weETH: 'ETH' };
   var STABLE = /^(USDC|USDT|USDT0|DAI|USDe|USDS|USDC\.e|FRAX|PYUSD|USDbC|USDH)$/;
   var NATIVE = '0x0000000000000000000000000000000000000000';
-  var S = { chain: CHAINS[0], tokens: {}, tin: null, tout: null, slip: .5, range: '1d', q: null, routes: [], bal: {}, busy: false, seq: 0, err: null };
+  var S = { chain: CHAINS[0], tokens: {}, tin: null, tout: null, slip: .5, range: '1d', dchain: null, q: null, routes: [], bal: {}, busy: false, seq: 0, err: null };
 
   function chainTokens() { return S.tokens[S.chain.id] || []; }
   function toUnits(str, d) {
@@ -674,20 +674,35 @@
     list.sort(function (a, b) { return a.rank - b.rank || (+b.priceUSD > 0) - (+a.priceUSD > 0); });
     S.tokens[chain.id] = list;
   }
+  function outTokens() { return S.tokens[(S.dchain || S.chain).id] || []; }
+  function isCross() { return S.dchain && S.dchain.id !== S.chain.id; }
+  function findTokIn(l, sym) { for (var i = 0; i < l.length; i++) if (l[i].symbol === sym && l[i].verificationStatus === 'verified') return l[i]; for (i = 0; i < l.length; i++) if (l[i].symbol === sym) return l[i]; return l[0]; }
+  function chainLabel() { $('#toChainBtn').innerHTML = (S.dchain || S.chain).n + ' <span class="cv">▼</span>'; }
+  async function setDest(id) {
+    var c = CHAINS.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    S.dchain = c; chainLabel(); S.q = null; S.routes = []; renderSwap();
+    try { await loadTokens(c); } catch (e) { S.err = 'Could not load tokens for ' + c.n; renderSwap(); return; }
+    var sym = S.tout && S.tout.symbol, l = outTokens(), t = sym && findTokIn(l, sym);
+    S.tout = t && t.symbol === sym ? t : findTokIn(l, c.def[1]);
+    loadBalances(); requote(true); swChart();
+  }
   function findTok(sym) { var l = chainTokens(); for (var i = 0; i < l.length; i++) if (l[i].symbol === sym && l[i].verificationStatus === 'verified') return l[i]; for (i = 0; i < l.length; i++) if (l[i].symbol === sym) return l[i]; return l[0]; }
   async function setChain(id) {
+    var follow = !S.dchain || S.dchain.id === S.chain.id;
     S.chain = CHAINS.filter(function (c) { return c.id === id; })[0] || CHAINS[0];
+    if (follow) S.dchain = S.chain;
     $$('#swChains button').forEach(function (b) { b.classList.toggle('on', +b.dataset.c === S.chain.id); });
     S.q = null; S.routes = []; renderSwap();
     try { await loadTokens(S.chain); } catch (e) { S.err = 'Could not load tokens for ' + S.chain.n; renderSwap(); return; }
-    S.tin = findTok(S.chain.def[0]); S.tout = findTok(S.chain.def[1]);
-    loadBalances(); requote(); swChart();
+    S.tin = findTok(S.chain.def[0]);
+    if (follow) S.tout = findTok(S.chain.def[1]);
+    chainLabel(); loadBalances(); requote(); swChart();
   }
   async function loadBalances() {
     var a = window.HWallet && HWallet.address; S.bal = {};
     if (!a || !S.tin) { renderSwap(); return; }
-    var ch = S.chain, ts = [S.tin, S.tout];
-    await Promise.all(ts.map(async function (t) { try { S.bal[t.address] = await balanceOf(ch, t, a); } catch (e) {} }));
+    var ps = [[S.chain, S.tin, 'in'], [S.dchain || S.chain, S.tout, 'out']];
+    await Promise.all(ps.map(async function (x) { if (!x[1]) return; try { S.bal[x[2]] = await balanceOf(x[0], x[1], a); } catch (e) {} }));
     renderSwap();
   }
   var rqTimer;
@@ -695,11 +710,12 @@
   async function getQuote() {
     var amt = S.tin ? toUnits($('#swIn').value, S.tin.decimals) : 0n, my = ++S.seq;
     S.err = null;
-    if (!amt || !S.tin || !S.tout || S.tin.address === S.tout.address) { S.q = null; S.routes = []; renderSwap(); return; }
+    var dc = (S.dchain || S.chain).id;
+    if (!amt || !S.tin || !S.tout || (S.tin.address === S.tout.address && dc === S.chain.id)) { S.q = null; S.routes = []; renderSwap(); return; }
     S.loading = true; renderSwap();
     var from = (window.HWallet && HWallet.address) || '0x0000000000000000000000000000000000000001';
-    var qs = 'fromChain=' + S.chain.id + '&toChain=' + S.chain.id + '&fromToken=' + S.tin.address + '&toToken=' + S.tout.address + '&fromAmount=' + amt + '&fromAddress=' + from + '&slippage=' + (S.slip / 100) + '&integrator=halcyon';
-    var body = { fromChainId: S.chain.id, toChainId: S.chain.id, fromTokenAddress: S.tin.address, toTokenAddress: S.tout.address, fromAmount: String(amt), fromAddress: from, options: { slippage: S.slip / 100, order: 'CHEAPEST', integrator: 'halcyon', allowSwitchChain: false } };
+    var qs = 'fromChain=' + S.chain.id + '&toChain=' + dc + '&fromToken=' + S.tin.address + '&toToken=' + S.tout.address + '&fromAmount=' + amt + '&fromAddress=' + from + '&slippage=' + (S.slip / 100) + '&integrator=halcyon';
+    var body = { fromChainId: S.chain.id, toChainId: dc, fromTokenAddress: S.tin.address, toTokenAddress: S.tout.address, fromAmount: String(amt), fromAddress: from, options: { slippage: S.slip / 100, order: 'CHEAPEST', integrator: 'halcyon', allowSwitchChain: false } };
     try {
       var res = await Promise.all([
         fetch(LIFI + '/quote?' + qs).then(function (r) { return r.json(); }),
@@ -720,7 +736,7 @@
     $('#tokIn').innerHTML = ti ? tkIcon(ti) + ti.symbol + ' <span class="cv">▼</span>' : 'Select <span class="cv">▼</span>';
     $('#tokOut').innerHTML = to ? tkIcon(to) + to.symbol + ' <span class="cv">▼</span>' : 'Select <span class="cv">▼</span>';
     var conn = !!(window.HWallet && HWallet.address);
-    var bi = ti && S.bal[ti.address], bo = to && S.bal[to.address];
+    var bi = ti && S.bal.in, bo = to && S.bal.out;
     $('#balIn').textContent = conn && bi != null ? fmt(fromUnits(bi, ti.decimals), 4) : '—';
     $('#balOut').textContent = conn && bo != null ? fmt(fromUnits(bo, to.decimals), 4) : '—';
     var a = ti ? num($('#swIn').value) : 0;
@@ -737,7 +753,8 @@
     var fees = q ? (q.estimate.feeCosts || []).reduce(function (s, g) { return s + (+g.amountUSD || 0); }, 0) : 0;
     $('#feeTx').textContent = q ? (fees ? usd(fees) : '$0.00') : '—';
     $('#gasTx').textContent = q ? '≈ ' + usd(gas) : '—';
-    $('#routeTx').textContent = q ? stepTools(q).join(' → ') : '—';
+    var dur = q && q.estimate.executionDuration;
+    $('#routeTx').textContent = q ? stepTools(q).join(' → ') + (isCross() && dur ? ' · about ' + Math.max(1, Math.round(dur / 60)) + ' min' : '') : '—';
     $('#slipTx').textContent = S.slip.toFixed(S.slip < 1 ? 2 : 1) + '%';
     var btn = $('#swBtn'), units = ti ? toUnits($('#swIn').value, ti.decimals) : 0n;
     if (!conn) { btn.disabled = false; btn.textContent = 'Connect wallet'; btn.dataset.act = 'connect'; }
@@ -745,7 +762,7 @@
       btn.dataset.act = 'swap';
       var low = bi != null && units > bi;
       btn.disabled = S.busy || !q || low;
-      btn.textContent = S.busy ? S.busy : !units ? 'Enter an amount' : low ? 'Insufficient ' + ti.symbol + ' balance' : S.loading && !q ? 'Finding route…' : !q ? 'No route' : 'Swap ' + fmt(a, a < 1 ? 6 : 2) + ' ' + ti.symbol + ' for ' + to.symbol;
+      btn.textContent = S.busy ? S.busy : !units ? 'Enter an amount' : low ? 'Insufficient ' + ti.symbol + ' balance' : S.loading && !q ? 'Finding route…' : !q ? 'No route' : (isCross() ? 'Bridge ' : 'Swap ') + fmt(a, a < 1 ? 6 : 2) + ' ' + ti.symbol + ' for ' + to.symbol + (isCross() ? ' on ' + S.dchain.n : '');
     }
     renderRoutes();
   }
@@ -795,19 +812,20 @@
     } catch (e) {}
   }
   function tokenPicker(which) {
-    var b = modal('Select a token on ' + S.chain.n, '<input class="srch" placeholder="Search symbol, name or paste address" id="tSearch"><div class="tlist" id="tList"></div>');
+    var pc = which === 'out' ? (S.dchain || S.chain) : S.chain, toks = which === 'out' ? outTokens : chainTokens;
+    var b = modal('Select a token on ' + pc.n, '<input class="srch" placeholder="Search symbol, name or paste address" id="tSearch"><div class="tlist" id="tList"></div>');
     var draw = function () {
-      var q = ($('#tSearch').value || '').trim().toLowerCase(), l = chainTokens();
+      var q = ($('#tSearch').value || '').trim().toLowerCase(), l = toks();
       var res = q ? l.filter(function (t) { return t.symbol.toLowerCase().indexOf(q) > -1 || (t.name || '').toLowerCase().indexOf(q) > -1 || t.address.toLowerCase() === q; }) : l;
       $('#tList').innerHTML = res.slice(0, 60).map(function (t, i) {
         return '<button data-i="' + l.indexOf(t) + '">' + tkIcon(t, 'lg') + '<span class="nm2"><b>' + t.symbol + (t.verificationStatus === 'verified' ? '' : ' <span class="tag mu">unverified</span>') + '</b><small>' + (t.name || '') + ' · ' + t.address.slice(0, 6) + '…' + t.address.slice(-4) + '</small></span><span class="bal num">' + (+t.priceUSD ? usd(+t.priceUSD, dec(+t.priceUSD)) : '') + '</span></button>';
-      }).join('') || '<div class="empty">No token found on ' + S.chain.n + '.</div>';
+      }).join('') || '<div class="empty">No token found on ' + pc.n + '.</div>';
     };
     draw(); $('#tSearch').addEventListener('input', draw); setTimeout(function () { $('#tSearch').focus(); }, 50);
     b.addEventListener('click', function (e) {
       var t = e.target.closest('[data-i]'); if (!t) return;
-      var k = chainTokens()[+t.dataset.i], other = which === 'in' ? 'tout' : 'tin', mine = which === 'in' ? 'tin' : 'tout';
-      if (S[other] && S[other].address === k.address) S[other] = S[mine];
+      var k = toks()[+t.dataset.i], other = which === 'in' ? 'tout' : 'tin', mine = which === 'in' ? 'tin' : 'tout';
+      if (!isCross() && S[other] && S[other].address === k.address) S[other] = S[mine];
       S[mine] = k; closeModal(); loadBalances(); requote(true); swChart();
     });
   }
@@ -818,10 +836,25 @@
     $('#swCount').textContent = conn ? list.length : '—';
     $('#recentSw').innerHTML = !conn ? '<tbody><tr><td class="q" style="text-align:left;padding:18px 0">Connect a wallet to see swaps made from this browser.</td></tr></tbody>' : !list.length ? '<tbody><tr><td class="q" style="text-align:left;padding:18px 0">No swaps yet. Your swaps appear here with a link to the transaction.</td></tr></tbody>' :
       '<thead><tr><th>Time</th><th>Chain</th><th>Sold</th><th>Received (est.)</th><th>Route</th><th>Status</th><th>Transaction</th></tr></thead><tbody>' + list.map(function (x) {
-        return '<tr><td class="q">' + new Date(x.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + x.c + '</td><td>' + x.a + '</td><td>' + x.b + '</td><td>' + x.r + '</td><td class="' + (x.s === 'Confirmed' ? 'up' : x.s === 'Failed' ? 'down' : 'gold') + '">' + x.s + '</td><td><a class="lnk" href="https://scan.li.fi/tx/' + x.h + '" target="_blank" rel="noopener">' + x.h.slice(0, 10) + '… ↗</a></td></tr>';
+        return '<tr><td class="q">' + new Date(x.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + x.c + '</td><td>' + x.a + '</td><td>' + x.b + '</td><td>' + x.r + '</td><td class="' + (x.s === 'Confirmed' ? 'up' : x.s === 'Failed' || x.s === 'Refunded' ? 'down' : 'gold') + '">' + x.s + '</td><td><a class="lnk" href="https://scan.li.fi/tx/' + x.h + '" target="_blank" rel="noopener">' + x.h.slice(0, 10) + '… ↗</a></td></tr>';
       }).join('') + '</tbody>';
   }
-  function saveSwap(rec) { var l = mySwaps(), i = l.findIndex(function (x) { return x.h === rec.h; }); if (i > -1) l[i] = rec; else l.unshift(rec); localStorage.setItem(HKEY(), JSON.stringify(l.slice(0, 30))); renderRecent(); }
+  function resumeBridges() { mySwaps().forEach(function (x) { if (x.x && (x.s === 'Bridging' || x.s === 'Pending') && Date.now() - x.t < 864e5) trackBridge(x); }); }
+  function saveSwap(rec) { var l = mySwaps(), i = l.findIndex(function (x) { return x.h === rec.h; }); if (i > -1) l[i] = Object.assign(l[i], rec); else l.unshift(rec); localStorage.setItem(HKEY(), JSON.stringify(l.slice(0, 30))); renderRecent(); }
+  /* bridges finish on the other chain later: ask LI.FI until it says done */
+  var tracking = {};
+  async function trackBridge(rec) {
+    if (tracking[rec.h]) return; tracking[rec.h] = 1;
+    for (var i = 0; i < 240; i++) {
+      await new Promise(function (r) { setTimeout(r, 10000); });
+      try {
+        var s = await (await fetch(LIFI + '/status?txHash=' + rec.h + '&fromChain=' + rec.fc + '&toChain=' + rec.tc)).json();
+        if (s.status === 'DONE') { rec.s = s.substatus === 'REFUNDED' ? 'Refunded' : s.substatus === 'PARTIAL' ? 'Done, other token' : 'Confirmed'; if (s.receiving && s.receiving.txHash) rec.rh = s.receiving.txHash; saveSwap(rec); toast(rec.s === 'Confirmed' ? 'Arrived on the other chain: ' + rec.b : 'Bridge finished: ' + rec.s.toLowerCase()); break; }
+        if (s.status === 'FAILED') { rec.s = 'Failed'; saveSwap(rec); toast('The bridge failed. Check the transaction on LI.FI\'s explorer.'); break; }
+      } catch (e) {}
+    }
+    delete tracking[rec.h];
+  }
   async function doSwap() {
     var q = S.q, ti = S.tin, to = S.tout, a = HWallet.address, ch = S.chain;
     if (Date.now() - q.at > 25000) { await getQuote(); q = S.q; if (!q) throw new Error('Quote expired and no new route was found'); }
@@ -838,10 +871,15 @@
     var tx = q.transactionRequest;
     var h = await HWallet.sendTx({ chainId: ch.id, to: tx.to, data: tx.data, value: tx.value || '0x0', gasLimit: tx.gasLimit });
     var out = fromUnits(q.estimate.toAmount, to.decimals), ain = fromUnits(q.amt, ti.decimals);
-    var rec = { t: Date.now(), c: ch.n, a: fmt(ain, ain < 1 ? 6 : 4) + ' ' + ti.symbol, b: fmt(out, out < 1 ? 6 : 4) + ' ' + to.symbol, r: stepTools(q).join(' → '), s: 'Pending', h: h };
+    var cross = isCross(), dch = S.dchain;
+    var rec = { t: Date.now(), c: cross ? ch.n + ' → ' + dch.n : ch.n, fc: ch.id, tc: dch.id, x: cross ? 1 : 0, a: fmt(ain, ain < 1 ? 6 : 4) + ' ' + ti.symbol, b: fmt(out, out < 1 ? 6 : 4) + ' ' + to.symbol, r: stepTools(q).join(' → '), s: 'Pending', h: h };
     saveSwap(rec); toast('Swap submitted. Waiting for confirmation…');
     S.busy = 'Waiting for confirmation…'; renderSwap();
-    try { await HWallet.waitTx(h); rec.s = 'Confirmed'; toast('Swap confirmed: ' + rec.b); }
+    try {
+      await HWallet.waitTx(h);
+      if (cross) { rec.s = 'Bridging'; saveSwap(rec); toast('Sent. LI.FI is bridging it to ' + dch.n + '.'); trackBridge(rec); }
+      else { rec.s = 'Confirmed'; toast('Swap confirmed: ' + rec.b); }
+    }
     catch (e) { rec.s = 'Failed'; throw e; }
     finally { saveSwap(rec); }
   }
@@ -851,10 +889,17 @@
     fetch(LIFI + '/tools').then(function (r) { return r.json(); }).then(function (t) { $('#swVenues').textContent = t.exchanges.length; }).catch(function () {});
     $('#swIn').value = '100';
     $('#swIn').addEventListener('input', function () { renderSwap(); requote(); });
-    $('#maxIn').addEventListener('click', function () { var b = S.tin && S.bal[S.tin.address]; if (b == null) return; var v = fromUnits(b, S.tin.decimals); if (S.tin.address === NATIVE) v = Math.max(0, v * .98); $('#swIn').value = String(+v.toFixed(Math.min(S.tin.decimals, 8))); renderSwap(); requote(true); });
-    $('#swFlip').addEventListener('click', function () { var t = S.tin; S.tin = S.tout; S.tout = t; var o = num($('#swOut').value); if (o) $('#swIn').value = String(+o.toFixed(6)); loadBalances(); requote(true); swChart(); });
+    $('#maxIn').addEventListener('click', function () { var b = S.tin && S.bal.in; if (b == null) return; var v = fromUnits(b, S.tin.decimals); if (S.tin.address === NATIVE) v = Math.max(0, v * .98); $('#swIn').value = String(+v.toFixed(Math.min(S.tin.decimals, 8))); renderSwap(); requote(true); });
+    $('#swFlip').addEventListener('click', function () {
+      var t = S.tin; S.tin = S.tout; S.tout = t;
+      if (isCross()) { var c = S.chain; S.chain = S.dchain; S.dchain = c; $$('#swChains button').forEach(function (b) { b.classList.toggle('on', +b.dataset.c === S.chain.id); }); chainLabel(); } var o = num($('#swOut').value); if (o) $('#swIn').value = String(+o.toFixed(6)); loadBalances(); requote(true); swChart(); });
     $('#tokIn').addEventListener('click', function (e) { e.preventDefault(); tokenPicker('in'); });
     $('#tokOut').addEventListener('click', function (e) { e.preventDefault(); tokenPicker('out'); });
+    $('#toChainBtn').addEventListener('click', function (e) {
+      e.preventDefault();
+      var b = modal('Receive on', '<div class="tlist">' + CHAINS.map(function (c) { return '<button data-dc="' + c.id + '"><span class="nm2"><b>' + c.n + '</b><small>' + (c.id === S.chain.id ? 'Same chain, a plain swap' : 'Bridged from ' + S.chain.n + ' by LI.FI') + '</small></span>' + (c.id === (S.dchain || S.chain).id ? '<span class="bal">✓</span>' : '') + '</button>'; }).join('') + '</div>');
+      b.addEventListener('click', function (ev) { var x = ev.target.closest('[data-dc]'); if (!x) return; closeModal(); setDest(+x.dataset.dc); });
+    });
     $('#rateTx').addEventListener('click', function () { S.inv = !S.inv; renderSwap(); });
     $('#slipBtn').addEventListener('click', function (e) { e.stopPropagation(); $('#slipPop').classList.toggle('on'); });
     $$('#slipChips button').forEach(function (b) { b.addEventListener('click', function () { $$('#slipChips button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); S.slip = +b.dataset.s; requote(true); }); });
@@ -868,7 +913,7 @@
     });
     drawers.swap = function () { renderSwap(); swChart(); };
     setInterval(function () { if (curPage === 'swap' && !S.busy) requote(true); }, 20000);
-    if (window.HWallet) HWallet.on(function () { loadBalances(); renderRecent(); requote(); }); else window.addEventListener('hwallet-ready', function () { HWallet.on(function () { loadBalances(); renderRecent(); requote(); }); });
+    if (window.HWallet) HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); else window.addEventListener('hwallet-ready', function () { HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); });
     renderRecent(); setChain(42161);
   }
 
