@@ -351,8 +351,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 @keyframes tickdn{0%{color:var(--down);text-shadow:0 0 18px rgba(255,154,144,.45)}100%{text-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.hwipe,.enter,.tick-up,.tick-dn{animation:none!important}}
 
-/* film grain, very faint, over everything */
-body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+/* film grain, very faint, over everything. No blend mode and its own layer: blending a full-screen layer
+   made the browser repaint the whole page on every frame of the sky */
+body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;opacity:.035;will-change:transform;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* wordmark: tighter, hand-kerned pairs */
 .logo{letter-spacing:-.02em}

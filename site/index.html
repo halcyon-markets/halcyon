@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://auth.privy.io https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.reown.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.reown.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.org https://challenges.cloudflare.com; child-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YAt/xchZAiawqlV9iorEUS3SAVOomL2D1JDJhf3/hvw=' 'sha256-3uyuVx89OwWLpzgre3+aNItXWhWFkVqU8ivp6Bw0oWg=' 'wasm-unsafe-eval' https://auth.privy.io https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.reown.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.reown.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.org https://challenges.cloudflare.com; child-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#16151C">
 <meta name="color-scheme" content="dark">
@@ -36,7 +36,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap" data-font>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spectral:wght@300;400&display=swap"></noscript>
 <script>
 /* ============ Halcyon configuration ============
@@ -415,8 +415,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 @keyframes tickdn{0%{color:var(--down);text-shadow:0 0 18px rgba(255,154,144,.45)}100%{text-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.hwipe,.enter,.tick-up,.tick-dn{animation:none!important}}
 
-/* film grain, very faint, over everything */
-body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+/* film grain, very faint, over everything. No blend mode and its own layer: blending a full-screen layer
+   made the browser repaint the whole page on every frame of the sky */
+body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;opacity:.035;will-change:transform;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* wordmark: tighter, hand-kerned pairs */
 .logo{letter-spacing:-.02em}
@@ -1221,6 +1222,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <h3>The name</h3>
 <p>&ldquo;Halcyon days&rdquo; are calm days. Markets are rarely calm, so the screen should be: dusk colours, a slow sea in the background, and nothing flashing for your attention.</p>
 <p>Halcyon is not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. News and updates are posted on X at <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a>.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
+<dl><dt>7 Dec 2026, hardening</dt><dd>Every LI.FI route is checked against your order before it reaches your wallet: chains, tokens, amount, sender, receiver and spender. Deposits use each chain&#39;s real USDC contract, never a token that only calls itself USDC. A sub-account picked in one tab no longer changes another tab. Portfolio and the liquidation alerts now watch positions in sub-accounts too. The landing page is much lighter on phones and on computers without graphics acceleration.</dd>
 <dl><dt>7 Dec 2026, fix</dt><dd>Borrowing and repaying ETH or HYPE directly (without wrapping it first) failed on every chain: the Aave and HyperLend gateways had dropped an argument Halcyon still sent. Fixed, and every lending action is now run against live chain state before a release.</dd>
 <dt>7 Dec 2026, Elysium lending</dt><dd>Deposits to Hyperliquid from HyperEVM and Elysium. Borrow and Earn get an Elysium tab as soon as HyperLend opens markets there; the Lending history and Portfolio already look for Elysium loans.</dd>
 <dt>7 Dec 2026, Elysium</dt><dd>Elysium, Kinetiq&#39;s chain, as a sixth chain: swaps through LI.FI, HYPE and USDCe in Portfolio, and the network added to your wallet when needed. Embedded wallets can now switch to HyperEVM and Elysium too.</dd>
@@ -1670,10 +1672,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48420, "ch": 9.992, "v": 50680212697}, "ETH": {"p": 1502.04, "ch": 7.276, "v": 15965849892}, "USDC": {"p": 1, "ch": 0.014, "v": 16694642039}, "SOL": {"p": 62.75, "ch": 6.27, "v": 4316324915}, "HYPE": {"p": 62.57, "ch": 3.569, "v": 1054084121}, "ARB": {"p": 0.10949, "ch": 6.592, "v": 123687123}, "KITE": {"p": 0.094263, "ch": 0.035, "v": 11411581}, "PURR": {"p": 0.05955, "ch": -4.809, "v": 1201255}, "DRIFT": {"p": 0.00744818, "ch": 4.868, "v": 1900128}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48547.0, "ch": 10.638, "v": 50869002756.0}, "ETH": {"p": 1507.17, "ch": 8.099, "v": 15965582420.0}, "USDC": {"p": 1, "ch": 0.019, "v": 16796274544.0}, "SOL": {"p": 62.49, "ch": 6.005, "v": 4314813471.0}, "HYPE": {"p": 62.39, "ch": 3.382, "v": 1036052483.0}, "ARB": {"p": 0.108612, "ch": 5.137, "v": 113729480.0}, "KITE": {"p": 0.094525, "ch": 1.276, "v": 12015559.0}, "PURR": {"p": 0.05905, "ch": -5.818, "v": 1231114.0}, "DRIFT": {"p": 0.0074411, "ch": 5.784, "v": 1945108.0}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796633585044;
+  window.HPRICE_AT = 1796634659431;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -1788,6 +1790,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
   var ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  // last scroll or pointer move: the sky draws at full rate while something moves, slower when it's still
+  var moved = 0;
   var heroP = 0, accP = 0;
 
   function makeScene(host, cfg) {
@@ -1796,6 +1800,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var gl;
     try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
     if (!gl) return null;
+    // no GPU (driver blocklisted, a VM, a software renderer): each frame of this shader then costs the
+    // main thread hundreds of ms, so draw the finished scene once and leave it still
+    var still = reduce;
+    try { var dbg = gl.getExtension('WEBGL_debug_renderer_info'); if (dbg && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))) still = true; } catch (e) {}
     function sh(type, src) {
       var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
@@ -1830,7 +1838,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       s.gain = narrow ? cfg.gainN : 1;
     }
     function draw(now) {
-      var t = reduce ? 14 : (now - s.t0) / 1000;
+      var t = still ? 14 : (now - s.t0) / 1000;
       gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t);
       gl.uniform1f(U.HZ, s.hz); gl.uniform1f(U.SX, s.sx + s.shift * cv.width);
       gl.uniform1f(U.EL, s.elev); gl.uniform1f(U.U, s.unit); gl.uniform1f(U.DAY, s.day);
@@ -1840,17 +1848,20 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     function tick(now) {
       s.raf = 0;
       if (!s.run) return;
-      if (now - s.last >= (coarse ? 30 : 14)) {
+      // full rate for the sunrise and while scrolling or pointing; after that the water drifts slowly
+      // enough that 15 fps (phones) or 30 fps is the same picture for far less GPU and battery
+      var busy = now - s.t0 < 3500 || now - moved < 1200;
+      if (now - s.last >= (busy ? (coarse ? 30 : 14) : (coarse ? 64 : 31))) {
         // a weak GPU shows up as long gaps between frames: render fewer pixels rather than stutter
         var gap = s.last ? now - s.last : 0;
-        if (gap && gap < 1000) { s.slow = (s.slow || 0) * .9 + (gap > (coarse ? 70 : 50) ? 1 : 0); if (s.slow > 6 && (s.q || 1) > .5) { s.q = (s.q || 1) * .75; s.slow = 0; size(); } }
+        if (busy && gap && gap < 1000) { s.slow = (s.slow || 0) * .9 + (gap > (coarse ? 70 : 50) ? 1 : 0); if (s.slow > 6 && (s.q || 1) > .5) { s.q = (s.q || 1) * .75; s.slow = 0; size(); } }
         s.last = now; cfg.step(s, now); draw(now);
       }
       s.raf = requestAnimationFrame(tick);
     }
     var api = {
-      frame: function () { var n = performance.now(); cfg.step(s, reduce ? n + 1e6 : n); draw(n); },
-      start: function () { if (reduce) return api.frame(); if (s.run) return; s.run = true; s.raf = requestAnimationFrame(tick); },
+      frame: function () { var n = performance.now(); cfg.step(s, still ? n + 1e6 : n); draw(n); },
+      start: function () { if (still) return api.frame(); if (s.run) return; s.run = true; s.raf = requestAnimationFrame(tick); },
       stop: function () { s.run = false; if (s.raf) cancelAnimationFrame(s.raf); s.raf = 0; },
       resize: function () { size(); if (!s.run) api.frame(); }
     };
@@ -1879,7 +1890,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
       ptr.tx = clamp((e.clientX - r.left) / r.width - .5, -.5, .5);
-      ptr.ty = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
+      ptr.ty = clamp((e.clientY - r.top) / r.height - .5, -.5, .5); moved = performance.now();
     });
     hero.addEventListener('pointerleave', function () { ptr.tx = 0; ptr.ty = 0; });
   }
@@ -1904,7 +1915,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     }
     if (reduce) scenes.forEach(function (p) { p[1].frame(); });
   }
-  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  function req() { moved = performance.now(); if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   document.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', function () { scenes.forEach(function (p) { p[1].resize(); }); req(); });
 
@@ -2090,6 +2101,13 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 /* ============ Halcyon app: Perps and Earn's vault on Hyperliquid, Swap on LI.FI, Borrow and Earn on Aave v3, OTC on CoW Protocol, Rewards from Hyperliquid referrals ============ */
 (function () {
   'use strict';
+  /* no inline handlers (the CSP allows only this script, by hash): fonts switch from preload to
+     stylesheet here, and a token logo that fails to load is removed so its letter shows instead */
+  // never run inside someone else's frame: a hidden Halcyon under a decoy page could turn clicks into trades.
+  // GitHub Pages can't send frame-ancestors, so this is the only guard.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} return; }
+  document.querySelectorAll('link[data-font]').forEach(function (l) { l.rel = 'stylesheet'; });
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('icw')) t.remove(); }, true);
   var $ = function (s, p) { return (p || document).querySelector(s); };
   var $$ = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
@@ -2134,7 +2152,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function ic(sym, cls) {
     var k = sym === 'HYPE-PERP' ? 'HYPE' : sym, t = T[k] || { c: '#433B4F', l: sym[0] };
     if (HP[k]) return '<span class="ic tkl lg-' + k + ' ' + (cls || '') + '" role="img" aria-label="' + k + '"></span>';
-    if (/^[A-Za-z0-9]{1,12}$/.test(k)) return '<span class="ic icw ' + (cls || '') + '" data-l="' + k[0].toUpperCase() + '"><img src="https://app.hyperliquid.xyz/coins/' + k + '.svg" alt="" loading="lazy" onerror="this.remove()"></span>';
+    if (/^[A-Za-z0-9]{1,12}$/.test(k)) return '<span class="ic icw ' + (cls || '') + '" data-l="' + k[0].toUpperCase() + '"><img src="https://app.hyperliquid.xyz/coins/' + k + '.svg" alt="" loading="lazy"></span>';
     return '<span class="ic ' + (cls || '') + '" style="background:' + t.c + '">' + (t.l || sym[0]) + '</span>';
   }
   window.HIC = ic;
@@ -2661,8 +2679,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     async function setCh(id) {
       D.chain = id; D.tok = null; D.bal = null; D.q = null; draw();
       try { await loadTokens(ch()); } catch (e) { return draw('Could not load tokens'); }
-      var l = S.tokens[id] || [], usdc = function (sym) { return l.filter(function (x) { return x.symbol === sym; }).sort(function (x, y) { return (y.verificationStatus === 'verified') - (x.verificationStatus === 'verified'); })[0]; };
-      D.tok = usdc('USDC') || usdc('USDCe'); // Elysium's USDC is USDCe
+      var l = S.tokens[id] || [];
+      // the token is the chain's real USDC, by address: a look-alike called USDC in a token list must not be picked
+      D.tok = l.filter(function (x) { return PF_USDC[id] && x.address.toLowerCase() === PF_USDC[id].toLowerCase(); })[0] || null;
       if (!D.tok) return draw('No USDC on ' + ch().n);
       try { D.bal = await balanceOf(ch(), D.tok, a); } catch (e) {}
       draw(); quote();
@@ -2673,6 +2692,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#dpGo', b).addEventListener('click', async function () {
       var q = D.q, c = ch(), tok = D.tok; if (!q) return;
       try {
+        // the account may have changed while the dialog was open: the quote must be for this one
+        if (!HWallet.address || HWallet.address.toLowerCase() !== a.toLowerCase()) { closeModal(); return toast('Your wallet changed. Open Deposit again.'); }
+        lifiCheck(q, { fromChain: c.id, toChain: HL_CHAIN, fromToken: tok.address, toToken: HL_USDC, amount: q.amt, from: a });
         if (Date.now() - q.at > 25000) { quote(); return toast('The quote was old, so it was refreshed. Check it and press again.'); }
         if (q.estimate.approvalAddress && (await allowance(c, tok, a, q.estimate.approvalAddress)) < q.amt) {
           D.busy = 'Approve USDC in your wallet…'; draw();
@@ -3187,7 +3209,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   function tkIcon(t, cls) {
     if (!t) return '';
     if (HP[t.symbol]) return ic(t.symbol, cls);
-    return '<span class="ic icw ' + (cls || '') + '" data-l="' + t.symbol[0] + '">' + (t.logoURI ? '<img src="' + t.logoURI + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>';
+    return '<span class="ic icw ' + (cls || '') + '" data-l="' + t.symbol[0] + '">' + (t.logoURI ? '<img src="' + t.logoURI + '" alt="" loading="lazy">' : '') + '</span>';
   }
   async function rpc(chain, method, params) {
     if (window.HRpc) return HRpc.call(chain.id, method, params);
@@ -3266,6 +3288,21 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     } catch (e) { if (my !== S.seq) return; S.q = null; S.routes = []; S.err = errMsg(e); }
     S.loading = false; renderSwap();
   }
+  /* A LI.FI quote is built by someone else's server; before anything is signed, check that it does
+     what was asked: same chains, tokens, amount, sender and receiver, the spender is the contract
+     being called, and no native coin rides along with an ERC-20. Throws with a plain reason. */
+  function lifiCheck(q, e) {
+    var x = q && q.action, tx = q && q.transactionRequest, lc = function (v) { return String(v || '').toLowerCase(); };
+    if (!x || !tx || !tx.to || !tx.data) throw new Error('LI.FI sent an incomplete route. Try again.');
+    var bad = +x.fromChainId !== e.fromChain ? 'source chain' : +x.toChainId !== e.toChain ? 'destination chain'
+      : lc(x.fromToken && x.fromToken.address) !== lc(e.fromToken) ? 'token sold' : e.toToken && lc(x.toToken && x.toToken.address) !== lc(e.toToken) ? 'token bought'
+      : String(x.fromAmount) !== String(e.amount) ? 'amount' : lc(x.fromAddress) !== lc(e.from) || (tx.from && lc(tx.from) !== lc(e.from)) ? 'sender'
+      : lc(x.toAddress || x.fromAddress) !== lc(e.from) ? 'receiver'
+      : q.estimate && q.estimate.approvalAddress && lc(q.estimate.approvalAddress) !== lc(tx.to) ? 'spender'
+      : lc(e.fromToken) !== NATIVE.toLowerCase() && BigInt(tx.value || 0) !== 0n ? 'native value'
+      : lc(e.fromToken) === NATIVE.toLowerCase() && BigInt(tx.value || 0) > BigInt(e.amount) ? 'native value' : '';
+    if (bad) throw new Error('The route from LI.FI doesn\'t match your order (' + bad + '), so it was not sent. Try again.');
+  }
   function stepTools(q) {
     var st = (q.includedSteps || []).filter(function (s) { return s.type === 'swap' || s.type === 'cross'; });
     return (st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool]).map(function (x) { return clean(x).slice(0, 40); });
@@ -3284,7 +3321,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#swOut').value = q ? fmt(out, dO) : '';
     $('#usdOut').textContent = q ? '≈ ' + usd(+q.estimate.toAmountUSD || out * to.priceUSD) : (S.loading ? 'Finding the best route…' : '');
     if (q && a) { var r = out / a; $('#rateTx').innerHTML = (S.inv ? '1 ' + to.symbol + ' = ' + fmt(1 / r, dec(1 / r)) + ' ' + ti.symbol : '1 ' + ti.symbol + ' = ' + fmt(r, dec(r)) + ' ' + to.symbol) + ' <span class="q">⇄</span>'; }
-    else $('#rateTx').innerHTML = S.err ? '<span class="down">' + S.err + '</span>' : '—';
+    else $('#rateTx').innerHTML = S.err ? '<span class="down">' + clean(S.err) + '</span>' : '—';
     var inUsd = q ? +q.estimate.fromAmountUSD : 0, outUsd = q ? +q.estimate.toAmountUSD : 0, imp = inUsd && outUsd ? (1 - outUsd / inUsd) * 100 : 0;
     $('#impTx').innerHTML = q ? '<span class="' + (imp < .5 ? 'impact-ok' : imp < 2 ? 'impact-mid' : 'impact-hi') + '">' + (imp < .01 ? '<0.01' : imp.toFixed(2)) + '%</span>' : '—';
     $('#minTx').textContent = q ? fmt(mn, dO) + ' ' + to.symbol : '—';
@@ -3327,7 +3364,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#venueTbl').innerHTML = '<thead><tr><th>Route</th><th>You receive</th><th>Network cost</th><th>vs best</th></tr></thead><tbody>' + rs.map(function (r, i) {
       var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {}; td = { name: clean(td.name || '?').slice(0, 40), logoURI: safeUrl(td.logoURI) };
       var path = r.steps.map(function (s) { return clean((s.toolDetails || {}).name || s.tool).slice(0, 40); }).join(' → ');
-      return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt="" onerror="this.remove()"></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
+      return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt=""></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
     }).join('') + '</tbody>';
   }
   async function swChart() {
@@ -3396,7 +3433,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   async function doSwap() {
     var q = S.q, ti = S.tin, to = S.tout, a = HWallet.address, ch = S.chain;
-    if (Date.now() - q.at > 25000) { await getQuote(); q = S.q; if (!q) throw new Error('Quote expired and no new route was found'); }
+    // a quote taken before the wallet connected was priced for a placeholder sender: take a fresh one
+    if (Date.now() - q.at > 25000 || String(q.action && q.action.fromAddress).toLowerCase() !== a.toLowerCase()) { await getQuote(); q = S.q; if (!q) throw new Error('Quote expired and no new route was found'); }
+    lifiCheck(q, { fromChain: ch.id, toChain: (S.dchain || ch).id, fromToken: ti.address, toToken: to.address, amount: q.amt, from: a });
     if (ti.address !== NATIVE) {
       var spender = q.estimate.approvalAddress, al = await allowance(ch, ti, a, spender);
       if (al < q.amt) {
@@ -3647,6 +3686,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     if (a) { try { E.perps = await hl().info.clearinghouseState({ user: a }); } catch (e) {} } else { E.perps = null; E.mine = null; }
     erRender(); erChart();
   }
+  // the market's own decimals (6 for every USDC so far; Elysium's markets are read from the chain)
+  function eaD() { return E.mk && E.mk.d != null ? E.mk.d : 6; }
   async function eaLoad() {
     try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0]; } catch (e) { console.warn(e); }
     var a = me();
@@ -3664,7 +3705,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function erRender() {
     var conn = !!me(), apr = E.v ? E.v.apr * 100 : null, tvl = hlpTvl(), mineH = E.mine ? +E.mine.equity : 0;
-    var eaMine = E.acc ? fromUnits(E.acc.supplied, 6) : 0;
+    var eaMine = E.acc ? fromUnits(E.acc.supplied, eaD()) : 0;
     $('#erHlpK').textContent = apr != null ? apr.toFixed(1) + '%' : '—'; $('#hlApr').textContent = apr != null ? apr.toFixed(2) + '%' : '—';
     $('#erTvlK').textContent = tvl ? compact(tvl) : '—';
     $('#erAaveK').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—'; $('#erAaveKc').textContent = 'supply APY, ' + CNAME[E.chain]; if (window.HAave) $('#eaProto').textContent = HAave.chains[E.chain].proto + ' · lend to borrowers';
@@ -3691,7 +3732,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#eaApy').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—';
     $('#eaSize').textContent = E.mk ? compact(E.mk.supplied) + ' · ' + (E.mk.supplied ? (E.mk.borrowed / E.mk.supplied * 100).toFixed(0) + '%' : '—') : '—';
     $('#eaMine').textContent = conn ? (E.acc ? usd(eaMine) : '…') : '—';
-    var sup = E.act === 'supply', wal = E.acc ? fromUnits(E.acc.wallet, 6) : 0;
+    var sup = E.act === 'supply', wal = E.acc ? fromUnits(E.acc.wallet, eaD()) : 0;
     $('#eaAvLb').textContent = sup ? 'Wallet' : 'Supplied';
     $('#eaAv').textContent = conn && E.acc ? fmt(sup ? wal : eaMine, 2) : '—';
     var eb = $('#eaBtn'), ev = num($('#eaAmt').value), ebad = '';
@@ -3711,7 +3752,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#hlAmt').addEventListener('input', erRender);
     $('#eaAmt').addEventListener('input', function () { E.max = false; erRender(); });
     $('#hlMax').addEventListener('click', function () { var v = E.hact === 'dep' ? (E.perps ? +E.perps.withdrawable : 0) : (E.mine ? +E.mine.equity : 0); $('#hlAmt').value = String(Math.floor(v * 100) / 100); erRender(); });
-    $('#eaMax').addEventListener('click', function () { if (!E.acc) return; E.max = E.act === 'withdraw'; $('#eaAmt').value = String(fromUnits(E.act === 'supply' ? E.acc.wallet : E.acc.supplied, 6)); erRender(); });
+    $('#eaMax').addEventListener('click', function () { if (!E.acc) return; E.max = E.act === 'withdraw'; $('#eaAmt').value = String(fromUnits(E.act === 'supply' ? E.acc.wallet : E.acc.supplied, eaD())); erRender(); });
     $('#hlBtn').addEventListener('click', function () {
       if (this.dataset.act === 'connect') return connectWallet();
       var v = num($('#hlAmt').value), dep = E.hact === 'dep';
@@ -3720,7 +3761,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     });
     $('#eaBtn').addEventListener('click', function () {
       if (this.dataset.act === 'connect') return connectWallet();
-      var u = unitsOf($('#eaAmt').value, 6), sup = E.act === 'supply', m = E.mk;
+      var u = unitsOf($('#eaAmt').value, eaD()), sup = E.act === 'supply', m = E.mk;
       run(E, erRender, async function () {
         E.busy = 'Confirm in your wallet…'; erRender();
         if (sup) await HAave.supply(E.chain, m, u); else await HAave.withdraw(E.chain, m, E.max ? 'max' : u);
@@ -4023,6 +4064,12 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   var HLP_ADDR = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
   function settle(p) { return p.then(function (v) { return { ok: 1, v: v }; }, function (e) { return { ok: 0, e: e }; }); }
 
+  // open perps positions held in sub-accounts, tagged with the sub-account's name (already cleaned by the info client)
+  function subPos(list) {
+    var out = [];
+    (list || []).forEach(function (x) { ((x.clearinghouseState && x.clearinghouseState.assetPositions) || []).forEach(function (ap) { var p = ap.position; if (+p.szi !== 0) { p.acct = String(x.name || 'sub-account').slice(0, 30); out.push(p); } }); });
+    return out;
+  }
   async function pfData(a) {
     if (!SP.mkts.length) { try { await spLoadMarkets(); } catch (e) {} }
     var r = await Promise.all([
@@ -4051,6 +4098,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       return { name: x.name, addr: x.subAccountUser, usd: +(x.clearinghouseState && x.clearinghouseState.marginSummary.accountValue || 0) + sp };
     });
     if (!r[5].ok) d.errs.push('Hyperliquid sub-accounts');
+    d.pos = d.pos.concat(subPos(r[5].ok ? r[5].v : []));
     // loans
     d.loans = []; if (r[6].ok) r[6].v.forEach(function (x, i) { if (x.ok && (x.v.collateralUsd > 0.01 || x.v.debtUsd > 0.01)) d.loans.push(x.v); else if (!x.ok) d.errs.push(CNAME[PF_LOANS[i]] + ' lending'); });
     // CoW
@@ -4089,7 +4137,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     // positions
     $('#pfPos').innerHTML = wait ? pfEmpty(wait) : !d.pos.length ? pfEmpty('No open perps positions.') : '<table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>PnL</th><th>Liquidation</th></tr></thead><tbody>' + d.pos.map(function (p) {
       var s = +p.szi, m = P.byName[p.coin], mark = m ? pxOf(m) : +p.entryPx, dd = dec(mark), pnl = +p.unrealizedPnl, dist = pfDist(p);
-      return '<tr><td><span class="nm">' + ic(p.coin, 'sm') + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x</small></span></span></td><td>' + usd(+p.positionValue) + '</td><td>' + fmt(+p.entryPx, dd) + '</td><td>' + fmt(mark, dd) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '</td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, dd) + '<small class="' + (dist < 10 ? 'down' : dist < 25 ? 'gold' : 'q') + '" style="display:block">' + dist.toFixed(1) + '% away</small>' : '—') + '</td></tr>';
+      return '<tr><td><span class="nm">' + ic(p.coin, 'sm') + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x' + (p.acct ? ' · ' + p.acct : '') + '</small></span></span></td><td>' + usd(+p.positionValue) + '</td><td>' + fmt(+p.entryPx, dd) + '</td><td>' + fmt(mark, dd) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '</td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, dd) + '<small class="' + (dist < 10 ? 'down' : dist < 25 ? 'gold' : 'q') + '" style="display:block">' + dist.toFixed(1) + '% away</small>' : '—') + '</td></tr>';
     }).join('') + '</tbody></table>';
     // loans
     $('#pfLoans').innerHTML = wait ? pfEmpty(wait) : !d.loans.length ? pfEmpty('Nothing supplied or borrowed on Aave or HyperLend.') : '<table class="t"><thead><tr><th>Market</th><th>Collateral</th><th>Debt</th><th>Health</th></tr></thead><tbody>' + d.loans.map(function (l) {
@@ -4212,7 +4260,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function alertCheck(d) {
     if (!AL.on || !d) return;
-    d.pos.forEach(function (p) { var dist = pfDist(p); if (dist != null && dist < AL.liq) alNotify('liq-' + p.coin, p.coin + ' ' + (+p.szi > 0 ? 'long' : 'short') + ' is ' + dist.toFixed(1) + '% from liquidation at ' + fmt(+p.liquidationPx, dec(+p.liquidationPx)) + '.'); });
+    d.pos.forEach(function (p) { var dist = pfDist(p); if (dist != null && dist < AL.liq) alNotify('liq-' + (p.acct || '') + p.coin, p.coin + ' ' + (+p.szi > 0 ? 'long' : 'short') + (p.acct ? ' in ' + p.acct : '') + ' is ' + dist.toFixed(1) + '% from liquidation at ' + fmt(+p.liquidationPx, dec(+p.liquidationPx)) + '.'); });
     d.loans.forEach(function (l) { if (l.debtUsd > 0.01 && l.health < AL.hf) alNotify('hf-' + l.chainId, l.proto + ' on ' + CNAME[l.chainId] + ': health factor ' + hfText(l.health) + '. Below 1, collateral gets sold.'); });
     $('#alLast').textContent = 'Last checked ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }
@@ -4221,8 +4269,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     if (curPage === 'portfolio') return pfLoad(); // pfLoad runs the check itself
     var a = me();
     try {
-      var r = await Promise.all([hl().info.clearinghouseState({ user: a }).catch(function () { return null; }), Promise.all(PF_LOANS.map(function (c) { return HAave.summary(c, a).catch(function () { return null; }); }))]);
-      alertCheck({ pos: r[0] ? r[0].assetPositions.map(function (x) { return x.position; }).filter(function (p) { return +p.szi !== 0; }) : [], loans: r[1].filter(Boolean) });
+      var r = await Promise.all([hl().info.clearinghouseState({ user: a }).catch(function () { return null; }), hl().subAccounts(a).catch(function () { return []; }), Promise.all(PF_LOANS.map(function (c) { return HAave.summary(c, a).catch(function () { return null; }); }))]);
+      alertCheck({ pos: (r[0] ? r[0].assetPositions.map(function (x) { return x.position; }).filter(function (p) { return +p.szi !== 0; }) : []).concat(subPos(r[1])), loans: r[2].filter(Boolean) });
     } catch (e) {}
   }
   function alStart() { clearInterval(alTimer); if (AL.on) { alTimer = setInterval(alTick, 60e3); alTick(); } }

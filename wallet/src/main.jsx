@@ -197,7 +197,15 @@ const usdStr = (n) => (Math.floor(+n * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, 
 /* sub-accounts: the trading key signs for the main account; with vaultAddress set, the same
    signature acts on one of its sub-accounts. The chosen one is remembered per main address. */
 const SUB_KEY = (u) => 'halcyon.hl.sub.' + u.toLowerCase();
-function SUB() { if (!W.address) return null; try { const v = localStorage.getItem(SUB_KEY(W.address)); return /^0x[0-9a-f]{40}$/.test(v || '') ? v : null; } catch (e) { return null; } }
+// read from storage once per tab, then kept in memory: switching account in another tab must not
+// redirect orders placed from this one, whose screen still shows the old account
+const SUBS = {};
+function SUB() {
+  if (!W.address) return null;
+  const k = W.address.toLowerCase();
+  if (!(k in SUBS)) { let v = null; try { v = localStorage.getItem(SUB_KEY(k)); } catch (e) {} SUBS[k] = /^0x[0-9a-f]{40}$/.test(v || '') ? v : null; }
+  return SUBS[k];
+}
 async function agentExchange(approveIfNeeded = true, sub = null) {
   const ex = await agentExchange0(approveIfNeeded);
   return ex && sub ? new ExchangeClient({ transport: http, wallet: ex.config_wallet, defaultVaultAddress: sub }) : ex;
@@ -341,6 +349,8 @@ window.HL = {
   account() { return SUB(); },
   setAccount(addr) {
     if (!W.address) return;
+    if (addr && !/^0x[0-9a-fA-F]{40}$/.test(addr)) return;
+    SUBS[W.address.toLowerCase()] = addr ? addr.toLowerCase() : null;
     try { if (addr) localStorage.setItem(SUB_KEY(W.address), addr.toLowerCase()); else localStorage.removeItem(SUB_KEY(W.address)); } catch (e) {}
     window.dispatchEvent(new CustomEvent('hl-account', { detail: SUB() }));
   },

@@ -375,8 +375,9 @@
     async function setCh(id) {
       D.chain = id; D.tok = null; D.bal = null; D.q = null; draw();
       try { await loadTokens(ch()); } catch (e) { return draw('Could not load tokens'); }
-      var l = S.tokens[id] || [], usdc = function (sym) { return l.filter(function (x) { return x.symbol === sym; }).sort(function (x, y) { return (y.verificationStatus === 'verified') - (x.verificationStatus === 'verified'); })[0]; };
-      D.tok = usdc('USDC') || usdc('USDCe'); // Elysium's USDC is USDCe
+      var l = S.tokens[id] || [];
+      // the token is the chain's real USDC, by address: a look-alike called USDC in a token list must not be picked
+      D.tok = l.filter(function (x) { return PF_USDC[id] && x.address.toLowerCase() === PF_USDC[id].toLowerCase(); })[0] || null;
       if (!D.tok) return draw('No USDC on ' + ch().n);
       try { D.bal = await balanceOf(ch(), D.tok, a); } catch (e) {}
       draw(); quote();
@@ -387,6 +388,9 @@
     $('#dpGo', b).addEventListener('click', async function () {
       var q = D.q, c = ch(), tok = D.tok; if (!q) return;
       try {
+        // the account may have changed while the dialog was open: the quote must be for this one
+        if (!HWallet.address || HWallet.address.toLowerCase() !== a.toLowerCase()) { closeModal(); return toast('Your wallet changed. Open Deposit again.'); }
+        lifiCheck(q, { fromChain: c.id, toChain: HL_CHAIN, fromToken: tok.address, toToken: HL_USDC, amount: q.amt, from: a });
         if (Date.now() - q.at > 25000) { quote(); return toast('The quote was old, so it was refreshed. Check it and press again.'); }
         if (q.estimate.approvalAddress && (await allowance(c, tok, a, q.estimate.approvalAddress)) < q.amt) {
           D.busy = 'Approve USDC in your wallet…'; draw();

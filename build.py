@@ -18,7 +18,7 @@ try:
     open(mkf, 'w').write(raw); print('snapshot: fresh')
 except Exception:
     mk = json.load(open(mkf)); print('snapshot: cached')
-snap = {IDS[c['id']]: {'p': 1 if c['id'] == 'usd-coin' else c['current_price'], 'ch': round(c['price_change_percentage_24h'] or 0, 3), 'v': c['total_volume']} for c in mk}
+snap = {IDS[c['id']]: {'p': 1 if c['id'] == 'usd-coin' else float(c['current_price']), 'ch': round(float(c['price_change_percentage_24h'] or 0), 3), 'v': float(c['total_volume'] or 0)} for c in mk}
 snap_at = int(os.path.getmtime(mkf) * 1000)
 
 # ---- Hyperliquid vault list (vaults.py) ----
@@ -110,13 +110,26 @@ out = (head + '<body id="top">\n' + nav + '\n<div class="view on" id="view-home"
        + views + '\n<div id="site-foot">' + foot + '</div>\n<script>\n' + pjs + '\n' + js + '\n' + ajs + '\n' + router + '\n</script>\n<script type="module" src="assets/wallet.js"></script>\n</body>\n</html>\n')
 for bad in ['docs.html', 'app.html', 'style.css', 'main.js', '__LOGO__', '__USDC__']:
     assert bad not in out, bad
+# The CSP's script-src lists each inline script by hash instead of allowing 'unsafe-inline':
+# an injected <script> or on*="" attribute then doesn't run. Run on the final HTML, after every replace.
+import base64 as _b64, hashlib
+def harden(html):
+    hs = []
+    for m in re.finditer(r'<script([^>]*)>(.*?)</script>', html, re.S):
+        attrs, body = m.group(1), m.group(2)
+        if 'src=' in attrs or 'ld+json' in attrs: continue
+        hs.append("'sha256-" + _b64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'")
+    assert re.search(r'\son[a-z]+="', html) is None, 'inline event handler left in the page'
+    head = "script-src 'self' 'unsafe-inline'"
+    assert html.count(head) == 1, 'CSP script-src not found'
+    return html.replace(head, "script-src 'self' " + ' '.join(hs))
 SITE = os.path.join(D, 'site')
 import shutil
 shutil.rmtree(SITE, ignore_errors=True)
 shutil.copytree(os.path.join(D, 'wallet', 'dist'), os.path.join(SITE, 'assets'))
 THEME = os.environ.get('HALCYON_THEME', 'senja')  # 'senja' (dusk, default) or 'pagi' (morning)
 if THEME == 'pagi':
-    open(os.path.join(SITE, 'index.html'), 'w').write(out)
+    open(os.path.join(SITE, 'index.html'), 'w').write(harden(out))
 open(os.path.join(SITE, 'CNAME'), 'w').write('enterhalcyon.markets\n')
 shutil.copy(os.path.join(D, '404.html'), os.path.join(SITE, '404.html'))
 shutil.copy(os.path.join(D, 'brand', 'og.jpg'), os.path.join(SITE, 'og.jpg'))
@@ -177,5 +190,5 @@ pal = [('#161B1F', '#16151C'), ('#1B2126', '#1C1A23'), ('#20272C', '#23202B'), (
 for a, b in pal: h = h.replace(a, b)
 h = h.replace('<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFE2B8"/>', '<path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFC98A"/>')
 if THEME != 'pagi':
-    open(os.path.join(SITE, 'index.html'), 'w').write(h)
+    open(os.path.join(SITE, 'index.html'), 'w').write(harden(h))
 print('built', len(out), len(h))

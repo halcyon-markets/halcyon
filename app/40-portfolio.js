@@ -8,6 +8,12 @@
   var HLP_ADDR = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
   function settle(p) { return p.then(function (v) { return { ok: 1, v: v }; }, function (e) { return { ok: 0, e: e }; }); }
 
+  // open perps positions held in sub-accounts, tagged with the sub-account's name (already cleaned by the info client)
+  function subPos(list) {
+    var out = [];
+    (list || []).forEach(function (x) { ((x.clearinghouseState && x.clearinghouseState.assetPositions) || []).forEach(function (ap) { var p = ap.position; if (+p.szi !== 0) { p.acct = String(x.name || 'sub-account').slice(0, 30); out.push(p); } }); });
+    return out;
+  }
   async function pfData(a) {
     if (!SP.mkts.length) { try { await spLoadMarkets(); } catch (e) {} }
     var r = await Promise.all([
@@ -36,6 +42,7 @@
       return { name: x.name, addr: x.subAccountUser, usd: +(x.clearinghouseState && x.clearinghouseState.marginSummary.accountValue || 0) + sp };
     });
     if (!r[5].ok) d.errs.push('Hyperliquid sub-accounts');
+    d.pos = d.pos.concat(subPos(r[5].ok ? r[5].v : []));
     // loans
     d.loans = []; if (r[6].ok) r[6].v.forEach(function (x, i) { if (x.ok && (x.v.collateralUsd > 0.01 || x.v.debtUsd > 0.01)) d.loans.push(x.v); else if (!x.ok) d.errs.push(CNAME[PF_LOANS[i]] + ' lending'); });
     // CoW
@@ -74,7 +81,7 @@
     // positions
     $('#pfPos').innerHTML = wait ? pfEmpty(wait) : !d.pos.length ? pfEmpty('No open perps positions.') : '<table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>PnL</th><th>Liquidation</th></tr></thead><tbody>' + d.pos.map(function (p) {
       var s = +p.szi, m = P.byName[p.coin], mark = m ? pxOf(m) : +p.entryPx, dd = dec(mark), pnl = +p.unrealizedPnl, dist = pfDist(p);
-      return '<tr><td><span class="nm">' + ic(p.coin, 'sm') + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x</small></span></span></td><td>' + usd(+p.positionValue) + '</td><td>' + fmt(+p.entryPx, dd) + '</td><td>' + fmt(mark, dd) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '</td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, dd) + '<small class="' + (dist < 10 ? 'down' : dist < 25 ? 'gold' : 'q') + '" style="display:block">' + dist.toFixed(1) + '% away</small>' : '—') + '</td></tr>';
+      return '<tr><td><span class="nm">' + ic(p.coin, 'sm') + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x' + (p.acct ? ' · ' + p.acct : '') + '</small></span></span></td><td>' + usd(+p.positionValue) + '</td><td>' + fmt(+p.entryPx, dd) + '</td><td>' + fmt(mark, dd) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '</td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, dd) + '<small class="' + (dist < 10 ? 'down' : dist < 25 ? 'gold' : 'q') + '" style="display:block">' + dist.toFixed(1) + '% away</small>' : '—') + '</td></tr>';
     }).join('') + '</tbody></table>';
     // loans
     $('#pfLoans').innerHTML = wait ? pfEmpty(wait) : !d.loans.length ? pfEmpty('Nothing supplied or borrowed on Aave or HyperLend.') : '<table class="t"><thead><tr><th>Market</th><th>Collateral</th><th>Debt</th><th>Health</th></tr></thead><tbody>' + d.loans.map(function (l) {
@@ -197,7 +204,7 @@
   }
   function alertCheck(d) {
     if (!AL.on || !d) return;
-    d.pos.forEach(function (p) { var dist = pfDist(p); if (dist != null && dist < AL.liq) alNotify('liq-' + p.coin, p.coin + ' ' + (+p.szi > 0 ? 'long' : 'short') + ' is ' + dist.toFixed(1) + '% from liquidation at ' + fmt(+p.liquidationPx, dec(+p.liquidationPx)) + '.'); });
+    d.pos.forEach(function (p) { var dist = pfDist(p); if (dist != null && dist < AL.liq) alNotify('liq-' + (p.acct || '') + p.coin, p.coin + ' ' + (+p.szi > 0 ? 'long' : 'short') + (p.acct ? ' in ' + p.acct : '') + ' is ' + dist.toFixed(1) + '% from liquidation at ' + fmt(+p.liquidationPx, dec(+p.liquidationPx)) + '.'); });
     d.loans.forEach(function (l) { if (l.debtUsd > 0.01 && l.health < AL.hf) alNotify('hf-' + l.chainId, l.proto + ' on ' + CNAME[l.chainId] + ': health factor ' + hfText(l.health) + '. Below 1, collateral gets sold.'); });
     $('#alLast').textContent = 'Last checked ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }
@@ -206,8 +213,8 @@
     if (curPage === 'portfolio') return pfLoad(); // pfLoad runs the check itself
     var a = me();
     try {
-      var r = await Promise.all([hl().info.clearinghouseState({ user: a }).catch(function () { return null; }), Promise.all(PF_LOANS.map(function (c) { return HAave.summary(c, a).catch(function () { return null; }); }))]);
-      alertCheck({ pos: r[0] ? r[0].assetPositions.map(function (x) { return x.position; }).filter(function (p) { return +p.szi !== 0; }) : [], loans: r[1].filter(Boolean) });
+      var r = await Promise.all([hl().info.clearinghouseState({ user: a }).catch(function () { return null; }), hl().subAccounts(a).catch(function () { return []; }), Promise.all(PF_LOANS.map(function (c) { return HAave.summary(c, a).catch(function () { return null; }); }))]);
+      alertCheck({ pos: (r[0] ? r[0].assetPositions.map(function (x) { return x.position; }).filter(function (p) { return +p.szi !== 0; }) : []).concat(subPos(r[1])), loans: r[2].filter(Boolean) });
     } catch (e) {}
   }
   function alStart() { clearInterval(alTimer); if (AL.on) { alTimer = setInterval(alTick, 60e3); alTick(); } }

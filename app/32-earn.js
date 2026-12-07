@@ -8,6 +8,8 @@
     if (a) { try { E.perps = await hl().info.clearinghouseState({ user: a }); } catch (e) {} } else { E.perps = null; E.mine = null; }
     erRender(); erChart();
   }
+  // the market's own decimals (6 for every USDC so far; Elysium's markets are read from the chain)
+  function eaD() { return E.mk && E.mk.d != null ? E.mk.d : 6; }
   async function eaLoad() {
     try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return /^USDCe?$/.test(x.s); })[0]; } catch (e) { console.warn(e); }
     var a = me();
@@ -25,7 +27,7 @@
   }
   function erRender() {
     var conn = !!me(), apr = E.v ? E.v.apr * 100 : null, tvl = hlpTvl(), mineH = E.mine ? +E.mine.equity : 0;
-    var eaMine = E.acc ? fromUnits(E.acc.supplied, 6) : 0;
+    var eaMine = E.acc ? fromUnits(E.acc.supplied, eaD()) : 0;
     $('#erHlpK').textContent = apr != null ? apr.toFixed(1) + '%' : '—'; $('#hlApr').textContent = apr != null ? apr.toFixed(2) + '%' : '—';
     $('#erTvlK').textContent = tvl ? compact(tvl) : '—';
     $('#erAaveK').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—'; $('#erAaveKc').textContent = 'supply APY, ' + CNAME[E.chain]; if (window.HAave) $('#eaProto').textContent = HAave.chains[E.chain].proto + ' · lend to borrowers';
@@ -52,7 +54,7 @@
     $('#eaApy').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—';
     $('#eaSize').textContent = E.mk ? compact(E.mk.supplied) + ' · ' + (E.mk.supplied ? (E.mk.borrowed / E.mk.supplied * 100).toFixed(0) + '%' : '—') : '—';
     $('#eaMine').textContent = conn ? (E.acc ? usd(eaMine) : '…') : '—';
-    var sup = E.act === 'supply', wal = E.acc ? fromUnits(E.acc.wallet, 6) : 0;
+    var sup = E.act === 'supply', wal = E.acc ? fromUnits(E.acc.wallet, eaD()) : 0;
     $('#eaAvLb').textContent = sup ? 'Wallet' : 'Supplied';
     $('#eaAv').textContent = conn && E.acc ? fmt(sup ? wal : eaMine, 2) : '—';
     var eb = $('#eaBtn'), ev = num($('#eaAmt').value), ebad = '';
@@ -72,7 +74,7 @@
     $('#hlAmt').addEventListener('input', erRender);
     $('#eaAmt').addEventListener('input', function () { E.max = false; erRender(); });
     $('#hlMax').addEventListener('click', function () { var v = E.hact === 'dep' ? (E.perps ? +E.perps.withdrawable : 0) : (E.mine ? +E.mine.equity : 0); $('#hlAmt').value = String(Math.floor(v * 100) / 100); erRender(); });
-    $('#eaMax').addEventListener('click', function () { if (!E.acc) return; E.max = E.act === 'withdraw'; $('#eaAmt').value = String(fromUnits(E.act === 'supply' ? E.acc.wallet : E.acc.supplied, 6)); erRender(); });
+    $('#eaMax').addEventListener('click', function () { if (!E.acc) return; E.max = E.act === 'withdraw'; $('#eaAmt').value = String(fromUnits(E.act === 'supply' ? E.acc.wallet : E.acc.supplied, eaD())); erRender(); });
     $('#hlBtn').addEventListener('click', function () {
       if (this.dataset.act === 'connect') return connectWallet();
       var v = num($('#hlAmt').value), dep = E.hact === 'dep';
@@ -81,7 +83,7 @@
     });
     $('#eaBtn').addEventListener('click', function () {
       if (this.dataset.act === 'connect') return connectWallet();
-      var u = unitsOf($('#eaAmt').value, 6), sup = E.act === 'supply', m = E.mk;
+      var u = unitsOf($('#eaAmt').value, eaD()), sup = E.act === 'supply', m = E.mk;
       run(E, erRender, async function () {
         E.busy = 'Confirm in your wallet…'; erRender();
         if (sup) await HAave.supply(E.chain, m, u); else await HAave.withdraw(E.chain, m, E.max ? 'max' : u);

@@ -2,6 +2,13 @@
 /* ============ Halcyon app: Perps and Earn's vault on Hyperliquid, Swap on LI.FI, Borrow and Earn on Aave v3, OTC on CoW Protocol, Rewards from Hyperliquid referrals ============ */
 (function () {
   'use strict';
+  /* no inline handlers (the CSP allows only this script, by hash): fonts switch from preload to
+     stylesheet here, and a token logo that fails to load is removed so its letter shows instead */
+  // never run inside someone else's frame: a hidden Halcyon under a decoy page could turn clicks into trades.
+  // GitHub Pages can't send frame-ancestors, so this is the only guard.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} return; }
+  document.querySelectorAll('link[data-font]').forEach(function (l) { l.rel = 'stylesheet'; });
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('icw')) t.remove(); }, true);
   var $ = function (s, p) { return (p || document).querySelector(s); };
   var $$ = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
@@ -46,7 +53,7 @@
   function ic(sym, cls) {
     var k = sym === 'HYPE-PERP' ? 'HYPE' : sym, t = T[k] || { c: '#38434B', l: sym[0] };
     if (HP[k]) return '<span class="ic tkl lg-' + k + ' ' + (cls || '') + '" role="img" aria-label="' + k + '"></span>';
-    if (/^[A-Za-z0-9]{1,12}$/.test(k)) return '<span class="ic icw ' + (cls || '') + '" data-l="' + k[0].toUpperCase() + '"><img src="https://app.hyperliquid.xyz/coins/' + k + '.svg" alt="" loading="lazy" onerror="this.remove()"></span>';
+    if (/^[A-Za-z0-9]{1,12}$/.test(k)) return '<span class="ic icw ' + (cls || '') + '" data-l="' + k[0].toUpperCase() + '"><img src="https://app.hyperliquid.xyz/coins/' + k + '.svg" alt="" loading="lazy"></span>';
     return '<span class="ic ' + (cls || '') + '" style="background:' + t.c + '">' + (t.l || sym[0]) + '</span>';
   }
   window.HIC = ic;

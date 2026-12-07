@@ -147,3 +147,31 @@ test('revertReason: Aave, HyperLend and ERC-20 reverts read as sentences', async
   assert.equal(revertReason({ message: 'timeout' }), '');
   assert.equal(revertReason(null), '');
 });
+
+test('lifiCheck: a LI.FI route is only sent if it does what was asked', () => {
+  const ctx = load([lift('app/20-swap.js', ['lifiCheck'])]);
+  ctx.NATIVE = '0x0000000000000000000000000000000000000000';
+  const me = '0x2b804617c6f63c040377e95bb276811747006f4b', usdc = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', diamond = '0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE';
+  const want = { fromChain: 42161, toChain: 1337, fromToken: usdc, toToken: usdc, amount: 50000000n, from: me };
+  const good = () => ({
+    action: { fromChainId: 42161, toChainId: 1337, fromToken: { address: usdc }, toToken: { address: usdc }, fromAmount: '50000000', fromAddress: me, toAddress: me },
+    estimate: { approvalAddress: diamond }, transactionRequest: { to: diamond, from: me, data: '0xabcdef', value: '0x0' },
+  });
+  ctx.lifiCheck(good(), want);
+  const bad = (f, why) => { const q = good(); f(q); assert.throws(() => ctx.lifiCheck(q, want), new RegExp(why)); };
+  bad((q) => { q.action.toAddress = '0x000000000000000000000000000000000000dEaD'; }, 'receiver');
+  bad((q) => { q.action.fromAmount = '60000000'; }, 'amount');
+  bad((q) => { q.action.toChainId = 42161; }, 'destination chain');
+  bad((q) => { q.action.fromToken.address = '0x000000000000000000000000000000000000beef'; }, 'token sold');
+  bad((q) => { q.action.toToken.address = '0x000000000000000000000000000000000000beef'; }, 'token bought');
+  bad((q) => { q.estimate.approvalAddress = '0x000000000000000000000000000000000000beef'; }, 'spender');
+  bad((q) => { q.transactionRequest.value = '0x1'; }, 'native value');
+  bad((q) => { q.transactionRequest.from = '0x000000000000000000000000000000000000beef'; }, 'sender');
+  bad((q) => { delete q.transactionRequest; }, 'incomplete');
+  // selling the native coin: value may carry the amount, not more
+  const nat = { ...want, fromToken: ctx.NATIVE, amount: 10n ** 18n };
+  const n = good(); n.action.fromToken.address = ctx.NATIVE; n.action.fromAmount = String(10n ** 18n); delete n.estimate.approvalAddress; n.transactionRequest.value = '0x' + (10n ** 18n).toString(16);
+  ctx.lifiCheck(n, nat);
+  n.transactionRequest.value = '0x' + (2n * 10n ** 18n).toString(16);
+  assert.throws(() => ctx.lifiCheck(n, nat), /native value/);
+});

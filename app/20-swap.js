@@ -27,7 +27,7 @@
   function tkIcon(t, cls) {
     if (!t) return '';
     if (HP[t.symbol]) return ic(t.symbol, cls);
-    return '<span class="ic icw ' + (cls || '') + '" data-l="' + t.symbol[0] + '">' + (t.logoURI ? '<img src="' + t.logoURI + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>';
+    return '<span class="ic icw ' + (cls || '') + '" data-l="' + t.symbol[0] + '">' + (t.logoURI ? '<img src="' + t.logoURI + '" alt="" loading="lazy">' : '') + '</span>';
   }
   async function rpc(chain, method, params) {
     if (window.HRpc) return HRpc.call(chain.id, method, params);
@@ -106,6 +106,21 @@
     } catch (e) { if (my !== S.seq) return; S.q = null; S.routes = []; S.err = errMsg(e); }
     S.loading = false; renderSwap();
   }
+  /* A LI.FI quote is built by someone else's server; before anything is signed, check that it does
+     what was asked: same chains, tokens, amount, sender and receiver, the spender is the contract
+     being called, and no native coin rides along with an ERC-20. Throws with a plain reason. */
+  function lifiCheck(q, e) {
+    var x = q && q.action, tx = q && q.transactionRequest, lc = function (v) { return String(v || '').toLowerCase(); };
+    if (!x || !tx || !tx.to || !tx.data) throw new Error('LI.FI sent an incomplete route. Try again.');
+    var bad = +x.fromChainId !== e.fromChain ? 'source chain' : +x.toChainId !== e.toChain ? 'destination chain'
+      : lc(x.fromToken && x.fromToken.address) !== lc(e.fromToken) ? 'token sold' : e.toToken && lc(x.toToken && x.toToken.address) !== lc(e.toToken) ? 'token bought'
+      : String(x.fromAmount) !== String(e.amount) ? 'amount' : lc(x.fromAddress) !== lc(e.from) || (tx.from && lc(tx.from) !== lc(e.from)) ? 'sender'
+      : lc(x.toAddress || x.fromAddress) !== lc(e.from) ? 'receiver'
+      : q.estimate && q.estimate.approvalAddress && lc(q.estimate.approvalAddress) !== lc(tx.to) ? 'spender'
+      : lc(e.fromToken) !== NATIVE.toLowerCase() && BigInt(tx.value || 0) !== 0n ? 'native value'
+      : lc(e.fromToken) === NATIVE.toLowerCase() && BigInt(tx.value || 0) > BigInt(e.amount) ? 'native value' : '';
+    if (bad) throw new Error('The route from LI.FI doesn\'t match your order (' + bad + '), so it was not sent. Try again.');
+  }
   function stepTools(q) {
     var st = (q.includedSteps || []).filter(function (s) { return s.type === 'swap' || s.type === 'cross'; });
     return (st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool]).map(function (x) { return clean(x).slice(0, 40); });
@@ -124,7 +139,7 @@
     $('#swOut').value = q ? fmt(out, dO) : '';
     $('#usdOut').textContent = q ? '≈ ' + usd(+q.estimate.toAmountUSD || out * to.priceUSD) : (S.loading ? 'Finding the best route…' : '');
     if (q && a) { var r = out / a; $('#rateTx').innerHTML = (S.inv ? '1 ' + to.symbol + ' = ' + fmt(1 / r, dec(1 / r)) + ' ' + ti.symbol : '1 ' + ti.symbol + ' = ' + fmt(r, dec(r)) + ' ' + to.symbol) + ' <span class="q">⇄</span>'; }
-    else $('#rateTx').innerHTML = S.err ? '<span class="down">' + S.err + '</span>' : '—';
+    else $('#rateTx').innerHTML = S.err ? '<span class="down">' + clean(S.err) + '</span>' : '—';
     var inUsd = q ? +q.estimate.fromAmountUSD : 0, outUsd = q ? +q.estimate.toAmountUSD : 0, imp = inUsd && outUsd ? (1 - outUsd / inUsd) * 100 : 0;
     $('#impTx').innerHTML = q ? '<span class="' + (imp < .5 ? 'impact-ok' : imp < 2 ? 'impact-mid' : 'impact-hi') + '">' + (imp < .01 ? '<0.01' : imp.toFixed(2)) + '%</span>' : '—';
     $('#minTx').textContent = q ? fmt(mn, dO) + ' ' + to.symbol : '—';
@@ -167,7 +182,7 @@
     $('#venueTbl').innerHTML = '<thead><tr><th>Route</th><th>You receive</th><th>Network cost</th><th>vs best</th></tr></thead><tbody>' + rs.map(function (r, i) {
       var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {}; td = { name: clean(td.name || '?').slice(0, 40), logoURI: safeUrl(td.logoURI) };
       var path = r.steps.map(function (s) { return clean((s.toolDetails || {}).name || s.tool).slice(0, 40); }).join(' → ');
-      return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt="" onerror="this.remove()"></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
+      return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt=""></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
     }).join('') + '</tbody>';
   }
   async function swChart() {
@@ -236,7 +251,9 @@
   }
   async function doSwap() {
     var q = S.q, ti = S.tin, to = S.tout, a = HWallet.address, ch = S.chain;
-    if (Date.now() - q.at > 25000) { await getQuote(); q = S.q; if (!q) throw new Error('Quote expired and no new route was found'); }
+    // a quote taken before the wallet connected was priced for a placeholder sender: take a fresh one
+    if (Date.now() - q.at > 25000 || String(q.action && q.action.fromAddress).toLowerCase() !== a.toLowerCase()) { await getQuote(); q = S.q; if (!q) throw new Error('Quote expired and no new route was found'); }
+    lifiCheck(q, { fromChain: ch.id, toChain: (S.dchain || ch).id, fromToken: ti.address, toToken: to.address, amount: q.amt, from: a });
     if (ti.address !== NATIVE) {
       var spender = q.estimate.approvalAddress, al = await allowance(ch, ti, a, spender);
       if (al < q.amt) {

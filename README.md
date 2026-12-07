@@ -114,6 +114,12 @@ HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `clai
 
 Deposits to Hyperliquid go through LI.FI, which treats Hyperliquid as chain `1337` and delivers USDC to the perps balance of the same address. The app asks for at least $10 (Hyperliquid loses deposits under 5 USDC) and follows the bridge with `/v1/status` like any cross-chain swap.
 
+Before a LI.FI route is signed (Swap and Deposit), `lifiCheck` compares it with what was asked: source and destination chain, both tokens, the amount, sender and receiver, that the approval goes to the contract being called, and that no native coin is attached to an ERC-20 sale. A route that differs is not sent. Deposits pick USDC by its contract address on each chain, never by symbol. CoW orders are only signed if the quote's `appData` hash equals the hash of Halcyon's own app data.
+
+The chosen sub-account is kept per tab, so switching account in one tab can't redirect orders placed from another. Portfolio and the liquidation alerts include positions held in sub-accounts.
+
+The page's CSP lists the inline scripts by SHA-256 hash (`build.py` computes them from the final HTML) instead of allowing `'unsafe-inline'`, and the page has no inline event handlers. It refuses to run inside another site's frame. The sky on the landing page is a WebGL shader; on a software renderer (no GPU) it is drawn once and left still, and on phones it drops to 15 frames a second once the sunrise is over and nothing is moving.
+
 The first time someone opens the app they are asked to confirm they are not in a restricted region and accept the Terms. That answer is kept in `localStorage` under `halcyon.ack.v1`.
 
 ## Testing

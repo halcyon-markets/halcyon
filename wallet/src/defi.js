@@ -2,7 +2,7 @@
    Aave v3 (Arbitrum, Base) for lending and borrowing, CoW Protocol for OTC-style limit orders.
    Addresses come from bgd-labs/aave-address-book and were checked on-chain
    (PoolAddressesProvider.getPool, GPv2Settlement.vaultRelayer). */
-import { createPublicClient, http, fallback, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
+import { createPublicClient, http, fallback, encodeFunctionData, parseAbi, maxUint256, keccak256, toHex } from 'viem';
 import { urls } from './rpc.js';
 import { clean } from './clean.js';
 import { elysium } from './chains.js';
@@ -335,6 +335,8 @@ window.HCow = {
     await approveIfShort(chainId, o.sellToken, RELAYER, o.sellAmount + (alsoReserved || 0n));
     const appDataHash = (await window.HCow.quote(chainId, o.sellToken, o.buyToken, o.sellAmount, hw().address).catch(() => null) || {}).appDataHash;
     if (!appDataHash) throw new Error('CoW could not price this pair. Try a bigger size, or another token.');
+    // the signed order commits to this hash: it must be our own app data (no partner fee, no hooks), not whatever the API says
+    if (appDataHash.toLowerCase() !== keccak256(toHex(APP_DATA)).toLowerCase()) throw new Error('CoW returned unexpected order data, so nothing was signed.');
     const msg = {
       sellToken: o.sellToken, buyToken: o.buyToken, receiver: hw().address,
       sellAmount: o.sellAmount.toString(), buyAmount: o.buyAmount.toString(), validTo: o.validTo,

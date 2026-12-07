@@ -89,6 +89,8 @@
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
   var ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  // last scroll or pointer move: the sky draws at full rate while something moves, slower when it's still
+  var moved = 0;
   var heroP = 0, accP = 0;
 
   function makeScene(host, cfg) {
@@ -97,6 +99,10 @@
     var gl;
     try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
     if (!gl) return null;
+    // no GPU (driver blocklisted, a VM, a software renderer): each frame of this shader then costs the
+    // main thread hundreds of ms, so draw the finished scene once and leave it still
+    var still = reduce;
+    try { var dbg = gl.getExtension('WEBGL_debug_renderer_info'); if (dbg && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))) still = true; } catch (e) {}
     function sh(type, src) {
       var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
@@ -131,7 +137,7 @@
       s.gain = narrow ? cfg.gainN : 1;
     }
     function draw(now) {
-      var t = reduce ? 14 : (now - s.t0) / 1000;
+      var t = still ? 14 : (now - s.t0) / 1000;
       gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t);
       gl.uniform1f(U.HZ, s.hz); gl.uniform1f(U.SX, s.sx + s.shift * cv.width);
       gl.uniform1f(U.EL, s.elev); gl.uniform1f(U.U, s.unit); gl.uniform1f(U.DAY, s.day);
@@ -141,17 +147,20 @@
     function tick(now) {
       s.raf = 0;
       if (!s.run) return;
-      if (now - s.last >= (coarse ? 30 : 14)) {
+      // full rate for the sunrise and while scrolling or pointing; after that the water drifts slowly
+      // enough that 15 fps (phones) or 30 fps is the same picture for far less GPU and battery
+      var busy = now - s.t0 < 3500 || now - moved < 1200;
+      if (now - s.last >= (busy ? (coarse ? 30 : 14) : (coarse ? 64 : 31))) {
         // a weak GPU shows up as long gaps between frames: render fewer pixels rather than stutter
         var gap = s.last ? now - s.last : 0;
-        if (gap && gap < 1000) { s.slow = (s.slow || 0) * .9 + (gap > (coarse ? 70 : 50) ? 1 : 0); if (s.slow > 6 && (s.q || 1) > .5) { s.q = (s.q || 1) * .75; s.slow = 0; size(); } }
+        if (busy && gap && gap < 1000) { s.slow = (s.slow || 0) * .9 + (gap > (coarse ? 70 : 50) ? 1 : 0); if (s.slow > 6 && (s.q || 1) > .5) { s.q = (s.q || 1) * .75; s.slow = 0; size(); } }
         s.last = now; cfg.step(s, now); draw(now);
       }
       s.raf = requestAnimationFrame(tick);
     }
     var api = {
-      frame: function () { var n = performance.now(); cfg.step(s, reduce ? n + 1e6 : n); draw(n); },
-      start: function () { if (reduce) return api.frame(); if (s.run) return; s.run = true; s.raf = requestAnimationFrame(tick); },
+      frame: function () { var n = performance.now(); cfg.step(s, still ? n + 1e6 : n); draw(n); },
+      start: function () { if (still) return api.frame(); if (s.run) return; s.run = true; s.raf = requestAnimationFrame(tick); },
       stop: function () { s.run = false; if (s.raf) cancelAnimationFrame(s.raf); s.raf = 0; },
       resize: function () { size(); if (!s.run) api.frame(); }
     };
@@ -180,7 +189,7 @@
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
       ptr.tx = clamp((e.clientX - r.left) / r.width - .5, -.5, .5);
-      ptr.ty = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
+      ptr.ty = clamp((e.clientY - r.top) / r.height - .5, -.5, .5); moved = performance.now();
     });
     hero.addEventListener('pointerleave', function () { ptr.tx = 0; ptr.ty = 0; });
   }
@@ -205,7 +214,7 @@
     }
     if (reduce) scenes.forEach(function (p) { p[1].frame(); });
   }
-  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  function req() { moved = performance.now(); if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   document.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', function () { scenes.forEach(function (p) { p[1].resize(); }); req(); });
 
