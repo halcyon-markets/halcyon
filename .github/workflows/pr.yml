@@ -27,3 +27,6 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Smoke test
         run: node tests/smoke.mjs || (sleep 30 && node tests/smoke.mjs)
+      - name: Flow tests
+        # order books, a swap quote, lending markets, vaults, the deposit dialog; live APIs again, so one retry
+        run: node tests/flows.mjs || (sleep 60 && node tests/flows.mjs)

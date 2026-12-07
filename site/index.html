@@ -1670,10 +1670,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48402, "ch": 10.116, "v": 50566967981}, "ETH": {"p": 1501.53, "ch": 7.44, "v": 15967016288}, "USDC": {"p": 1, "ch": 0.011, "v": 16640793271}, "SOL": {"p": 62.7, "ch": 6.257, "v": 4306147228}, "HYPE": {"p": 62.53, "ch": 3.802, "v": 1052652483}, "ARB": {"p": 0.109276, "ch": 7.17, "v": 123650039}, "KITE": {"p": 0.094165, "ch": -0.013, "v": 11399491}, "PURR": {"p": 0.05955, "ch": -5.253, "v": 1201221}, "DRIFT": {"p": 0.00744209, "ch": 5.057, "v": 1956421}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48420, "ch": 9.992, "v": 50680212697}, "ETH": {"p": 1502.04, "ch": 7.276, "v": 15965849892}, "USDC": {"p": 1, "ch": 0.014, "v": 16694642039}, "SOL": {"p": 62.75, "ch": 6.27, "v": 4316324915}, "HYPE": {"p": 62.57, "ch": 3.569, "v": 1054084121}, "ARB": {"p": 0.10949, "ch": 6.592, "v": 123687123}, "KITE": {"p": 0.094263, "ch": 0.035, "v": 11411581}, "PURR": {"p": 0.05955, "ch": -4.809, "v": 1201255}, "DRIFT": {"p": 0.00744818, "ch": 4.868, "v": 1900128}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796633445183;
+  window.HPRICE_AT = 1796633585044;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };

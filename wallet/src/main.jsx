@@ -192,6 +192,8 @@ async function spotOf(coin) { if (!spotCache || !spotCache[coin]) await spotMark
 function fmtSz(sz, szDec) { const f = Math.pow(10, szDec); return (Math.floor(sz * f) / f).toFixed(szDec).replace(/\.?0+$/, '') || '0'; }
 
 const AGENT_KEY = (u) => 'halcyon.hl.agent.' + u.toLowerCase();
+// USDC amounts for user-signed actions: at most 6 decimals, never exponent notation
+const usdStr = (n) => (Math.floor(+n * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, '');
 /* sub-accounts: the trading key signs for the main account; with vaultAddress set, the same
    signature acts on one of its sub-accounts. The chosen one is remembered per main address. */
 const SUB_KEY = (u) => 'halcyon.hl.sub.' + u.toLowerCase();
@@ -317,7 +319,7 @@ window.HL = {
     if (!W.address) throw new Error('Connect a wallet first.');
     const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
     const sub = SUB();
-    return userEx.usdClassTransfer({ amount: String(amount) + (sub ? ' subaccount:' + sub : ''), toPerp });
+    return userEx.usdClassTransfer({ amount: usdStr(amount) + (sub ? ' subaccount:' + sub : ''), toPerp });
   },
   /* history for the portfolio page. Hyperliquid returns these oldest first and caps each page,
      so ask again from just after the newest row until a page comes back short. */
@@ -356,7 +358,7 @@ window.HL = {
     if (SUB()) throw new Error('Withdrawals go from the main account. Move the USDC there first.');
     if (!W.address) throw new Error('Connect a wallet first.');
     const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
-    return userEx.withdraw3({ destination: W.address, amount: String(amount) });
+    return userEx.withdraw3({ destination: W.address, amount: usdStr(amount) });
   },
   async watchFills(user, fn) {
     return getSubs().userFills({ user }, (d) => { if (!d.isSnapshot) fn(d.fills || []); });

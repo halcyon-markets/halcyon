@@ -84,6 +84,7 @@ The Privy App ID lives in the `CONFIG` block of `build.py`. The App ID is public
 | `pwa/` | Web app manifest, service worker, robots.txt and sitemap |
 | `tests/unit.mjs` | Unit tests for the arithmetic, CSV, revert reasons and text cleaning |
 | `wallet/src/clean.js` | Cleans text from other services (token lists, Hyperliquid, CoW) before it can reach the page |
+| `tests/flows.mjs` | Browser flow tests: order-book grouping, an Elysium swap quote, lending markets, the vault list, the deposit dialog on each source chain and its $10 minimum |
 | `tests/smoke.mjs` | Browser smoke test: every page, desktop and phone, no errors, no CSP violations, live data loads |
 | `terms.html`, `privacy.html`, `404.html` | Standalone pages, copied as they are |
 | `brand/` | Logo, mark, X header, profile picture and the social card (`og.jpg`) |
@@ -122,6 +123,7 @@ node --test tests/unit.mjs
 cd tests && npm install && npx playwright install chromium && cd ..
 node tests/smoke.mjs
 SMOKE_URL=https://enterhalcyon.markets/ node tests/smoke.mjs
+node tests/flows.mjs
 ```
 
 `unit.mjs` needs nothing installed. It checks the arithmetic that decides what gets signed (token units, Hyperliquid price and size rounding, health factor after an action), CSV quoting, revert-reason decoding and the cleaning of outside text. It runs the real functions, lifted out of the app's source files.
@@ -130,7 +132,7 @@ SMOKE_URL=https://enterhalcyon.markets/ node tests/smoke.mjs
 
 `cd wallet && npm run sim` runs the transactions themselves without sending anything. `sim/lending.mjs` builds every lending action (supply, borrow, repay, withdraw, collateral switch, the native ETH/HYPE paths included) with the real `defi.js` on Arbitrum, Base and HyperEVM, records what the wallet would be asked to sign, and executes the batch in order on the latest block with `eth_simulateV1`, as an address that holds the token. `sim/bridge.mjs` does the same for LI.FI deposits into Hyperliquid from Arbitrum, Base, HyperEVM and Elysium, and for a few swaps. It needs network access and is not part of CI, because it depends on public RPCs and on finding a token holder in recent transfers.
 
-GitHub Actions runs both on every push and only deploys if they pass. Pull requests (Dependabot's included) are rebuilt from source and tested the same way, `.github/workflows/monitor.yml` checks the live site every morning and opens an issue if it fails, and `.github/dependabot.yml` proposes dependency updates weekly.
+GitHub Actions runs the unit, smoke and flow tests on every push and only deploys if they pass. Pull requests (Dependabot's included) are rebuilt from source and tested the same way, `.github/workflows/monitor.yml` checks the live site every morning and opens an issue if it fails, and `.github/dependabot.yml` proposes dependency updates weekly.
 
 ## Deploying
 
