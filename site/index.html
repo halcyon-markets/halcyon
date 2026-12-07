@@ -30,7 +30,7 @@
 window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   // Hyperliquid referral code suggested on the Rewards page; empty means none
-  referralCode: '',
+  referralCode: 'HALCYON',
   loginMethods: ['wallet', 'email']
 };
 </script>
@@ -1144,7 +1144,18 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <p>CoW orders sell tokens, not native ETH: use WETH.</p></section><section id="d-rewards" class="rv"><h2>Rewards.</h2><p>Rewards are Hyperliquid's referral program, used from your own account. There are no Halcyon points and no token.</p>
 <dl><dt>Using a code</dt><dd>4% off your trading fees for your first $25M of volume. Hyperliquid decides whether an account can still add one. Links like <code>enterhalcyon.markets/?ref=CODE</code> fill the code in for you.</dd>
 <dt>Your own code</dt><dd>Once your account has enough volume, Hyperliquid lets you create one. You earn 10% of your referrals' fees, less their discount, for their first $1B of volume, and claim it to your perps balance.</dd></dl></section><section id="d-fees" class="rv"><h2>Fees.</h2><table><tr><th>What</th><th>You pay</th><th>Halcyon takes</th></tr><tr><td>Perps</td><td>Hyperliquid's fee: 0.045% taker, 0.015% maker at the base tier</td><td>Nothing</td></tr><tr><td>Swap</td><td>The DEX fee inside the route, plus gas</td><td>Nothing</td></tr><tr><td>Borrow, Earn on Aave</td><td>Interest, set by the Aave pool, plus gas</td><td>Nothing</td></tr><tr><td>HLP vault</td><td>Nothing to deposit; Hyperliquid's vault rules apply</td><td>Nothing</td></tr><tr><td>OTC</td><td>Gas, taken from the trade when it fills</td><td>Nothing</td></tr><tr><td>Deposits to Hyperliquid</td><td>The LI.FI route&#39;s bridge fee and gas, shown before you sign</td><td>Nothing</td></tr><tr><td>Withdrawals</td><td>Whatever Hyperliquid charges</td><td>Nothing</td></tr></table>
-<p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="d-risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="d-about" class="rv"><h2>About.</h2><p>Halcyon is an independent project. It is not affiliated with Hyperliquid, LI.FI or Privy; it simply uses them.</p><p>We built it because we wanted one calm screen for the two things we actually do on-chain: trade perps and swap tokens. No feeds, no banners, no fee tucked into the price. The sea in the background is there because staring at red candles all day is bad enough.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
+<p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="d-risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="d-about" class="rv"><h2>About.</h2>
+<p>Halcyon is an independent front end for on-chain markets. It puts perpetual futures on Hyperliquid, swaps and bridges through LI.FI, borrowing and lending on Aave and HyperLend, and limit orders on CoW Protocol on one screen, under one wallet.</p>
+<p>Most people who trade on-chain keep five tabs open: an exchange, a bridge, a lending app, a swap aggregator, a block explorer. Each has its own layout and its own way of hiding what something costs. Halcyon is our answer to that. It doesn't replace those protocols. It sits in front of them, so the work of reading prices, routes, rates and risk happens in one place, and the decision stays with you.</p>
+<h3>How we build it</h3>
+<dl><dt>Your funds stay yours</dt><dd>Halcyon has no server that holds money and no smart contract of its own. Every transaction goes from your wallet straight to the protocol that runs it, and you can see and manage the same position on that protocol&#39;s own site.</dd>
+<dt>Everything shown before you sign</dt><dd>The price, the fees, the route, the amount that arrives, and for loans the health factor before and after. If a number can&#39;t be shown, we don&#39;t ask for a signature.</dd>
+<dt>Proven infrastructure</dt><dd>We don&#39;t run an exchange or a lending pool. We use protocols that are audited, live on mainnet with real liquidity, and readable by anyone on-chain.</dd>
+<dt>No hidden fees</dt><dd>Halcyon currently charges nothing on top of what the protocols charge. If that changes, it will be announced here first and shown on every ticket.</dd>
+<dt>Open about the risks</dt><dd>Leverage, liquidations, bridges and smart contracts can all lose money. We would rather say so plainly than make the product look safer than it is.</dd></dl>
+<h3>The name</h3>
+<p>&ldquo;Halcyon days&rdquo; are calm days. Markets are rarely calm, so the screen should be: dusk colours, a slow sea in the background, and nothing flashing for your attention.</p>
+<p>Halcyon is not affiliated with Hyperliquid, LI.FI, Aave, HyperLend, CoW Protocol or Privy. News and updates are posted on X at <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a>.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
 <dl><dt>7 Dec 2026, evening</dt><dd>HYPE and other HyperEVM assets as collateral through HyperLend. Plain ETH and HYPE in Borrow, no wrapping. A collateral switch per asset. Deposit USDC to Hyperliquid from Arbitrum, Base, Ethereum or Optimism without leaving the app.</dd>
 <dt>7 Dec 2026, later</dt><dd>Borrow and Earn now run on Aave v3 and Hyperliquid's HLP vault, OTC on CoW Protocol, and Rewards on Hyperliquid's referral program. No more previews.</dd>
 <dt>7 Dec 2026</dt><dd>TWAP and scale orders. Cross or isolated margin. TP/SL on open positions, editable limit orders, fill notifications and withdrawals from the app. Swaps can now land on another chain. Terms and Privacy pages.</dd>
@@ -1484,10 +1495,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 47727, "ch": 8.619, "v": 47119017222}, "ETH": {"p": 1488.0, "ch": 7.304, "v": 15621144505}, "USDC": {"p": 1, "ch": 0.021, "v": 15622758880}, "SOL": {"p": 61.88, "ch": 5.101, "v": 4143399719}, "HYPE": {"p": 62.93, "ch": 4.412, "v": 1037763088}, "ARB": {"p": 0.10937, "ch": 9.69, "v": 116594935}, "KITE": {"p": 0.093655, "ch": -2.8, "v": 11594810}, "PURR": {"p": 0.061443, "ch": -2.134, "v": 1150727}, "DRIFT": {"p": 0.00744585, "ch": 8.83, "v": 2013713}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 47635, "ch": 8.524, "v": 47247146406}, "ETH": {"p": 1482.24, "ch": 7.014, "v": 15590053757}, "USDC": {"p": 1, "ch": 0.019, "v": 15652938149}, "SOL": {"p": 61.42, "ch": 4.564, "v": 4120634285}, "HYPE": {"p": 62.37, "ch": 4.363, "v": 1034371305}, "ARB": {"p": 0.108992, "ch": 9.388, "v": 116009047}, "KITE": {"p": 0.094066, "ch": -1.924, "v": 11687471}, "PURR": {"p": 0.060954, "ch": -2.61, "v": 1149946}, "DRIFT": {"p": 0.00738717, "ch": 9.065, "v": 1958803}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796621775920;
+  window.HPRICE_AT = 1796622708637;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };

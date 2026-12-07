@@ -83,7 +83,7 @@ CONFIG = '''<script>
 window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   // Hyperliquid referral code suggested on the Rewards page; empty means none
-  referralCode: '',
+  referralCode: 'HALCYON',
   loginMethods: ['wallet', 'email']
 };
 </script>'''

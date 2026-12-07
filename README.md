@@ -87,7 +87,7 @@ HyperLend (HyperEVM, chain 999) is an Aave v3 fork, so the same code reads it: P
 
 OTC (CoW): orders are signed as EIP-712 `Order`s with `feeAmount` 0 and posted to `api.cow.fi`. The approval goes to the GPv2 vault relayer (checked with `GPv2Settlement.vaultRelayer()`) for what this order and the wallet's other open orders of that token need. Cancels are signed `OrderCancellations`.
 
-HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `claimRewards`, signed with the trading key. A suggested referral code can be set in `referralCode` in the `CONFIG` block of `build.py`.
+HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `claimRewards`, signed with the trading key. The suggested referral code is `HALCYON`, set in `referralCode` in the `CONFIG` block of `build.py`. A `?ref=` link overrides it.
 
 Deposits to Hyperliquid go through LI.FI, which treats Hyperliquid as chain `1337` and delivers USDC to the perps balance of the same address. The app asks for at least $10 (Hyperliquid loses deposits under 5 USDC) and follows the bridge with `/v1/status` like any cross-chain swap.
 
