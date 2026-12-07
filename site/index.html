@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YAt/xchZAiawqlV9iorEUS3SAVOomL2D1JDJhf3/hvw=' 'sha256-3uyuVx89OwWLpzgre3+aNItXWhWFkVqU8ivp6Bw0oWg=' 'wasm-unsafe-eval' https://auth.privy.io https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.reown.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.reown.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.org https://challenges.cloudflare.com; child-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9iFdm8mCiwVPcGvkmnZ5UKQz6gUSVvynVy6LG/XvLSw=' 'sha256-IrNZtnqXcucE/XXNdxx3p/Z01WNSBZNNGfHovqhz0e4=' 'wasm-unsafe-eval' https://auth.privy.io https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.reown.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.reown.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.org https://challenges.cloudflare.com; child-src https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#16151C">
 <meta name="color-scheme" content="dark">
@@ -47,6 +47,9 @@ window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   // Hyperliquid referral code suggested on the Rewards page; empty means none
   referralCode: 'HALCYON',
+  // The token page (app/37-token.js). Leave null until the token is live and its details are official;
+  // then e.g. { name: 'Name', ticker: 'TICK', chainId: 99901, address: '0x...', decimals: 18 }.
+  token: null,
   loginMethods: ['wallet', 'email'],
   // RPC endpoints per chain, tried in order; when one is slow or down the next is used.
   // A paid endpoint (Alchemy, QuickNode, ...) can go first in each list.
@@ -1242,7 +1245,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <header class="app-top">
   <a class="logo" href="#top"><svg width="38" height="22" viewBox="0 0 38 22" aria-hidden="true"><path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFC98A"/><rect x="1" y="12.5" width="36" height="1.6" rx=".8" fill="#F4EEEA"/><rect x="8" y="16.5" width="22" height="1.4" rx=".7" fill="#B6ADB8"/><rect x="14" y="20" width="10" height="1.2" rx=".6" fill="#7A7082"/></svg><span class="lt">halcyon</span></a>
   <nav class="app-tabs" aria-label="App">
-    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/spot" data-p="spot">Spot</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a><a href="#/app/portfolio" data-p="portfolio">Portfolio</a>
+    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/spot" data-p="spot">Spot</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a><a href="#/app/token" data-p="token" hidden>Token</a><a href="#/app/portfolio" data-p="portfolio">Portfolio</a>
   </nav>
   <div class="app-right"><span class="net live" title="Perps trade on Hyperliquid mainnet"><i></i>Hyperliquid · Mainnet</span>
     <div class="dd wdd"><button class="wallet" id="walletBtn">Connect wallet</button>
@@ -1624,6 +1627,23 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 </section>
 
 <!-- ================= REWARDS ================= -->
+<section class="app-page" id="pg-token">
+  <div class="ph"><div><div class="eyebrow">Token · <span id="tkChain">—</span></div><h1><span id="tkName">—</span> <span class="q" id="tkTicker"></span></h1>
+    <p>Price from LI.FI, supply and your balance read straight from the contract. Buying goes through Swap like any other token: you see the route and sign it in your wallet.</p></div>
+    <div class="kpis"><div class="kpi"><span>Price</span><b id="tkPx">—</b><small class="q">from LI.FI</small></div><div class="kpi"><span>Supply</span><b id="tkSup">—</b><small class="q">totalSupply()</small></div><div class="kpi"><span>Value at this price</span><b id="tkMcap">—</b><small class="q">price × supply</small></div><div class="kpi"><span>You hold</span><b id="tkBal">—</b><small class="q">this wallet</small></div></div>
+  </div>
+  <div class="g g2">
+    <div class="pn"><div class="hd"><h2>Contract</h2></div>
+      <div class="kv2"><div class="r"><span>Address</span><b class="num" id="tkAddr" style="word-break:break-all">—</b></div></div>
+      <div class="row" style="display:flex;gap:10px;margin-top:14px"><button class="btn ghost" id="tkCopy">Copy address</button><a class="btn ghost" id="tkScan" href="#" target="_blank" rel="noopener">Explorer</a></div>
+      <p class="hint" id="tkWarn"></p>
+    </div>
+    <div class="pn"><div class="hd"><h2>Buy</h2></div>
+      <p>Opens Swap on the token&#39;s chain with it already picked. Check the contract address above against the official announcement before you buy.</p>
+      <button class="btn" id="tkBuy" disabled>Checking the contract…</button>
+    </div>
+  </div>
+</section>
 <section class="app-page" id="pg-rewards">
   <div class="ph"><div><div class="eyebrow">Rewards</div><h1>Pay less, or earn from friends.</h1><p>These are Hyperliquid's own referral rewards, run from your account. Use a code and your trading fees drop 4% for your first $25M of volume. Share yours and you get 10% of the fees the people you bring in pay, less their discount, for their first $1B.</p></div>
     <div class="kpis"><div class="kpi"><span>Your volume</span><b id="rwVolK">—</b><small class="q">on Hyperliquid</small></div><div class="kpi"><span>Unclaimed</span><b id="rwUnK">—</b><small class="q">referral rewards</small></div><div class="kpi"><span>Claimed so far</span><b id="rwClK">—</b><small class="q">&nbsp;</small></div><div class="kpi"><span>People you referred</span><b id="rwNK">—</b><small class="q">&nbsp;</small></div></div></div>
@@ -1672,10 +1692,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48547.0, "ch": 10.638, "v": 50869002756.0}, "ETH": {"p": 1507.17, "ch": 8.099, "v": 15965582420.0}, "USDC": {"p": 1, "ch": 0.019, "v": 16796274544.0}, "SOL": {"p": 62.49, "ch": 6.005, "v": 4314813471.0}, "HYPE": {"p": 62.39, "ch": 3.382, "v": 1036052483.0}, "ARB": {"p": 0.108612, "ch": 5.137, "v": 113729480.0}, "KITE": {"p": 0.094525, "ch": 1.276, "v": 12015559.0}, "PURR": {"p": 0.05905, "ch": -5.818, "v": 1231114.0}, "DRIFT": {"p": 0.0074411, "ch": 5.784, "v": 1945108.0}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48525.0, "ch": 10.353, "v": 51069000094.0}, "ETH": {"p": 1510.34, "ch": 8.121, "v": 16022077236.0}, "USDC": {"p": 1, "ch": 0.014, "v": 16843025524.0}, "SOL": {"p": 62.58, "ch": 5.94, "v": 4348131142.0}, "HYPE": {"p": 62.42, "ch": 3.089, "v": 1040563114.0}, "ARB": {"p": 0.108709, "ch": 4.769, "v": 122465993.0}, "KITE": {"p": 0.094632, "ch": 1.098, "v": 11576993.0}, "PURR": {"p": 0.059066, "ch": -6.148, "v": 1231540.0}, "DRIFT": {"p": 0.00742749, "ch": 5.743, "v": 1939582.0}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796634659431;
+  window.HPRICE_AT = 1796634827105;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -3248,6 +3268,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     loadBalances(); requote(true); swChart();
   }
   function findTok(sym) { var l = chainTokens(); for (var i = 0; i < l.length; i++) if (l[i].symbol === sym && l[i].verificationStatus === 'verified') return l[i]; for (i = 0; i < l.length; i++) if (l[i].symbol === sym) return l[i]; return l[0]; }
+  // open Swap on `chainId` buying `tok` (by address, added to the list if LI.FI doesn't know it yet)
+  function swapTo(chainId, tok) { S.want = { chain: chainId, tok: tok }; if (curPage === 'swap') setChain(chainId); else location.hash = '#/app/swap'; }
   async function setChain(id) {
     var follow = !S.dchain || S.dchain.id === S.chain.id;
     S.chain = CHAINS.filter(function (c) { return c.id === id; })[0] || CHAINS[0];
@@ -3257,6 +3279,11 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     try { await loadTokens(S.chain); } catch (e) { S.err = 'Could not load tokens for ' + S.chain.n; renderSwap(); return; }
     S.tin = findTok(S.chain.def[0]);
     if (follow) S.tout = findTok(S.chain.def[1]);
+    if (S.want && S.want.chain === S.chain.id) {
+      var w = S.want.tok, l = S.tokens[S.chain.id], have = l.filter(function (x) { return x.address.toLowerCase() === w.address.toLowerCase(); })[0];
+      if (!have) { have = { address: w.address, symbol: w.symbol, name: w.name, decimals: w.decimals, priceUSD: w.priceUSD, chainId: S.chain.id, rank: 0 }; l.unshift(have); }
+      S.tout = have; S.dchain = S.chain; S.want = null;
+    }
     chainLabel(); loadBalances(); requote(); swChart();
   }
   async function loadBalances() {
@@ -3492,7 +3519,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     drawers.swap = function () { renderSwap(); swChart(); };
     setInterval(function () { if (curPage === 'swap' && !S.busy) requote(true); }, 20000);
     if (window.HWallet) HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); else window.addEventListener('hwallet-ready', function () { HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); });
-    renderRecent(); setChain(42161);
+    renderRecent(); setChain(S.want ? S.want.chain : 42161);
   }
 
 /* app/30-defi.js: Helpers shared by Borrow, Earn, OTC and Rewards. */
@@ -4054,6 +4081,60 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     vxRender();
   }
 
+/* app/37-token.js: the token page. Off until HALCYON_CONFIG.token holds the official details
+   (name, ticker, chainId, address, decimals); while it is null the tab stays hidden and
+   #/app/token falls back to Perps. Every figure is read live: price from LI.FI, supply and
+   the visitor's balance from the chain. */
+  var TK = { cfg: null, onchain: null, price: null, supply: null, bal: null, err: null };
+  function tkCfg() {
+    var c = (window.HALCYON_CONFIG || {}).token;
+    if (!c || !isAddr(c.address) || !/^[A-Za-z0-9]{1,12}$/.test(c.ticker || '') || !c.name || !(c.decimals >= 0 && c.decimals <= 36)) return null;
+    var ch = CHAINS.filter(function (x) { return x.id === +c.chainId; })[0];
+    return ch ? { name: clean(String(c.name)).slice(0, 40), ticker: c.ticker, address: c.address, decimals: +c.decimals, chain: ch } : null;
+  }
+  // read a string returned by symbol(): ABI-encoded (offset, length, bytes)
+  function abiStr(hex) {
+    try { var h = hex.replace(/^0x/, ''), len = parseInt(h.slice(64, 128), 16), b = h.slice(128, 128 + len * 2), s = ''; for (var i = 0; i < b.length; i += 2) s += String.fromCharCode(parseInt(b.substr(i, 2), 16)); return clean(s).slice(0, 24); } catch (e) { return ''; }
+  }
+  async function tkLoad() {
+    var c = TK.cfg, t = { address: c.address }, a = me();
+    TK.err = null; tkRender();
+    try {
+      var r = await Promise.all([
+        rpc(c.chain, 'eth_call', [{ to: c.address, data: '0x95d89b41' }, 'latest']),   // symbol()
+        rpc(c.chain, 'eth_call', [{ to: c.address, data: '0x313ce567' }, 'latest']),   // decimals()
+        rpc(c.chain, 'eth_call', [{ to: c.address, data: '0x18160ddd' }, 'latest']),   // totalSupply()
+      ]);
+      TK.onchain = { symbol: abiStr(r[0]), decimals: parseInt(r[1], 16) };
+      TK.supply = fromUnits(BigInt(r[2]), TK.onchain.decimals);
+    } catch (e) { TK.err = 'Could not read the contract on ' + c.chain.n + '.'; }
+    try { var p = await (await fetch(LIFI + '/token?chain=' + c.chain.id + '&token=' + c.address)).json(); TK.price = +p.priceUSD > 0 ? +p.priceUSD : null; } catch (e) { TK.price = null; }
+    if (a) { try { TK.bal = fromUnits(await balanceOf(c.chain, t, a), c.decimals); } catch (e) { TK.bal = null; } } else TK.bal = null;
+    tkRender();
+  }
+  // the contract must say what the config says before anyone is sent to buy it
+  function tkOk() { var o = TK.onchain; return !!o && o.symbol === TK.cfg.ticker && o.decimals === TK.cfg.decimals; }
+  function tkRender() {
+    var c = TK.cfg; if (!c) return;
+    $('#tkName').textContent = c.name; $('#tkTicker').textContent = c.ticker; $('#tkChain').textContent = c.chain.n;
+    $('#tkPx').textContent = TK.price != null ? usd(TK.price, TK.price < 1 ? 6 : 4) : '—';
+    $('#tkSup').textContent = TK.supply != null ? fmt(TK.supply, 0) : '—';
+    $('#tkMcap').textContent = TK.price != null && TK.supply != null ? usd(TK.price * TK.supply, 0) : '—';
+    $('#tkBal').textContent = !me() ? 'Connect a wallet' : TK.bal != null ? fmt(TK.bal, 4) + ' ' + c.ticker : '—';
+    $('#tkAddr').textContent = c.address;
+    $('#tkScan').href = 'https://elysium.kinetiq.xyz/explorer/address/' + c.address;
+    var ok = tkOk(), b = $('#tkBuy');
+    b.disabled = !ok; b.textContent = ok ? 'Buy ' + c.ticker + ' on ' + c.chain.n : TK.onchain ? 'The contract doesn\'t match, so buying is off' : 'Checking the contract…';
+    $('#tkWarn').textContent = TK.err || (TK.onchain && !ok ? 'The contract reports ' + (TK.onchain.symbol || '?') + ' with ' + TK.onchain.decimals + ' decimals, not ' + c.ticker + ' with ' + c.decimals + '. Halcyon won\'t send anyone to buy it until that is fixed.' : '');
+  }
+  function initToken() {
+    $('#tkCopy').addEventListener('click', function () { try { navigator.clipboard.writeText(TK.cfg.address); toast('Contract address copied.'); } catch (e) {} });
+    $('#tkBuy').addEventListener('click', function () { if (!tkOk()) return; swapTo(TK.cfg.chain.id, { address: TK.cfg.address, symbol: TK.cfg.ticker, name: TK.cfg.name, decimals: TK.cfg.decimals, priceUSD: TK.price || 0 }); });
+    onWallet(tkLoad);
+    tkLoad();
+  }
+  TK.cfg = tkCfg();
+
 /* app/40-portfolio.js: Portfolio (everything the connected address holds), risk alerts, and history with CSV export. */
   /* =====================================================================
      PORTFOLIO — read-only. Every number comes from the protocol that holds it.
@@ -4326,6 +4407,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   })();
 
   var curPage = null, INIT = { perps: initPerps, spot: initSpot, portfolio: initPortfolio, swap: initSwap, otc: initOtc, borrow: initBorrow, earn: initEarn, rewards: initRewards };
+  // the token page exists only once HALCYON_CONFIG.token is filled in (app/37-token.js)
+  if (TK.cfg) { INIT.token = initToken; $$('.app-tabs [data-p="token"]').forEach(function (a) { a.hidden = false; a.textContent = TK.cfg.ticker; }); }
   var liveState = 0, wantPage = null;
   window.HLIVE.then(function (ok) {
     if (ok) syncT();
@@ -4341,6 +4424,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); });
     $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); });
     if (!inited[p]) { inited[p] = 1; INIT[p](); }
+    else if (p === 'swap' && S.want) setChain(S.want.chain);
     if (p === 'perps' || p === 'spot') initAccounts();
     curPage = p; window.scrollTo(0, 0);
     document.title = p[0].toUpperCase() + p.slice(1) + ' · Halcyon';

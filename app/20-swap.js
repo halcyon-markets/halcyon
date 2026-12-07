@@ -66,6 +66,8 @@
     loadBalances(); requote(true); swChart();
   }
   function findTok(sym) { var l = chainTokens(); for (var i = 0; i < l.length; i++) if (l[i].symbol === sym && l[i].verificationStatus === 'verified') return l[i]; for (i = 0; i < l.length; i++) if (l[i].symbol === sym) return l[i]; return l[0]; }
+  // open Swap on `chainId` buying `tok` (by address, added to the list if LI.FI doesn't know it yet)
+  function swapTo(chainId, tok) { S.want = { chain: chainId, tok: tok }; if (curPage === 'swap') setChain(chainId); else location.hash = '#/app/swap'; }
   async function setChain(id) {
     var follow = !S.dchain || S.dchain.id === S.chain.id;
     S.chain = CHAINS.filter(function (c) { return c.id === id; })[0] || CHAINS[0];
@@ -75,6 +77,11 @@
     try { await loadTokens(S.chain); } catch (e) { S.err = 'Could not load tokens for ' + S.chain.n; renderSwap(); return; }
     S.tin = findTok(S.chain.def[0]);
     if (follow) S.tout = findTok(S.chain.def[1]);
+    if (S.want && S.want.chain === S.chain.id) {
+      var w = S.want.tok, l = S.tokens[S.chain.id], have = l.filter(function (x) { return x.address.toLowerCase() === w.address.toLowerCase(); })[0];
+      if (!have) { have = { address: w.address, symbol: w.symbol, name: w.name, decimals: w.decimals, priceUSD: w.priceUSD, chainId: S.chain.id, rank: 0 }; l.unshift(have); }
+      S.tout = have; S.dchain = S.chain; S.want = null;
+    }
     chainLabel(); loadBalances(); requote(); swChart();
   }
   async function loadBalances() {
@@ -310,5 +317,5 @@
     drawers.swap = function () { renderSwap(); swChart(); };
     setInterval(function () { if (curPage === 'swap' && !S.busy) requote(true); }, 20000);
     if (window.HWallet) HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); else window.addEventListener('hwallet-ready', function () { HWallet.on(function () { loadBalances(); renderRecent(); requote(); resumeBridges(); }); });
-    renderRecent(); setChain(42161);
+    renderRecent(); setChain(S.want ? S.want.chain : 42161);
   }

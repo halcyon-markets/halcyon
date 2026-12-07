@@ -122,6 +122,10 @@ The page's CSP lists the inline scripts by SHA-256 hash (`build.py` computes the
 
 The first time someone opens the app they are asked to confirm they are not in a restricted region and accept the Terms. That answer is kept in `localStorage` under `halcyon.ack.v1`.
 
+## Token page
+
+`app/37-token.js` is a page for a token on one of the supported chains: price (LI.FI), total supply and the visitor's balance (read from the contract), the contract address with an explorer link, and a button that opens Swap with the token picked. It is off while `token` in `HALCYON_CONFIG` (in `build.py`) is `null`: the tab is hidden and `#/app/token` falls back to Perps. To turn it on, fill in `{ name, ticker, chainId, address, decimals }` with the official details. The page reads `symbol()` and `decimals()` from the contract and keeps the buy button off unless both match the config. The page text has not had a legal review.
+
 ## Testing
 
 ```bash

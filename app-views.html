@@ -2,7 +2,7 @@
 <header class="app-top">
   <a class="logo" href="#top">__LOGO__<span class="lt">halcyon</span></a>
   <nav class="app-tabs" aria-label="App">
-    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/spot" data-p="spot">Spot</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a><a href="#/app/portfolio" data-p="portfolio">Portfolio</a>
+    <a href="#/app/perps" data-p="perps">Perps</a><a href="#/app/spot" data-p="spot">Spot</a><a href="#/app/swap" data-p="swap">Swap</a><a href="#/app/otc" data-p="otc">OTC</a><a href="#/app/borrow" data-p="borrow">Borrow</a><a href="#/app/earn" data-p="earn">Earn</a><a href="#/app/rewards" data-p="rewards">Rewards</a><a href="#/app/token" data-p="token" hidden>Token</a><a href="#/app/portfolio" data-p="portfolio">Portfolio</a>
   </nav>
   <div class="app-right"><span class="net live" title="Perps trade on Hyperliquid mainnet"><i></i>Hyperliquid · Mainnet</span>
     <div class="dd wdd"><button class="wallet" id="walletBtn">Connect wallet</button>
@@ -384,6 +384,23 @@
 </section>
 
 <!-- ================= REWARDS ================= -->
+<section class="app-page" id="pg-token">
+  <div class="ph"><div><div class="eyebrow">Token · <span id="tkChain">—</span></div><h1><span id="tkName">—</span> <span class="q" id="tkTicker"></span></h1>
+    <p>Price from LI.FI, supply and your balance read straight from the contract. Buying goes through Swap like any other token: you see the route and sign it in your wallet.</p></div>
+    <div class="kpis"><div class="kpi"><span>Price</span><b id="tkPx">—</b><small class="q">from LI.FI</small></div><div class="kpi"><span>Supply</span><b id="tkSup">—</b><small class="q">totalSupply()</small></div><div class="kpi"><span>Value at this price</span><b id="tkMcap">—</b><small class="q">price × supply</small></div><div class="kpi"><span>You hold</span><b id="tkBal">—</b><small class="q">this wallet</small></div></div>
+  </div>
+  <div class="g g2">
+    <div class="pn"><div class="hd"><h2>Contract</h2></div>
+      <div class="kv2"><div class="r"><span>Address</span><b class="num" id="tkAddr" style="word-break:break-all">—</b></div></div>
+      <div class="row" style="display:flex;gap:10px;margin-top:14px"><button class="btn ghost" id="tkCopy">Copy address</button><a class="btn ghost" id="tkScan" href="#" target="_blank" rel="noopener">Explorer</a></div>
+      <p class="hint" id="tkWarn"></p>
+    </div>
+    <div class="pn"><div class="hd"><h2>Buy</h2></div>
+      <p>Opens Swap on the token&#39;s chain with it already picked. Check the contract address above against the official announcement before you buy.</p>
+      <button class="btn" id="tkBuy" disabled>Checking the contract…</button>
+    </div>
+  </div>
+</section>
 <section class="app-page" id="pg-rewards">
   <div class="ph"><div><div class="eyebrow">Rewards</div><h1>Pay less, or earn from friends.</h1><p>These are Hyperliquid's own referral rewards, run from your account. Use a code and your trading fees drop 4% for your first $25M of volume. Share yours and you get 10% of the fees the people you bring in pay, less their discount, for their first $1B.</p></div>
     <div class="kpis"><div class="kpi"><span>Your volume</span><b id="rwVolK">—</b><small class="q">on Hyperliquid</small></div><div class="kpi"><span>Unclaimed</span><b id="rwUnK">—</b><small class="q">referral rewards</small></div><div class="kpi"><span>Claimed so far</span><b id="rwClK">—</b><small class="q">&nbsp;</small></div><div class="kpi"><span>People you referred</span><b id="rwNK">—</b><small class="q">&nbsp;</small></div></div></div>

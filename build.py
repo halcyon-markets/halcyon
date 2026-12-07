@@ -92,6 +92,9 @@ window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
   // Hyperliquid referral code suggested on the Rewards page; empty means none
   referralCode: 'HALCYON',
+  // The token page (app/37-token.js). Leave null until the token is live and its details are official;
+  // then e.g. { name: 'Name', ticker: 'TICK', chainId: 99901, address: '0x...', decimals: 18 }.
+  token: null,
   loginMethods: ['wallet', 'email'],
   // RPC endpoints per chain, tried in order; when one is slow or down the next is used.
   // A paid endpoint (Alchemy, QuickNode, ...) can go first in each list.
