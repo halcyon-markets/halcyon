@@ -2,7 +2,7 @@
    - pages: network first, the last copy if offline
    - hashed bundle chunks (c-XXXXXXXX.js): cache first, they never change
    - everything else (prices, RPCs, Hyperliquid, LI.FI, wallet.js): straight to the network, never cached */
-const V = 'eddb8acc59';
+const V = 'a0d899543c';
 const CACHE = 'halcyon-' + V;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

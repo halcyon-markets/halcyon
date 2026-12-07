@@ -8,6 +8,7 @@ const DEFAULT = {
   1: ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org'],
   10: ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com'],
   999: ['https://rpc.hyperliquid.xyz/evm', 'https://rpc.hypurrscan.io'],
+  99901: ['https://rpc.elysium.kinetiq.xyz'],
 };
 export function urls(id) { return (CFG[id] && CFG[id].length ? CFG[id] : DEFAULT[id]) || []; }
 const best = {};
@@ -46,7 +47,7 @@ export async function call(chainId, method, params) {
   }
   throw new Error('Could not reach ' + (CHAIN_NAMES[chainId] || 'the network') + '. ' + ((last && last.message) || ''));
 }
-const CHAIN_NAMES = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum', 10: 'Optimism', 999: 'HyperEVM' };
+const CHAIN_NAMES = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum', 10: 'Optimism', 999: 'HyperEVM', 99901: 'Elysium' };
 
 /* ---------- simulate before signing ---------- */
 const PANIC = { 0x01: 'assertion failed', 0x11: 'arithmetic overflow', 0x12: 'division by zero', 0x32: 'array out of bounds' };
@@ -99,7 +100,7 @@ export async function simulate(chainId, tx) {
     }
   }
   const why = revertReason(err);
-  if (/insufficient funds/i.test(err.message || '')) throw Object.assign(new Error('Not enough ' + (chainId === 999 ? 'HYPE' : 'ETH') + ' to pay for gas.'), { simulated: 1 });
+  if (/insufficient funds/i.test(err.message || '')) throw Object.assign(new Error('Not enough ' + (chainId === 999 || chainId === 99901 ? 'HYPE' : 'ETH') + ' to pay for gas.'), { simulated: 1 });
   throw Object.assign(new Error('This transaction would fail' + (why ? ': ' + why : '') + '. Nothing was sent.'), { simulated: 1 });
 }
 

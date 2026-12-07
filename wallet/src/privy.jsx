@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PrivyProvider, usePrivy, useWallets } from '@privy-io/react-auth';
 import { arbitrum, mainnet, base, optimism } from 'viem/chains';
+import { hyperevm, elysium } from './chains.js';
 
 export function mount(W, APP_ID, CFG) {
 
@@ -33,7 +34,7 @@ function Bridge() {
       loginMethods: CFG.loginMethods || ['wallet', 'email'],
       embeddedWallets: { ethereum: { createOnLogin: 'users-without-wallets' } },
       defaultChain: arbitrum,
-      supportedChains: [arbitrum, mainnet, base, optimism],
+      supportedChains: [arbitrum, mainnet, base, optimism, hyperevm, elysium],
     }}>
       <Bridge />
     </PrivyProvider>

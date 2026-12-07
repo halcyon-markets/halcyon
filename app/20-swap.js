@@ -8,11 +8,12 @@
     { id: 8453, n: 'Base', rpc: 'https://base-rpc.publicnode.com', def: ['USDC', 'ETH'] },
     { id: 1, n: 'Ethereum', rpc: 'https://ethereum-rpc.publicnode.com', def: ['USDC', 'ETH'] },
     { id: 10, n: 'Optimism', rpc: 'https://optimism-rpc.publicnode.com', def: ['USDC', 'ETH'] },
-    { id: 999, n: 'HyperEVM', rpc: 'https://rpc.hyperliquid.xyz/evm', def: ['USDT0', 'HYPE'] }
+    { id: 999, n: 'HyperEVM', rpc: 'https://rpc.hyperliquid.xyz/evm', def: ['USDT0', 'HYPE'] },
+    { id: 99901, n: 'Elysium', rpc: 'https://rpc.elysium.kinetiq.xyz', def: ['USDCe', 'HYPE'] }
   ];
-  var POPULAR = ['ETH', 'WETH', 'USDC', 'USDT', 'USDT0', 'WBTC', 'cbBTC', 'DAI', 'ARB', 'OP', 'HYPE', 'WHYPE', 'LINK', 'UNI', 'AAVE', 'USDe', 'PENDLE', 'GMX', 'AERO', 'DEGEN', 'cbETH', 'wstETH', 'weETH', 'LDO', 'CRV', 'ENA', 'MKR', 'PEPE'];
+  var POPULAR = ['ETH', 'WETH', 'USDC', 'USDCe', 'USDT', 'USDT0', 'WBTC', 'cbBTC', 'DAI', 'ARB', 'OP', 'HYPE', 'WHYPE', 'LINK', 'UNI', 'AAVE', 'USDe', 'PENDLE', 'GMX', 'AERO', 'DEGEN', 'cbETH', 'wstETH', 'weETH', 'LDO', 'CRV', 'ENA', 'MKR', 'PEPE'];
   var HL_MAP = { WETH: 'ETH', ETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC', tBTC: 'BTC', WHYPE: 'HYPE', HYPE: 'HYPE', cbETH: 'ETH', wstETH: 'ETH', weETH: 'ETH' };
-  var STABLE = /^(USDC|USDT|USDT0|DAI|USDe|USDS|USDC\.e|FRAX|PYUSD|USDbC|USDH)$/;
+  var STABLE = /^(USDC|USDCe|USDT|USDT0|DAI|USDe|USDS|USDC\.e|FRAX|PYUSD|USDbC|USDH)$/;
   var NATIVE = '0x0000000000000000000000000000000000000000';
   var S = { chain: CHAINS[0], tokens: {}, tin: null, tout: null, slip: .5, range: '1d', dchain: null, q: null, routes: [], bal: {}, busy: false, seq: 0, err: null };
 

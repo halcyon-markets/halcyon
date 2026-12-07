@@ -11,14 +11,14 @@ What works today:
 - **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, USDC deposits from Arbitrum, Base, Ethereum or Optimism (through LI.FI) and withdrawals to Arbitrum. Real orders on mainnet.
 - **Spot**: Hyperliquid's spot order book with a candle chart and price grouping (also in the perps book), market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
 - **Sub-accounts**: pick which Hyperliquid account Perps and Spot trade, create sub-accounts, move USDC between them and the main account.
-- **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
+- **Swap**: Arbitrum, Base, Ethereum, Optimism, HyperEVM and Elysium, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
 
 - **Borrow**: Aave v3 on Arbitrum and Base, HyperLend on HyperEVM (HYPE, kHYPE, wstHYPE, UBTC, UETH as collateral). Supply, borrow, repay, withdraw, with the health factor before and after each action. Plain ETH and HYPE go through the WETH gateway, no wrapping. Per-asset collateral switch.
 - **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock), every open trader vault above $50k with deposit and withdraw, and lending on Aave or HyperLend.
 - **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
 - **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
-- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history, plus on-chain swaps (LI.FI), Aave and HyperLend loans and CoW fills, each with CSV download.
+- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and six chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history, plus on-chain swaps (LI.FI), Aave and HyperLend loans and CoW fills, each with CSV download.
 
 Underneath: every transaction is simulated before the wallet is asked to sign; each chain has several RPCs with automatic fallback; the site is installable as an app; a content security policy limits where scripts and frames can come from; and every push is smoke-tested in a browser before it deploys.
 

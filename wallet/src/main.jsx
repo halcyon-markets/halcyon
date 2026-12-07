@@ -3,6 +3,7 @@
    and window.HL (Hyperliquid info, websocket and signed trading through an approved agent key). */
 import './rpc.js';
 import { clean, safeUrl, cleaned } from './clean.js';
+import { hyperevm, elysium } from './chains.js';
 import { createWalletClient, custom } from 'viem';
 import { arbitrum, mainnet, base, optimism } from 'viem/chains';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -14,7 +15,7 @@ const HAS_PRIVY = APP_ID && !/YOUR_PRIVY_APP_ID/i.test(APP_ID);
 
 /* ------------------------------------------------------------------ wallet state */
 const listeners = new Set();
-const NATIVE_SYM = { 1: 'ETH', 10: 'ETH', 8453: 'ETH', 42161: 'ETH', 999: 'HYPE' };
+const NATIVE_SYM = { 1: 'ETH', 10: 'ETH', 8453: 'ETH', 42161: 'ETH', 999: 'HYPE', 99901: 'HYPE' };
 let midsAt = 0, midsP = null;
 async function nativePx(sym) {
   if (!midsP || Date.now() - midsAt > 60000) { midsAt = Date.now(); midsP = info.allMids(); }
@@ -70,8 +71,7 @@ const W = {
     if ((await W.chainId()) === id) return;
     try { await p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); }
     catch (e) {
-      const hyperevm = { name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: ['https://rpc.hyperliquid.xyz/evm'] } }, blockExplorers: { default: { url: 'https://hyperevmscan.io' } } };
-      const ch = { 1: mainnet, 42161: arbitrum, 8453: base, 10: optimism, 999: hyperevm }[id];
+      const ch = { 1: mainnet, 42161: arbitrum, 8453: base, 10: optimism, 999: hyperevm, 99901: elysium }[id];
       if (e && (e.code === 4902 || /unrecognized|not added/i.test(e.message || '')) && ch) {
         await p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: ch.name, nativeCurrency: ch.nativeCurrency, rpcUrls: ch.rpcUrls.default.http, blockExplorerUrls: [ch.blockExplorers.default.url] }] });
       } else throw e;

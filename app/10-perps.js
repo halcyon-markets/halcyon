@@ -338,7 +338,7 @@
   function depositDlg() {
     if (!window.HWallet || !HWallet.address) return connectWallet();
     var D = { chain: 42161, tok: null, bal: null, q: null, seq: 0, busy: null }, a = HWallet.address;
-    var src = CHAINS.filter(function (c) { return c.id !== 999; });
+    var src = CHAINS.filter(function (c) { return c.id !== 999 && c.id !== 99901; });
     var b = modal('Deposit to Hyperliquid', '<div class="fm"><p>LI.FI moves USDC from another chain into your Hyperliquid perps balance, at the same address. One transaction from your wallet; the bridge then takes a few minutes.</p>' +
       '<div class="chips" id="dpCh">' + src.map(function (c) { return '<button class="chip2' + (c.id === D.chain ? ' on' : '') + '" data-c="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div>' +
       field('dpAmt', '<span>Amount</span><span class="lnk" id="dpBal">Wallet —</span>', '', 'USDC') +

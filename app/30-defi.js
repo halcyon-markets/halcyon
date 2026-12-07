@@ -3,7 +3,7 @@
      BORROW, EARN, OTC, REWARDS — on Aave v3, Hyperliquid vaults, CoW Protocol
      and Hyperliquid referrals. Halcyon has no contract of its own.
      ===================================================================== */
-  var CNAME = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum', 999: 'HyperEVM' };
+  var CNAME = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum', 999: 'HyperEVM', 99901: 'Elysium' };
   var ICMAP = { WETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC', UBTC: 'BTC', UETH: 'ETH', WHYPE: 'HYPE', USDT0: 'USDT' };
   function aIc(s, cls) { return HP[s] ? ic(s, cls) : HP[ICMAP[s]] ? ic(ICMAP[s], cls) : ic(s, cls); }
   function me() { return window.HWallet && HWallet.address; }

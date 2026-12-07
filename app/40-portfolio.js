@@ -3,7 +3,7 @@
      PORTFOLIO — read-only. Every number comes from the protocol that holds it.
      ===================================================================== */
   var PF = { d: null, at: 0, busy: false, hk: 'fills', hr: 30, hist: {}, hbusy: false };
-  var PF_USDC = { 42161: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', 8453: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 1: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 10: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', 999: '0xb88339CB7199b77E23DB6E890353E22632Ba630f' };
+  var PF_USDC = { 99901: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', 42161: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', 8453: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 1: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 10: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', 999: '0xb88339CB7199b77E23DB6E890353E22632Ba630f' };
   var PF_LOANS = [42161, 8453, 999], PF_COW = [42161, 8453, 1];
   var HLP_ADDR = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
   function settle(p) { return p.then(function (v) { return { ok: 1, v: v }; }, function (e) { return { ok: 0, e: e }; }); }
@@ -42,7 +42,7 @@
     d.cow = []; if (r[7].ok) r[7].v.forEach(function (x, i) { if (x.ok) (x.v || []).filter(function (o) { return o.status === 'open'; }).forEach(function (o) { o.chainId = PF_COW[i]; d.cow.push(o); }); });
     // wallets
     d.wallet = []; if (r[8].ok) r[8].v.forEach(function (pair, i) {
-      var c = CHAINS[i], nat = c.id === 999 ? 'HYPE' : 'ETH';
+      var c = CHAINS[i], nat = c.id === 999 || c.id === 99901 ? 'HYPE' : 'ETH';
       if (pair[0].ok) { var n = fromUnits(BigInt(pair[0].v), 18); if (n > 1e-7) d.wallet.push({ chain: c.n, sym: nat, amt: n, usd: n * px(nat) }); } else d.errs.push(c.n + ' wallet');
       if (pair[1].ok) { var u = fromUnits(pair[1].v, 6); if (u > 0.001) d.wallet.push({ chain: c.n, sym: 'USDC', amt: u, usd: u }); }
     });
@@ -70,7 +70,7 @@
     var tot = parts.reduce(function (s, x) { return s + x[1]; }, 0);
     $('#pfBar').innerHTML = tot ? parts.map(function (x) { return '<i style="flex:' + x[1] / tot + ';background:' + x[2] + '" title="' + x[0] + ': ' + usd(x[1]) + '"></i>'; }).join('') : '<i style="flex:1;background:var(--well)"></i>';
     $('#pfLeg').innerHTML = parts.map(function (x) { return '<span><i style="background:' + x[2] + '"></i>' + x[0] + ' <b class="num">' + (x[1] / tot * 100).toFixed(0) + '%</b></span>'; }).join('');
-    var wait = !conn ? 'Connect a wallet to see what this address holds.' : !d ? 'Reading Hyperliquid, Aave, HyperLend, CoW and five chains…' : '';
+    var wait = !conn ? 'Connect a wallet to see what this address holds.' : !d ? 'Reading Hyperliquid, Aave, HyperLend, CoW and six chains…' : '';
     // positions
     $('#pfPos').innerHTML = wait ? pfEmpty(wait) : !d.pos.length ? pfEmpty('No open perps positions.') : '<table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>PnL</th><th>Liquidation</th></tr></thead><tbody>' + d.pos.map(function (p) {
       var s = +p.szi, m = P.byName[p.coin], mark = m ? pxOf(m) : +p.entryPx, dd = dec(mark), pnl = +p.unrealizedPnl, dist = pfDist(p);
@@ -84,7 +84,7 @@
     var hb = d ? [{ k: 'Perps account', s: 'USDC margin and PnL', usd: d.perps }].concat(d.spot.map(function (x) { return { k: x.coin, s: 'Spot · ' + fmt(x.amt, x.amt < 1 ? 6 : 4) + (x.px ? '' : ' · no reliable price, not counted'), usd: x.usd, ic: x.coin, keep: !x.px }; }), d.vaults.map(function (v) { return { k: v.addr.toLowerCase() === HLP_ADDR ? 'HLP vault' : 'Vault ' + short(v.addr), s: v.lock && v.lock > Date.now() ? 'locked until ' + new Date(v.lock).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'unlocked', usd: v.usd }; }), d.subs.map(function (x) { return { k: x.name, s: 'Sub-account · ' + short(x.addr), usd: x.usd }; })).filter(function (x) { return x.usd > 0.005 || x.keep; }) : [];
     $('#pfHl').innerHTML = wait ? pfEmpty(wait) : !hb.length ? pfEmpty('Nothing on Hyperliquid yet.') : '<table class="t"><tbody>' + hb.map(function (x) { return '<tr><td><span class="nm">' + (x.ic ? aIc(x.ic, 'sm') : '') + '<span>' + x.k + '<small class="q">' + x.s + '</small></span></span></td><td>' + (x.keep ? '—' : usd(x.usd)) + '</td></tr>'; }).join('') + '</tbody></table>';
     // wallets
-    $('#pfWal').innerHTML = wait ? pfEmpty(wait) : !d.wallet.length ? pfEmpty('No ETH, HYPE or USDC in this wallet on the five chains we check.') : '<table class="t"><tbody>' + d.wallet.map(function (x) { return '<tr><td><span class="nm">' + aIc(x.sym, 'sm') + '<span>' + x.sym + '<small class="q">' + x.chain + '</small></span></span></td><td>' + fmt(x.amt, x.amt < 1 ? 6 : 4) + '</td><td>' + usd(x.usd) + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('#pfWal').innerHTML = wait ? pfEmpty(wait) : !d.wallet.length ? pfEmpty('No ETH, HYPE or USDC in this wallet on the six chains we check.') : '<table class="t"><tbody>' + d.wallet.map(function (x) { return '<tr><td><span class="nm">' + aIc(x.sym, 'sm') + '<span>' + x.sym + '<small class="q">' + x.chain + '</small></span></span></td><td>' + fmt(x.amt, x.amt < 1 ? 6 : 4) + '</td><td>' + usd(x.usd) + '</td></tr>'; }).join('') + '</tbody></table>';
     // orders
     var ol = d ? d.hlOrders.map(function (o) { var sp = SP.by[o.coin]; return { w: sp ? 'Spot' : 'Perps', m: sp ? spName(sp) : o.coin + '-USD', side: o.side === 'B' ? 'Buy' : 'Sell', px: +o.limitPx, sz: +o.sz, link: sp ? '#/app/spot' : '#/app/perps' }; }).concat(d.cow.map(function (o) { return { w: 'OTC · ' + CNAME[o.chainId], m: 'CoW order', side: 'Sell', px: null, sz: null, link: '#/app/otc', exp: o.validTo }; })) : [];
     $('#pfOrd').innerHTML = wait ? pfEmpty(wait) : !ol.length ? pfEmpty('No open orders.') : '<table class="t"><thead><tr><th>Where</th><th>Market</th><th>Side</th><th>Price</th><th></th></tr></thead><tbody>' + ol.map(function (o) { return '<tr><td>' + o.w + '</td><td>' + o.m + '</td><td class="' + (o.side === 'Buy' ? 'up' : 'down') + '">' + o.side + '</td><td>' + (o.px ? fmt(o.px, dec(o.px)) : o.exp ? 'until ' + new Date(o.exp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—') + '</td><td><a class="sbtn" href="' + o.link + '">Open</a></td></tr>'; }).join('') + '</tbody></table>';
@@ -107,7 +107,7 @@
       } }
   };
   // on-chain history: swaps from LI.FI's record of the wallet, loans from Aave's API, CoW fills from CoW's order book
-  var CHN = { 1: 'Ethereum', 10: 'Optimism', 56: 'BNB Chain', 137: 'Polygon', 8453: 'Base', 42161: 'Arbitrum', 999: 'HyperEVM', 43114: 'Avalanche', 324: 'zkSync', 59144: 'Linea', 534352: 'Scroll', 130: 'Unichain' };
+  var CHN = { 1: 'Ethereum', 10: 'Optimism', 56: 'BNB Chain', 137: 'Polygon', 8453: 'Base', 42161: 'Arbitrum', 999: 'HyperEVM', 99901: 'Elysium', 43114: 'Avalanche', 324: 'zkSync', 59144: 'Linea', 534352: 'Scroll', 130: 'Unichain' };
   function chn(id) { return CHN[id] || 'Chain ' + (+id || '?'); }
   function units(v, d) { try { return fromUnits(BigInt(v || 0), +d || 0); } catch (e) { return ''; } }
   HK.swaps = { cols: ['Time', 'Route', 'Sent', 'Sent token', 'Received', 'Received token', 'Value (USD)', 'Status', 'Via', 'Tx hash'],
