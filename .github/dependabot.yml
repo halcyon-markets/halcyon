@@ -8,6 +8,18 @@ updates:
     open-pull-requests-limit: 5
     groups:
       wallet: { patterns: ['*'] }
+    # Privy's optional peers: they move when Privy moves, or npm refuses the install
+    ignore:
+      - dependency-name: '@farcaster/mini-app-solana'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@solana/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@solana-program/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@abstract-foundation/agw-client'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'permissionless'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /tests
     schedule: { interval: weekly, day: monday }
