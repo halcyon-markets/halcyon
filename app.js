@@ -43,7 +43,28 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#toast').classList.remove('on'); }, 2600);
   }
   function modal(title, html) { $('#mdlT').textContent = title; $('#mdlB').innerHTML = html; $('#mdl').classList.add('on'); return $('#mdlB'); }
-  function closeModal() { $('#mdl').classList.remove('on'); }
+  var ackOpen = false;
+  function closeModal() {
+    $('#mdl').classList.remove('on');
+    if (ackOpen) { ackOpen = false; location.hash = '#/'; }
+  }
+  // first visit to the app: say plainly what this is before anyone signs anything
+  function acked() { try { return localStorage.getItem('halcyon.ack.v1') === '1'; } catch (e) { return true; } }
+  function askAck() {
+    if (acked() || ackOpen) return;
+    var b = modal('Before you start',
+      '<div class="ack"><p>Halcyon sends real orders to Hyperliquid mainnet and real swaps through LI.FI. Losses are real too, and transactions can\'t be undone.</p>' +
+      '<ul><li>I am not in the United States, Ontario, or a sanctioned country or region.</li>' +
+      '<li>I understand leveraged trading can lose all of my margin.</li>' +
+      '<li>I have read and accept the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> notes.</li></ul>' +
+      '<div class="ack-b"><button class="btn" id="ackYes">I agree</button><a class="lnk" href="#/" id="ackNo">Take me back</a></div></div>');
+    ackOpen = true;
+    b.querySelector('#ackYes').addEventListener('click', function () {
+      try { localStorage.setItem('halcyon.ack.v1', '1'); } catch (e) {}
+      ackOpen = false; $('#mdl').classList.remove('on');
+    });
+    b.querySelector('#ackNo').addEventListener('click', function () { ackOpen = false; $('#mdl').classList.remove('on'); });
+  }
   $('#mdlX').addEventListener('click', closeModal);
   $('#mdl').addEventListener('click', function (e) { if (e.target.id === 'mdl') closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); $$('.pop.on,.ddl.on').forEach(function (p) { p.classList.remove('on'); }); } });
@@ -756,6 +777,7 @@
   });
   function show(p) {
     if (!INIT[p]) p = 'perps';
+    askAck();
     if (!liveState) { wantPage = p; $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); }); $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); }); document.body.classList.add('px-wait'); return; }
     $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); });
     $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); });

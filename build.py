@@ -99,6 +99,9 @@ if THEME == 'pagi':
     open(os.path.join(SITE, 'index.html'), 'w').write(out)
 open(os.path.join(SITE, 'CNAME'), 'w').write('enterhalcyon.markets\n')
 shutil.copy(os.path.join(D, '404.html'), os.path.join(SITE, '404.html'))
+shutil.copy(os.path.join(D, 'brand', 'og.jpg'), os.path.join(SITE, 'og.jpg'))
+for f in ['terms.html', 'privacy.html']:
+    shutil.copy(os.path.join(D, f), os.path.join(SITE, f))
 
 # ---------------- dusk variant ----------------
 h = out

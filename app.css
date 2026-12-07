@@ -367,3 +367,13 @@ button.tk:hover{background:#333D45}
 .keys kbd{font:600 11px/1 var(--sans);min-width:18px;padding:3px 5px;border-radius:4px;text-align:center;color:var(--body);box-shadow:inset 0 0 0 1px var(--line),inset 0 -1px 0 rgba(255,255,255,.04)}
 .keys span{margin:0 4px;opacity:.6}
 @media (hover:none){.keys{display:none}}
+
+/* first-use notice */
+.ack p{color:var(--body);line-height:1.6;margin:0 0 14px}
+.ack ul{margin:0 0 20px;padding-left:18px;color:var(--body);line-height:1.6}
+.ack li{margin-bottom:6px}
+.ack a{color:var(--light)}
+.ack-b{display:flex;align-items:center;gap:20px}
+.ack ul li{list-style:disc}
+.ack-b .btn{flex:0 0 auto;width:auto;padding:0 26px}
+.ack-b .lnk{white-space:nowrap;font-size:14px}

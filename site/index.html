@@ -11,7 +11,13 @@
 <meta property="og:url" content="https://enterhalcyon.markets/">
 <meta property="og:title" content="Halcyon · Hyperliquid perps and LI.FI swaps">
 <meta property="og:description" content="Trade Hyperliquid perps and swap tokens through LI.FI. Your wallet signs every order, and we don't add a fee.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://enterhalcyon.markets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Halcyon: a sunset over the sea, with the line The Hyperliquid order book, with nothing in the way.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@enterhalcyon">
+<meta name="twitter:image" content="https://enterhalcyon.markets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316151C'/%3E%3Cpath d='M9 18a7 7 0 0 1 14 0Z' fill='%23FFC98A'/%3E%3Crect x='5' y='19.5' width='22' height='1.8' rx='.9' fill='%23F4EEEA'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -794,6 +800,16 @@ button.tk:hover{background:#3A3444}
 .keys span{margin:0 4px;opacity:.6}
 @media (hover:none){.keys{display:none}}
 
+/* first-use notice */
+.ack p{color:var(--body);line-height:1.6;margin:0 0 14px}
+.ack ul{margin:0 0 20px;padding-left:18px;color:var(--body);line-height:1.6}
+.ack li{margin-bottom:6px}
+.ack a{color:var(--light)}
+.ack-b{display:flex;align-items:center;gap:20px}
+.ack ul li{list-style:disc}
+.ack-b .btn{flex:0 0 auto;width:auto;padding:0 26px}
+.ack-b .lnk{white-space:nowrap;font-size:14px}
+
 
 .view{display:none}.view.on{display:block}
 body.in-app>.nav,body.in-app #site-foot{display:none}
@@ -811,7 +827,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <a href="#perps">Perps</a><a href="#swap">Swap</a><a href="#otc">OTC</a><a href="#borrow">Borrow</a><a href="#earn">Earn</a><a href="#/app/perps">Markets</a><a href="#/docs">Docs</a>
     </div>
     <div class="acts">
-      <a class="xk" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a>
+      <a class="xk" href="https://x.com/enterhalcyon" target="_blank" rel="noopener" aria-label="Halcyon on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a>
       <a class="cta" href="#/app/perps">Open app</a>
       <button class="menu" aria-label="Menu" aria-expanded="false"><i></i></button>
     </div>
@@ -1221,7 +1237,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <p>That may change one day. If it does, the fee will show on the ticket before you sign, and this table will say so first.</p></section><section id="d-risks" class="rv"><h2>Risks.</h2><p>Leverage cuts both ways. At 10x, a 10% move against you wipes out the margin. Perps can be liquidated, funding is paid every hour, and prices can gap. Swaps can fail and still cost gas. Tokens can go to zero. None of this is advice. Start small.</p></section><section id="d-about" class="rv"><h2>About.</h2><p>Halcyon is an independent project. It is not affiliated with Hyperliquid, LI.FI or Privy; it simply uses them.</p><p>We built it because we wanted one calm screen for the two things we actually do on-chain: trade perps and swap tokens. No feeds, no banners, no fee tucked into the price. The sea in the background is there because staring at red candles all day is bad enough.</p></section><section id="d-changelog" class="rv"><h2>Changelog.</h2>
 <dl><dt>6 Dec 2026</dt><dd>Live at enterhalcyon.markets. Perps on Hyperliquid mainnet, swaps through LI.FI on five chains, sign-in with Privy. Keyboard shortcuts on the order ticket. OTC, Borrow, Earn and Rewards open as previews.</dd></dl></section><section id="d-questions" class="rv"><h2>Questions.</h2><h3>Is any of this live?</h3><p>Perps and Swap are, on mainnet, with real money. Everything else is a preview.</p>
 <h3>Can Halcyon move my funds?</h3><p>No. There is no Halcyon contract, and the trading key can't withdraw. The only transactions that happen are the ones your wallet shows you and you sign.</p>
-<h3>Something broke. Who do I tell?</h3><p>Send a message on X. Include what you clicked and what the error said.</p></section></article>
+<h3>Something broke. Who do I tell?</h3><p>Message <a href="https://x.com/enterhalcyon" target="_blank" rel="noopener">@enterhalcyon</a> on X. Include what you clicked and what the error said.</p></section></article>
 </div>
 </div>
 <div class="view" id="view-app">
@@ -1459,20 +1475,20 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <a class="logo" href="#top"><svg width="38" height="22" viewBox="0 0 38 22" aria-hidden="true"><path d="M11 11a8 8 0 0 1 16 0Z" fill="#FFC98A"/><rect x="1" y="12.5" width="36" height="1.6" rx=".8" fill="#F4EEEA"/><rect x="8" y="16.5" width="22" height="1.4" rx=".7" fill="#B6ADB8"/><rect x="14" y="20" width="10" height="1.2" rx=".6" fill="#7A7082"/></svg>halcyon</a>
       <div class="cols">
         <div><h5>Products</h5><ul><li><a href="#perps">Perps</a></li><li><a href="#swap">Swap</a></li><li><a href="#otc">OTC</a></li><li><a href="#borrow">Borrow</a></li><li><a href="#earn">Earn</a></li></ul></div>
-        <div><h5>Protocol</h5><ul><li><a href="#/app/perps">Markets</a></li><li><a href="#rewards">Rewards</a></li><li><a href="#/docs">Docs</a></li><li><a href="#questions">Questions</a></li></ul></div>
-        <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="#" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
+        <div><h5>Protocol</h5><ul><li><a href="#/app/perps">Markets</a></li><li><a href="#rewards">Rewards</a></li><li><a href="#/docs">Docs</a></li><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="#questions">Questions</a></li></ul></div>
+        <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="https://x.com/enterhalcyon" target="_blank" rel="noopener" aria-label="Halcyon on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live, and the numbers shown for them are made up.</p>
+    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live. Not available in the United States, Ontario or sanctioned regions; see the <a href="terms.html">Terms</a>.</p>
   </div>
 </footer></div>
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 46143, "ch": 7.7, "v": 44424497989}, "ETH": {"p": 1433.59, "ch": 8.417, "v": 16003732461}, "USDC": {"p": 1, "ch": 0.008, "v": 14856324198}, "SOL": {"p": 60.94, "ch": 8.646, "v": 4532196048}, "HYPE": {"p": 62.53, "ch": 6.698, "v": 1003152774}, "ARB": {"p": 0.110234, "ch": 10.263, "v": 123567336}, "KITE": {"p": 0.091989, "ch": -6.813, "v": 11840346}, "PURR": {"p": 0.059328, "ch": -4.413, "v": 866081}, "DRIFT": {"p": 0.00729067, "ch": 14.866, "v": 2036947}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 47337, "ch": 7.717, "v": 45745108745}, "ETH": {"p": 1471.81, "ch": 5.91, "v": 15247309077}, "USDC": {"p": 1, "ch": 0.03, "v": 15247534255}, "SOL": {"p": 61.45, "ch": 4.614, "v": 4125943196}, "HYPE": {"p": 61.67, "ch": 1.135, "v": 994196386}, "ARB": {"p": 0.108423, "ch": 8.122, "v": 115413673}, "KITE": {"p": 0.091789, "ch": -4.573, "v": 10977701}, "PURR": {"p": 0.059406, "ch": -6.61, "v": 1053123}, "DRIFT": {"p": 0.00739961, "ch": 10.786, "v": 2096082}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796599132396;
+  window.HPRICE_AT = 1796618670011;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -1924,7 +1940,28 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#toast').classList.remove('on'); }, 2600);
   }
   function modal(title, html) { $('#mdlT').textContent = title; $('#mdlB').innerHTML = html; $('#mdl').classList.add('on'); return $('#mdlB'); }
-  function closeModal() { $('#mdl').classList.remove('on'); }
+  var ackOpen = false;
+  function closeModal() {
+    $('#mdl').classList.remove('on');
+    if (ackOpen) { ackOpen = false; location.hash = '#/'; }
+  }
+  // first visit to the app: say plainly what this is before anyone signs anything
+  function acked() { try { return localStorage.getItem('halcyon.ack.v1') === '1'; } catch (e) { return true; } }
+  function askAck() {
+    if (acked() || ackOpen) return;
+    var b = modal('Before you start',
+      '<div class="ack"><p>Halcyon sends real orders to Hyperliquid mainnet and real swaps through LI.FI. Losses are real too, and transactions can\'t be undone.</p>' +
+      '<ul><li>I am not in the United States, Ontario, or a sanctioned country or region.</li>' +
+      '<li>I understand leveraged trading can lose all of my margin.</li>' +
+      '<li>I have read and accept the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> notes.</li></ul>' +
+      '<div class="ack-b"><button class="btn" id="ackYes">I agree</button><a class="lnk" href="#/" id="ackNo">Take me back</a></div></div>');
+    ackOpen = true;
+    b.querySelector('#ackYes').addEventListener('click', function () {
+      try { localStorage.setItem('halcyon.ack.v1', '1'); } catch (e) {}
+      ackOpen = false; $('#mdl').classList.remove('on');
+    });
+    b.querySelector('#ackNo').addEventListener('click', function () { ackOpen = false; $('#mdl').classList.remove('on'); });
+  }
   $('#mdlX').addEventListener('click', closeModal);
   $('#mdl').addEventListener('click', function (e) { if (e.target.id === 'mdl') closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); $$('.pop.on,.ddl.on').forEach(function (p) { p.classList.remove('on'); }); } });
@@ -2637,6 +2674,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   });
   function show(p) {
     if (!INIT[p]) p = 'perps';
+    askAck();
     if (!liveState) { wantPage = p; $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); }); $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); }); document.body.classList.add('px-wait'); return; }
     $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); });
     $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); });
