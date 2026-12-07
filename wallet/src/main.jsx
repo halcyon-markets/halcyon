@@ -230,6 +230,21 @@ window.HL = {
   async watchFills(user, fn) {
     return getSubs().userFills({ user }, (d) => { if (!d.isSnapshot) fn(d.fills || []); });
   },
+  /* vaults: HLP and any other Hyperliquid vault, deposits come from the perps balance */
+  async vault(addr, user) {
+    const [d, eq] = await Promise.all([info.vaultDetails({ vaultAddress: addr, user: user || undefined }), user ? info.userVaultEquities({ user }) : Promise.resolve([])]);
+    return { d, mine: (eq || []).find((x) => x.vaultAddress.toLowerCase() === addr.toLowerCase()) || null };
+  },
+  async vaultTransfer(addr, isDeposit, usd) {
+    const ex = await agentExchange();
+    return ex.vaultTransfer({ vaultAddress: addr, isDeposit, usd: Math.floor(usd * 1e6) });
+  },
+  /* referrals: Hyperliquid's own program */
+  async referral(user) { return info.referral({ user }); },
+  async setReferrer(code) { const ex = await agentExchange(); return ex.setReferrer({ code }); },
+  async registerReferrer(code) { const ex = await agentExchange(); return ex.registerReferrer({ code }); },
+  async claimRewards() { const ex = await agentExchange(); return ex.claimRewards(); },
   forgetAgent() { if (W.address) localStorage.removeItem(AGENT_KEY(W.address)); },
 };
+import './defi.js';
 window.dispatchEvent(new Event('hwallet-ready'));

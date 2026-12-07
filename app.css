@@ -396,3 +396,21 @@ button.lnk{background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .fm .inp input,#twapBox input,#scaleBox input{min-width:0;width:100%}
 .chainsel{font-size:inherit;font-weight:600;margin-left:2px}
 .chainsel .cv{font-size:9px;opacity:.7}
+
+/* borrow, earn, otc, rewards */
+.hfbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}
+.hfbig b{font-family:var(--serif);font-weight:300;font-size:46px;line-height:1;letter-spacing:-.02em}
+.hfbig span{color:var(--quiet);font-size:13px}
+.hf-ok{color:#7FDDB0}.hf-mid{color:#F2C46B}.hf-bad{color:#FF9A90}
+.earn2{margin-top:6px}
+.earn2 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.otsteps{margin:4px 0 0;padding-left:18px;color:var(--body);line-height:1.6;font-size:14.5px}
+.otsteps li{margin-bottom:12px}
+.otsteps b{color:var(--pearl);font-weight:600}
+.kv2 .r .chips{justify-content:flex-end}
+.kv2 .r .chip2{height:26px;padding:0 10px;font-size:12px}
+.rwst{color:var(--body);font-size:14.5px;line-height:1.6;margin:0 0 12px}
+.rwcode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.rwcode b{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:.02em}
+.rwlink{font-size:13px;color:var(--quiet);word-break:break-all}
+.st-open{color:#F2C46B}.st-done{color:#7FDDB0}.st-off{color:var(--quiet)}

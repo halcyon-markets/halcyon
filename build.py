@@ -82,6 +82,8 @@ CONFIG = '''<script>
    While it is left as YOUR_PRIVY_APP_ID, "Connect wallet" uses the browser wallet (MetaMask, Rabby…). */
 window.HALCYON_CONFIG = {
   privyAppId: 'cmxcfiu3y01870giflc3cr87d',
+  // Hyperliquid referral code suggested on the Rewards page; empty means none
+  referralCode: '',
   loginMethods: ['wallet', 'email']
 };
 </script>'''

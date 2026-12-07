@@ -274,7 +274,7 @@
     set('lsOut', fmt(q, 4)); set('lsOut2', fmt(q, 4) + ' HYPE'); set('lsRate', '1 USDC = ' + fmt(1 / hp, 5) + ' HYPE');
     set('lsMin', fmt(q * .995, 4) + ' HYPE');
     set('lv1', fmt(q * .73, 4)); set('lv2', fmt(q * .252, 4)); set('lv3', fmt(q * .018, 4));
-    if (X.KITE) { var kp = X.KITE.p; set('lkM', fmt(kp, 4)); set('lkP', fmt(kp * 1.05, 4)); set('lkQ', fmt(Math.round(180 / kp / 50) * 50, 0)); }
+    if (X.ETH) { var kp = X.ETH.p; set('lkM', fmt(kp, 1)); set('lkP', fmt(kp * 1.03, 1)); }
     var tb = document.getElementById('lpos');
     if (tb && X.ETH && X.BTC) {
       tb.innerHTML = [['ETH', 5, 4000, .9912, 1.075, .96], ['BTC', 3, 5000, .9934, 0, 0]].map(function (r) {

@@ -1,0 +1,220 @@
+/* Borrow, Earn and OTC run on existing audited protocols; Halcyon deploys no contracts.
+   Aave v3 (Arbitrum, Base) for lending and borrowing, CoW Protocol for OTC-style limit orders.
+   Addresses come from bgd-labs/aave-address-book and were checked on-chain
+   (PoolAddressesProvider.getPool, GPv2Settlement.vaultRelayer). */
+import { createPublicClient, http, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
+import { arbitrum, base, mainnet } from 'viem/chains';
+
+// main.jsx sets window.HWallet; imports run first, so look it up on use
+const hw = () => window.HWallet;
+
+const RPC = { 42161: 'https://arb1.arbitrum.io/rpc', 8453: 'https://base-rpc.publicnode.com', 1: 'https://ethereum-rpc.publicnode.com' };
+const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet };
+const clients = {};
+function pc(id) {
+  if (!clients[id]) clients[id] = createPublicClient({ chain: VCHAIN[id], transport: http(RPC[id]), batch: { multicall: true } });
+  return clients[id];
+}
+
+const ERC20 = parseAbi([
+  'function balanceOf(address) view returns (uint256)',
+  'function allowance(address,address) view returns (uint256)',
+  'function approve(address,uint256) returns (bool)',
+  'function totalSupply() view returns (uint256)',
+]);
+const WETH_ABI = parseAbi(['function deposit() payable', 'function withdraw(uint256)']);
+
+async function approveIfShort(chainId, token, spender, need) {
+  const have = await pc(chainId).readContract({ address: token, abi: ERC20, functionName: 'allowance', args: [hw().address, spender] });
+  if (have >= need) return;
+  const h = await hw().sendTx({ chainId, to: token, data: encodeFunctionData({ abi: ERC20, functionName: 'approve', args: [spender, need] }) });
+  await hw().waitTx(h);
+}
+async function send(chainId, to, data, value) {
+  const h = await hw().sendTx({ chainId, to, data, value });
+  await hw().waitTx(h);
+  return h;
+}
+
+/* ------------------------------------------------------------------ Aave v3 */
+const POOL_ABI = parseAbi([
+  'function getReserveData(address asset) view returns ((uint256 configuration, uint128 liquidityIndex, uint128 currentLiquidityRate, uint128 variableBorrowIndex, uint128 currentVariableBorrowRate, uint128 currentStableBorrowRate, uint40 lastUpdateTimestamp, uint16 id, address aTokenAddress, address stableDebtTokenAddress, address variableDebtTokenAddress, address interestRateStrategyAddress, uint128 accruedToTreasury, uint128 unbacked, uint128 isolationModeTotalDebt))',
+  'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
+  'function supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)',
+  'function withdraw(address asset, uint256 amount, address to) returns (uint256)',
+  'function borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)',
+  'function repay(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf) returns (uint256)',
+  'function setUserUseReserveAsCollateral(address asset, bool useAsCollateral)',
+]);
+const ORACLE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+
+const AAVE = {
+  42161: {
+    name: 'Arbitrum', pool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
+    assets: [
+      { s: 'USDC', a: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', d: 6 },
+      { s: 'WETH', a: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', d: 18, weth: 1 },
+      { s: 'wstETH', a: '0x5979D7b546E38E414F7E9822514be443A4800529', d: 18 },
+      { s: 'weETH', a: '0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe', d: 18 },
+      { s: 'WBTC', a: '0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f', d: 8 },
+      { s: 'ARB', a: '0x912CE59144191C1204E64559FE8253a0e49E6548', d: 18 },
+    ],
+  },
+  8453: {
+    name: 'Base', pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+    assets: [
+      { s: 'USDC', a: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', d: 6 },
+      { s: 'WETH', a: '0x4200000000000000000000000000000000000006', d: 18, weth: 1 },
+      { s: 'cbBTC', a: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', d: 8 },
+      { s: 'wstETH', a: '0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452', d: 18 },
+      { s: 'weETH', a: '0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A', d: 18 },
+      { s: 'cbETH', a: '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22', d: 18 },
+    ],
+  },
+};
+const SECS = 31536000;
+const apy = (ray) => { const apr = Number(ray) / 1e27; return (Math.pow(1 + apr / SECS, SECS) - 1) * 100; };
+const bit = (cfg, n) => ((cfg >> BigInt(n)) & 1n) === 1n;
+const units = (v, d) => Number(v) / Math.pow(10, d);
+
+window.HAave = {
+  chains: AAVE,
+  /* rates, sizes, prices and risk parameters, straight from the Pool */
+  async markets(chainId) {
+    const c = AAVE[chainId], p = pc(chainId);
+    const rd = await Promise.all(c.assets.map((x) => p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getReserveData', args: [x.a] })));
+    const px = await Promise.all(c.assets.map((x) => p.readContract({ address: c.oracle, abi: ORACLE_ABI, functionName: 'getAssetPrice', args: [x.a] })));
+    const sup = await Promise.all(rd.map((r) => p.readContract({ address: r.aTokenAddress, abi: ERC20, functionName: 'totalSupply' })));
+    const bor = await Promise.all(rd.map((r) => p.readContract({ address: r.variableDebtTokenAddress, abi: ERC20, functionName: 'totalSupply' })));
+    return c.assets.map((x, i) => {
+      const cfg = rd[i].configuration, price = Number(px[i]) / 1e8;
+      return {
+        ...x, price, aToken: rd[i].aTokenAddress, vToken: rd[i].variableDebtTokenAddress,
+        supplyApy: apy(rd[i].currentLiquidityRate), borrowApy: apy(rd[i].currentVariableBorrowRate),
+        ltv: Number(cfg & 0xffffn) / 100, liqThreshold: Number((cfg >> 16n) & 0xffffn) / 100,
+        active: bit(cfg, 56), frozen: bit(cfg, 57), canBorrow: bit(cfg, 58), paused: bit(cfg, 60),
+        supplied: units(sup[i], x.d), borrowed: units(bor[i], x.d),
+      };
+    });
+  },
+  /* what one address has: per asset, plus the Pool's own health figures */
+  async account(chainId, user, mk) {
+    const c = AAVE[chainId], p = pc(chainId);
+    const [acc, rows] = await Promise.all([
+      p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getUserAccountData', args: [user] }),
+      Promise.all(mk.map(async (m) => {
+        const [w, s, b] = await Promise.all([
+          p.readContract({ address: m.a, abi: ERC20, functionName: 'balanceOf', args: [user] }),
+          p.readContract({ address: m.aToken, abi: ERC20, functionName: 'balanceOf', args: [user] }),
+          p.readContract({ address: m.vToken, abi: ERC20, functionName: 'balanceOf', args: [user] }),
+        ]);
+        return { s: m.s, wallet: w, supplied: s, borrowed: b };
+      })),
+    ]);
+    const eth = await p.getBalance({ address: user });
+    return {
+      collateralUsd: Number(acc[0]) / 1e8, debtUsd: Number(acc[1]) / 1e8, availableUsd: Number(acc[2]) / 1e8,
+      liqThreshold: Number(acc[3]) / 100, ltv: Number(acc[4]) / 100,
+      health: acc[1] === 0n ? Infinity : Number(acc[5]) / 1e18, eth, rows,
+    };
+  },
+  async supply(chainId, m, amt) {
+    const c = AAVE[chainId];
+    await hw().switchChain(chainId);
+    await approveIfShort(chainId, m.a, c.pool, amt);
+    return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'supply', args: [m.a, amt, hw().address, 0] }));
+  },
+  async withdraw(chainId, m, amt /* bigint, or 'max' */) {
+    const c = AAVE[chainId];
+    await hw().switchChain(chainId);
+    return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'withdraw', args: [m.a, amt === 'max' ? maxUint256 : amt, hw().address] }));
+  },
+  async borrow(chainId, m, amt) {
+    const c = AAVE[chainId];
+    await hw().switchChain(chainId);
+    return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'borrow', args: [m.a, amt, 2n, 0, hw().address] }));
+  },
+  async repay(chainId, m, amt /* bigint, or 'max' with the current debt as debt */, debt) {
+    const c = AAVE[chainId];
+    await hw().switchChain(chainId);
+    // interest keeps accruing between reading the debt and the transaction landing: allow a little extra
+    const need = amt === 'max' ? debt + debt / 500n + 10n : amt;
+    await approveIfShort(chainId, m.a, c.pool, need);
+    return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'repay', args: [m.a, amt === 'max' ? maxUint256 : amt, 2n, hw().address] }));
+  },
+  async setCollateral(chainId, m, on) {
+    const c = AAVE[chainId];
+    await hw().switchChain(chainId);
+    return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'setUserUseReserveAsCollateral', args: [m.a, on] }));
+  },
+  async wrapEth(chainId, wethAddr, amt) {
+    await hw().switchChain(chainId);
+    return send(chainId, wethAddr, encodeFunctionData({ abi: WETH_ABI, functionName: 'deposit' }), '0x' + amt.toString(16));
+  },
+};
+
+/* ------------------------------------------------------------------ CoW Protocol */
+const COW = {
+  42161: { api: 'https://api.cow.fi/arbitrum_one/api/v1', explorer: 'https://explorer.cow.fi/arb1/orders/' },
+  8453: { api: 'https://api.cow.fi/base/api/v1', explorer: 'https://explorer.cow.fi/base/orders/' },
+  1: { api: 'https://api.cow.fi/mainnet/api/v1', explorer: 'https://explorer.cow.fi/orders/' },
+};
+const SETTLEMENT = '0x9008D19f58AAbD9eD0D60971565AA8510560ab41';
+const RELAYER = '0xC92E8bdf79f0507f65a392b0ab4667716BFE0110';
+const APP_DATA = JSON.stringify({ appCode: 'Halcyon', metadata: {}, version: '1.4.0' });
+const DOMAIN_T = [{ name: 'name', type: 'string' }, { name: 'version', type: 'string' }, { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }];
+const ORDER_T = [
+  { name: 'sellToken', type: 'address' }, { name: 'buyToken', type: 'address' }, { name: 'receiver', type: 'address' },
+  { name: 'sellAmount', type: 'uint256' }, { name: 'buyAmount', type: 'uint256' }, { name: 'validTo', type: 'uint32' },
+  { name: 'appData', type: 'bytes32' }, { name: 'feeAmount', type: 'uint256' }, { name: 'kind', type: 'string' },
+  { name: 'partiallyFillable', type: 'bool' }, { name: 'sellTokenBalance', type: 'string' }, { name: 'buyTokenBalance', type: 'string' },
+];
+async function signTyped(chainId, primaryType, types, message) {
+  await hw().switchChain(chainId);
+  const data = { domain: { name: 'Gnosis Protocol', version: 'v2', chainId, verifyingContract: SETTLEMENT }, primaryType, types: { EIP712Domain: DOMAIN_T, ...types }, message };
+  return hw().provider().request({ method: 'eth_signTypedData_v4', params: [hw().address, JSON.stringify(data)] });
+}
+async function cowFetch(chainId, path, opt) {
+  const r = await fetch(COW[chainId].api + path, opt);
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) throw new Error((j && (j.description || j.errorType)) || t || ('CoW API ' + r.status));
+  return j;
+}
+
+window.HCow = {
+  chains: COW,
+  /* the market price right now, for reference next to the user's own price */
+  async quote(chainId, sellToken, buyToken, sellAmount, from) {
+    const q = await cowFetch(chainId, '/quote', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sellToken, buyToken, from: from || '0x0000000000000000000000000000000000000001', kind: 'sell', sellAmountBeforeFee: String(sellAmount), priceQuality: 'fast', signingScheme: 'eip712', appData: APP_DATA }),
+    });
+    return q.quote;
+  },
+  async orders(chainId, owner) { return cowFetch(chainId, '/account/' + owner + '/orders?limit=50'); },
+  /* o: { sellToken, buyToken, sellAmount (bigint), buyAmount (bigint), validTo (unix s), partiallyFillable } */
+  async place(chainId, o, alsoReserved /* bigint: what other open orders of this token still need */) {
+    await hw().switchChain(chainId);
+    await approveIfShort(chainId, o.sellToken, RELAYER, o.sellAmount + (alsoReserved || 0n));
+    const appDataHash = (await window.HCow.quote(chainId, o.sellToken, o.buyToken, o.sellAmount, hw().address).catch(() => null) || {}).appDataHash;
+    if (!appDataHash) throw new Error('CoW could not price this pair. Try a bigger size, or another token.');
+    const msg = {
+      sellToken: o.sellToken, buyToken: o.buyToken, receiver: hw().address,
+      sellAmount: o.sellAmount.toString(), buyAmount: o.buyAmount.toString(), validTo: o.validTo,
+      appData: appDataHash, feeAmount: '0', kind: 'sell', partiallyFillable: !!o.partiallyFillable,
+      sellTokenBalance: 'erc20', buyTokenBalance: 'erc20',
+    };
+    const signature = await signTyped(chainId, 'Order', { Order: ORDER_T }, msg);
+    return cowFetch(chainId, '/orders', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...msg, appData: APP_DATA, appDataHash, signingScheme: 'eip712', signature, from: hw().address }),
+    });
+  },
+  /* off-chain cancel: free, and solvers stop filling it at once */
+  async cancel(chainId, uids) {
+    const signature = await signTyped(chainId, 'OrderCancellations', { OrderCancellations: [{ name: 'orderUids', type: 'bytes[]' }] }, { orderUids: uids });
+    return cowFetch(chainId, '/orders', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderUids: uids, signature, signingScheme: 'eip712' }) });
+  },
+  async allowance(chainId, token, owner) { return pc(chainId).readContract({ address: token, abi: ERC20, functionName: 'allowance', args: [owner, RELAYER] }); },
+  async balance(chainId, token, owner) { return pc(chainId).readContract({ address: token, abi: ERC20, functionName: 'balanceOf', args: [owner] }); },
+};

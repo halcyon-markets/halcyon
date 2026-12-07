@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halcyon · Hyperliquid perps and LI.FI swaps</title>
-<meta name="description" content="A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Your wallet signs every order. No added fee.">
+<meta name="description" content="Hyperliquid perps and vaults, LI.FI swaps, Aave loans and CoW limit orders in one place. Your wallet signs everything. No added fee.">
 <link rel="canonical" href="https://enterhalcyon.markets/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Halcyon">
 <meta property="og:url" content="https://enterhalcyon.markets/">
 <meta property="og:title" content="Halcyon · Hyperliquid perps and LI.FI swaps">
-<meta property="og:description" content="Trade Hyperliquid perps and swap tokens through LI.FI. Your wallet signs every order, and we don't add a fee.">
+<meta property="og:description" content="Hyperliquid perps and vaults, LI.FI swaps, Aave loans and CoW limit orders. Your wallet signs everything, and we don't add a fee.">
 <meta property="og:image" content="https://enterhalcyon.markets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -48,16 +48,16 @@
   </div>
   <div class="wrap copy">
     <h1><span class="ln"><span>The Hyperliquid order book,</span></span><span class="ln"><span>with nothing in the way.</span></span></h1>
-    <p class="sub">A front end for Hyperliquid perps and LI.FI swaps.<br>Your wallet signs every order, and we don't take a cut.</p>
+    <p class="sub">Perps, swaps, loans and limit orders on Hyperliquid, LI.FI, Aave and CoW.<br>Your wallet signs everything, and we don't take a cut.</p>
     <div class="btns"><a class="cta" href="app.html#perps">Open the app</a><a class="ghost" href="docs.html">How it works</a></div>
   </div>
   <div class="wrap">
     <div class="strip">
       <a href="#perps"><h3>Perps</h3><p>Every Hyperliquid market, live.</p><span class="ul">Open Perps</span></a>
       <a href="#swap"><h3>Swap</h3><p>LI.FI routing on five chains.</p><span class="ul">Open Swap</span></a>
-      <a href="#otc"><h3>OTC</h3><p>Fixed-price deals. Not live yet.</p><span class="ul">What's planned</span></a>
-      <a href="#borrow"><h3>Borrow</h3><p>USDC against HYPE. Not live yet.</p><span class="ul">What's planned</span></a>
-      <a href="#earn"><h3>Earn</h3><p>Lend USDC. Not live yet.</p><span class="ul">What's planned</span></a>
+      <a href="#otc"><h3>OTC</h3><p>Limit orders, filled by CoW solvers.</p><span class="ul">Open OTC</span></a>
+      <a href="#borrow"><h3>Borrow</h3><p>Against ETH or BTC, on Aave.</p><span class="ul">Open Borrow</span></a>
+      <a href="#earn"><h3>Earn</h3><p>HLP vault or Aave USDC.</p><span class="ul">Open Earn</span></a>
     </div>
   </div>
 </header>
@@ -123,119 +123,28 @@
   </div>
 </section>
 
-<!-- POSITIONS -->
-<section class="sec pos" id="positions">
-  <div class="wrap">
-    <h2 class="rv">Borrowing against<br>an open position.</h2>
-    <p class="lede rv">Not live yet. The idea is simple: keep a winning trade open and draw USDC against it, instead of closing it to free up cash. It ships when the contracts are audited, not before.</p>
-    <p class="note rv">A sketch of how it will look. The numbers are made up.</p>
-
-    <div class="stage rv">
-      <div class="pgrid">
-        <div class="card">
-          <div class="chd"><h4>Order book depth</h4><small>HYPE perp</small></div>
-          <ul class="depth num">
-            <li><span class="pc">+2.0%</span><span>69.401</span><b style="--w:70%"></b></li>
-            <li><span class="pc">+1.2%</span><span>68.856</span><b style="--w:52%"></b></li>
-            <li><span class="pc">+0.4%</span><span>68.312</span><b style="--w:28%"></b></li>
-            <li class="mk"><span data-px style="grid-column:1/3">68.040</span><b style="--w:100%"></b></li>
-            <li class="lo"><span class="pc">−0.4%</span><span>67.768</span><b style="--w:26%"></b></li>
-            <li class="lo"><span class="pc">−1.2%</span><span>67.224</span><b style="--w:56%"></b></li>
-            <li class="lo"><span class="pc">−2.0%</span><span>66.679</span><b style="--w:78%"></b></li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="chd"><h4>Your position</h4><span class="pill"><span class="coin sm" style="background:#0F3B33"><svg viewBox="0 0 20 20" width="70%" height="70%"><path d="M3 10c0-3 2-5 4-5s3 3 3 5 1 5 3 5 4-2 4-5-2-5-4-5-3 3-3 5-1 5-3 5-4-2-4-5Z" fill="#97FCE4"/></svg></span> HYPE</span></div>
-          <div class="row"><span>Side</span><b>Long</b></div>
-          <div class="row"><span>Size</span><b class="num">10.00 HYPE</b></div>
-          <div class="row"><span>Entry price</span><b class="num">67.600</b></div>
-          <div class="row"><span>Mark price</span><b class="num" data-px>68.040</b></div>
-          <div class="row"><span>Unrealized PnL</span><b class="num">+4.40 USDC</b></div>
-          <div style="display:flex;gap:10px;margin-top:16px"><button class="mini" data-demo>Close</button><button class="mini o" data-demo>Add</button></div>
-        </div>
-        <div class="card limit">
-          <p class="q" style="font-size:14px">Available to borrow, position still open</p>
-          <p class="big num">428.65<small>USDC</small></p>
-          <p class="q" style="font-size:13px;margin-top:14px;max-width:280px">The limit follows order book depth and updates as it moves.</p>
-        </div>
-      </div>
-    </div>
-    <div class="feat c3 rv">
-      <div><h4>Status</h4><p>Designed. Not deployed, not audited.</p></div>
-      <div><h4>The catch</h4><p>If the position falls far enough, it is closed to repay the loan.</p></div>
-      <div><h4>Sizing</h4><p>How much you can draw will depend on how deep the book is.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- SWAP -->
-<section class="sec" id="swap">
-  <div class="wrap">
-    <div class="top">
-      <h2 class="rv">Swaps that shop<br>around first.</h2>
-      <div class="rv"><p>Before you sign, we ask LI.FI for every route it knows on that chain and put the best few side by side. You pay gas and the DEX fee. Nothing else.</p><a class="ul" href="app.html#swap">Open Swap</a></div>
-    </div>
-    <div class="stage rv">
-      <div class="sgrid">
-        <div class="card">
-          <div class="chd"><h4>Swap</h4><small>Slippage 0.50%</small></div>
-          <div class="field"><div class="lab"><span>You sell</span><span>Balance 8,240.00</span></div><div class="val"><b class="num">5,000</b><span class="tok" id="sellTok"><span class="coin tkl lg-USDC"></span> USDC</span></div></div>
-          <div class="flip"><span id="flip" role="button" aria-label="Flip">⇅</span></div>
-          <div class="field"><div class="lab"><span>You receive</span></div><div class="val"><b class="num" id="lsOut">73.3536</b><span class="tok" id="buyTok"><span class="coin tkl lg-HYPE"></span> HYPE</span></div></div>
-          <div style="margin:18px 0">
-            <div class="row"><span>Rate</span><b class="num" id="lsRate">1 USDC = 0.01467 HYPE</b></div>
-            <div class="row"><span>Minimum received</span><b class="num" id="lsMin">72.9868 HYPE</b></div>
-            <div class="row"><span>Halcyon fee</span><b class="num">0%</b></div>
-          </div>
-          <button class="btn" data-demo>Swap 5,000 USDC for HYPE</button>
-        </div>
-        <div class="card">
-          <div class="chd"><h4>Route</h4><small>Compared across venues</small></div>
-          <div class="route">
-            <svg viewBox="0 0 600 150" preserveAspectRatio="none">
-              <path d="M90 75 C 210 75, 230 25, 300 25 S 400 75, 510 75" stroke="rgba(211,216,218,.3)" fill="none" stroke-width="1.5"/>
-              <path d="M90 75 L 510 75" stroke="rgba(211,216,218,.3)" fill="none" stroke-width="1.5"/>
-              <path d="M90 75 C 210 75, 230 125, 300 125 S 400 75, 510 75" stroke="#E6D38A" fill="none" stroke-width="2"/>
-              <path class="best" d="M90 75 C 210 75, 230 125, 300 125 S 400 75, 510 75" stroke="#FFF7D6" fill="none" stroke-width="2"/>
-              <circle cx="300" cy="25" r="4" fill="#20272C" stroke="#8E9AA1"/><circle cx="300" cy="75" r="4" fill="#20272C" stroke="#8E9AA1"/><circle cx="300" cy="125" r="4" fill="#20272C" stroke="#E6D38A"/>
-              <text x="300" y="146" text-anchor="middle" fill="#E6D38A" font-size="13">Best route</text>
-            </svg>
-            <span class="end tok" style="left:0"><span class="coin tkl lg-USDC"></span> USDC</span>
-            <span class="end tok" style="right:0"><span class="coin tkl lg-HYPE"></span> HYPE</span>
-          </div>
-          <div class="out"><span class="q">You receive</span><b class="num" id="lsOut2">73.3536 HYPE</b></div>
-          <p class="q" style="font-size:13px;margin:18px 0 6px">Example routes compared by LI.FI</p>
-          <div class="venue num"><span class="coin" style="background:#55606A;color:#fff;font-size:11px;font-weight:700">K</span><span>Kyberswap</span><span class="q">≈ <span id="lv1">53.5334</span> HYPE</span><b>73%</b></div>
-          <div class="venue num"><span class="coin" style="background:#3B4B5A;color:#fff;font-size:11px;font-weight:700">V</span><span>Velora</span><span class="q">≈ <span id="lv2">18.4998</span> HYPE</span><b>25%</b></div>
-          <div class="venue num"><span class="coin" style="background:#6A5A7A;color:#fff;font-size:11px;font-weight:700">1</span><span>1inch</span><span class="q">≈ <span id="lv3">1.3204</span> HYPE</span><b>1.8%</b></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- OTC -->
 <section class="sec" id="otc">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Big trades,<br>off the book.</h2>
-      <div class="rv"><p>Post a size and a price, then wait for a buyer. The escrow contract is still being written, so this is a preview.</p><a class="ul" href="app.html#otc">See the preview</a></div>
+      <h2 class="rv">Big trades,<br>at your price.</h2>
+      <div class="rv"><p>Name a size and a price. CoW Protocol's solvers fill it, whole or in parts, only at that price or better. Nothing leaves your wallet until it does.</p><a class="ul" href="app.html#otc">Place an order</a></div>
     </div>
     <div class="stage rv">
       <div class="otc">
         <span class="lab" style="top:18px">Sellers, above market</span>
         <span class="lab" style="bottom:18px">Buyers, below market</span>
         <i class="bar s" style="left:4.4%;top:104px;width:83px;--d:8.7s;--dl:-2.8s"></i><i class="bar s" style="left:17.5%;top:111px;width:90px;--d:6.0s;--dl:-1.4s"></i><i class="bar s" style="left:31.0%;top:97px;width:95px;--d:6.9s;--dl:-3.8s"></i><i class="bar s" style="left:36.9%;top:113px;width:93px;--d:6.6s;--dl:-0.1s"></i><i class="bar s" style="left:51.7%;top:66px;width:97px;--d:5.2s;--dl:-4.7s"></i><i class="bar s" style="left:62.9%;top:77px;width:98px;--d:7.9s;--dl:-5.3s"></i><i class="bar s" style="left:73.3%;top:142px;width:85px;--d:7.9s;--dl:-3.5s"></i><i class="bar s" style="left:85.8%;top:63px;width:83px;--d:5.4s;--dl:-0.8s"></i><i class="bar b" style="left:4.3%;top:297px;width:87px;--d:8.1s;--dl:-5.1s"></i><i class="bar b" style="left:16.5%;top:284px;width:96px;--d:6.4s;--dl:-3.5s"></i><i class="bar b" style="left:28.5%;top:291px;width:103px;--d:8.7s;--dl:-0.2s"></i><i class="bar b" style="left:37.7%;top:263px;width:104px;--d:5.7s;--dl:-5.2s"></i><i class="bar b" style="left:52.8%;top:291px;width:96px;--d:5.4s;--dl:-3.9s"></i><i class="bar b" style="left:61.8%;top:299px;width:77px;--d:6.1s;--dl:-0.4s"></i><i class="bar b" style="left:74.1%;top:299px;width:65px;--d:6.4s;--dl:-0.4s"></i><i class="bar b" style="left:85.4%;top:207px;width:87px;--d:8.1s;--dl:-5.2s"></i>
-        <div class="you" style="left:48%;top:84px"><i></i><span><b>You</b> <span id="lkQ">650</span> KITE at <span id="lkP">0.2730</span></span></div>
+        <div class="you" style="left:48%;top:84px"><i></i><span><b>You</b> <span id="lkQ">2</span> WETH at <span id="lkP">—</span></span></div>
         <span class="mp">Market price <span class="gold" id="lkM">0.2600</span></span>
         <div class="mline"></div>
       </div>
     </div>
     <div class="feat rv">
-      <div><h4>Fixed price</h4><p>The price you post is the price you get.</p></div>
-      <div><h4>Escrow</h4><p>Tokens wait in a contract until someone fills or you cancel.</p></div>
-      <div><h4>Partial fills</h4><p>A buyer can take a slice instead of the lot.</p></div>
-      <div><h4>One transaction</h4><p>Tokens and USDC change hands at the same moment.</p></div>
+      <div><h4>Your price or better</h4><p>If a solver finds more, you keep the difference.</p></div>
+      <div><h4>No escrow</h4><p>Tokens stay in your wallet until the trade settles.</p></div>
+      <div><h4>Partial fills</h4><p>Large orders can fill a slice at a time.</p></div>
+      <div><h4>Free to cancel</h4><p>Placing and cancelling are signatures, not transactions.</p></div>
     </div>
   </div>
 </section>
@@ -244,63 +153,32 @@
 <section class="sec" id="borrow">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Borrow USDC<br>against HYPE.</h2>
-      <div class="rv"><p>A shared pool with a floating rate, or a fixed loan from one lender. Planned, not live.</p><a class="ul" href="app.html#borrow">See the preview</a></div>
+      <h2 class="rv">Borrow without<br>selling.</h2>
+      <div class="rv"><p>Supply ETH, BTC or staked ETH to Aave and borrow USDC or ETH against it. Aave runs the market and sets the rates. These are today's, read from the pool.</p><a class="ul" href="app.html#borrow">Open Borrow</a></div>
     </div>
     <div class="stage rv">
-      <div class="bgrid">
+      <div class="egrid">
         <div class="card">
-          <h4>Your loan</h4>
-          <div class="field" style="margin-top:18px"><div class="lab"><span>You lock</span><span>Balance 750.00</span></div><div class="val"><b class="num">250</b><span class="tok"><span class="coin tkl lg-HYPE"></span> HYPE</span></div><div class="q" style="font-size:13px;margin-top:6px">$17,010.00</div></div>
-          <div class="field" style="margin-top:10px"><div class="lab"><span>You borrow</span></div><div class="val"><b class="num" id="bAmt">7,500</b><span class="tok"><span class="coin tkl lg-USDC"></span> USDC</span></div></div>
-          <p class="q" style="font-size:14px;margin:18px 0 8px">For how long</p>
-          <div class="seg" id="term"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div>
-          <div class="ltv">
-            <div class="row"><span>Loan to value</span><b class="num" id="ltvOut">44.1%</b></div>
-            <input type="range" id="ltv" min="5" max="75" step=".1" value="44.1" aria-label="Loan to value">
-            <p class="cap">Lenders up to 65% · pool up to 75%</p>
-          </div>
+          <h4>Borrow USDC</h4><p class="sub">Aave v3, variable rate</p>
+          <div class="rate"><span class="big num" data-lv="bw-usdc-arb">—</span><small>a year on Arbitrum<br>moves with demand</small></div>
+          <div class="row"><span>On Base</span><b class="num" data-lv="bw-usdc-base">—</b></div>
+          <div class="row"><span>USDC lent out, Arbitrum</span><b class="num" data-lv="bw-usdc-util">—</b></div>
+          <div class="row"><span>Halcyon's cut</span><b class="num">None</b></div>
         </div>
         <div class="card">
-          <h4>Flexible</h4><p class="sub">From the HYPE pool. No end date.</p>
-          <div class="rate"><span class="big num">6.54%</span><small>a year, moves with demand<br>about <span id="fInt2"></span>over <span class="dlbl">30</span> days</small></div>
-          <div class="gauge">
-            <span class="t1 q">HYPE price <span class="gold num">$<span data-px>68.040</span></span></span>
-            <div class="hp"></div>
-            <span class="lq q">Liquidation price <b class="num liq" style="color:var(--pearl);font-weight:500">$37.500</b></span>
-            <div class="lqline"></div>
-            <div class="room" id="roomBox"><span id="room">44.9% room</span></div>
-          </div>
-          <div class="row"><span>Pool available</span><b class="num">$86,420</b></div>
-          <div class="row"><span>You receive</span><b class="num"><span class="bAmt2">7,500</span>.00 USDC</b></div>
-          <div class="row"><span>Interest over <span class="dlbl">30</span> days</span><b class="num" id="fInt">about $40.31</b></div>
-          <div class="row"><span>Halcyon keeps 10%</span><b class="num" id="fKeep">$4.03</b></div>
-          <div class="row"><span>Liquidation price</span><b class="num liq">$37.500</b></div>
-          <button class="btn" style="margin-top:18px" data-demo><span>Borrow <span class="bAmt2">7,500</span> USDC</span></button>
-        </div>
-        <div class="card">
-          <h4>Fixed</h4><p class="sub">From lenders. One rate, one end date.</p>
-          <div class="rate"><span class="big num">8.20%</span><small>a year, locked<br>for <span class="dlbl">30</span> days</small></div>
-          <p style="font-size:15px;font-weight:500">Offers 7.90% to 9.10%</p>
-          <div class="offers num">
-            <div class="h"><span>Rate</span><span>USDC available</span><span>Liq. level</span></div>
-            <div class="o f"><span>7.90%</span><span>3,000 of 3,000</span><span class="q">80% LTV</span></div>
-            <div class="o f"><span>8.40%</span><span>4,500 of 12,000</span><span class="q">80% LTV</span></div>
-            <div class="o"><span>8.60%</span><span>8,000</span><span class="q">85% LTV</span></div>
-            <div class="o"><span>9.10%</span><span>25,000</span><span class="q">None</span></div>
-          </div>
-          <div class="row"><span>End date</span><b class="endd"></b></div>
-          <div class="row"><span>You repay</span><b class="num" id="xRepay">7,550.55 USDC</b></div>
-          <div class="row"><span>Interest over <span class="dlbl">30</span> days</span><b class="num" id="xInt">$50.55</b></div>
-          <div class="row"><span>Halcyon keeps 10%</span><b class="num" id="xKeep">$5.05</b></div>
-          <div class="two" style="margin-top:18px"><button class="btn" data-demo>Take best offers</button><button class="btn dark" data-demo>Name your rate</button></div>
+          <h4>What you can borrow against</h4><p class="sub">Max loan-to-value on Arbitrum</p>
+          <div class="row"><span>WETH</span><b class="num" data-lv="bw-ltv-WETH">—</b></div>
+          <div class="row"><span>WBTC</span><b class="num" data-lv="bw-ltv-WBTC">—</b></div>
+          <div class="row"><span>wstETH</span><b class="num" data-lv="bw-ltv-wstETH">—</b></div>
+          <div class="row"><span>weETH</span><b class="num" data-lv="bw-ltv-weETH">—</b></div>
+          <p class="q" style="font-size:13px;margin-top:14px">Borrow less than the limit. If your collateral falls far enough, part of it is sold to repay the loan.</p>
         </div>
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Two rates</h4><p>Floating from the pool, or fixed from a lender.</p></div>
-      <div><h4>No opening fee</h4><p>You pay interest while the loan is open, and that's it.</p></div>
-      <div><h4>Collateral</h4><p>HYPE first. Other tokens later, if their liquidity holds up.</p></div>
+      <div><h4>Aave's contracts</h4><p>Audited, running since 2022, and the same position you see on app.aave.com.</p></div>
+      <div><h4>Health factor</h4><p>Shown before you sign, and what it becomes after.</p></div>
+      <div><h4>Exact approvals</h4><p>Only the amount you supply or repay, never unlimited.</p></div>
     </div>
   </div>
 </section>
@@ -309,41 +187,31 @@
 <section class="sec" id="earn">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">The other side<br>of a loan.</h2>
-      <div class="rv"><p>When borrowing goes live, someone has to lend. That can be you, through a shared vault or at your own fixed rate. Same caveat: not live yet.</p><a class="ul" href="app.html#earn">See the preview</a></div>
+      <h2 class="rv">Put idle USDC<br>to work.</h2>
+      <div class="rv"><p>Deposit into Hyperliquid's HLP vault from your perps balance, or lend USDC on Aave. Both pay what they actually earned, and both can lose.</p><a class="ul" href="app.html#earn">Open Earn</a></div>
     </div>
     <div class="stage rv">
       <div class="egrid">
         <div class="card">
-          <h4>Flexible</h4><p class="sub">The Halcyon Vault. No end date.</p>
-          <div class="rate"><span class="big num">4.33%</span><small>a year, after fees<br>moves with demand</small></div>
-          <div class="bar3"><i style="width:55%;background:#8FD3B8"></i><i style="width:19%;background:#A9A2E0"></i><i style="width:26%;background:#3A444C"></i></div>
-          <div class="legend num"><span><i style="background:#8FD3B8"></i>HYPE pool<b>55%</b></span><span><i style="background:#A9A2E0"></i>KITE pool<b>19%</b></span><span><i style="background:#56616A"></i>Idle<b>26%</b></span></div>
-          <div class="row"><span>30-day average</span><b class="num">4.12%</b></div>
-          <div class="row"><span>Withdraw</span><b>Any time, while USDC is free</b></div>
-          <div class="row"><span>Borrowers pay over 30 days</span><b class="num">about $7.91</b></div>
-          <div class="row"><span>Halcyon keeps 10%</span><b class="num">$0.79</b></div>
-          <div class="row"><span>You earn</span><b class="num">about $7.12</b></div>
-          <div class="row"><span>Safety fund</span><b class="num">$38,400, absorbs losses first</b></div>
-          <button class="btn" style="margin-top:22px" data-demo>Deposit 2,000 USDC</button>
+          <h4>HLP vault</h4><p class="sub">Hyperliquid. Market making and liquidations.</p>
+          <div class="rate"><span class="big num" data-lv="hlp-apr">—</span><small>APR, recent<br>not a promise</small></div>
+          <div class="row"><span>Vault size</span><b class="num" data-lv="hlp-tvl">—</b></div>
+          <div class="row"><span>Lock-up</span><b>4 days per deposit</b></div>
+          <div class="row"><span>Halcyon's cut</span><b class="num">None</b></div>
         </div>
         <div class="card">
-          <h4>Fixed</h4><p class="sub">To one borrower. One rate, one end date.</p>
-          <div class="rate"><span class="big num">9.40%</span><small>your rate, a year<br>locked until <span class="endd"></span></small></div>
-          <div class="lockbox"><span class="a q">You earn <span class="gold">9.40%</span></span><span class="b">30 days</span><div class="tl"></div><div class="dot"></div><span class="c">Today</span><span class="d">Ends <span class="endd"></span></span></div>
-          <div class="row"><span>You get back</span><b class="num">2,013.91 USDC</b></div>
-          <div class="row"><span>The borrower pays</span><b class="num">$15.45</b></div>
-          <div class="row"><span>Halcyon keeps 10%</span><b class="num">$1.55</b></div>
-          <div class="row"><span>You earn</span><b class="num">$13.91</b></div>
-          <div class="row"><span>Backed by</span><b>HYPE worth 167% of the loan</b></div>
-          <div class="two" style="margin-top:22px"><button class="btn" data-demo>Post offer</button><button class="btn dark" data-demo>Fill a request</button></div>
+          <h4>Aave USDC</h4><p class="sub">Lend to borrowers. Withdraw any time.</p>
+          <div class="rate"><span class="big num" data-lv="ea-usdc-arb">—</span><small>supply APY on Arbitrum<br>moves with demand</small></div>
+          <div class="row"><span>On Base</span><b class="num" data-lv="ea-usdc-base">—</b></div>
+          <div class="row"><span>Where it comes from</span><b>Interest from borrowers</b></div>
+          <div class="row"><span>Halcyon's cut</span><b class="num">None</b></div>
         </div>
       </div>
     </div>
     <div class="feat c3 rv">
-      <div><h4>Where it comes from</h4><p>Borrowers paying interest. No emissions, no points dressed up as yield.</p></div>
-      <div><h4>Overcollateralized</h4><p>Every loan is backed by more than it is worth.</p></div>
-      <div><h4>Your call</h4><p>Leave it in the vault, or lend at your own rate until your own date.</p></div>
+      <div><h4>Real yield</h4><p>Trading profits and interest. No emissions, no points.</p></div>
+      <div><h4>Your account</h4><p>Deposits are in your name, on Hyperliquid or Aave.</p></div>
+      <div><h4>The risk</h4><p>HLP loses when the market runs over it. Aave lenders lose if collateral can't be sold in time.</p></div>
     </div>
   </div>
 </section>
@@ -352,32 +220,24 @@
 <section class="sec" id="rewards">
   <div class="wrap">
     <div class="top">
-      <h2 class="rv">Points,<br>eventually.</h2>
-      <div class="rv"><p>There is no points program yet, and no token. If we start one, the rules go up here before it begins.</p><a class="ul" href="app.html#rewards">See the preview</a></div>
+      <h2 class="rv">Pay less,<br>or earn from friends.</h2>
+      <div class="rv"><p>Rewards are Hyperliquid's own referral program, run from your account. No Halcyon points and no token.</p><a class="ul" href="app.html#rewards">Open Rewards</a></div>
     </div>
     <div class="stage rv">
-      <div class="rgrid">
+      <div class="egrid">
         <div class="card">
-          <div class="chd" style="margin:0"><h4>Points</h4><small>Rank 37 / 2,914</small></div>
-          <p class="pts num">116,050</p>
-          <ul class="drops num">
-            <li><span>Fri 4 Dec</span><b>+22,900</b></li><li><span>Fri 27 Nov</span><b>+31,050</b></li>
-            <li><span>Fri 20 Nov</span><b>+27,900</b></li><li><span>Fri 13 Nov</span><b>+34,200</b></li>
-          </ul>
-          <p class="q" style="font-size:13px;margin-top:12px">Next drop: Friday, 12:00 UTC</p>
+          <h4>Use a code</h4><p class="sub">Paid by Hyperliquid</p>
+          <div class="rate"><span class="big num">4%</span><small>off your trading fees<br>for your first $25M of volume</small></div>
+          <div class="row"><span>Works on</span><b>Your main account</b></div>
+          <div class="row"><span>Not on</span><b>Vaults and sub-accounts</b></div>
         </div>
         <div class="card">
-          <div class="chd"><h4>Referrals</h4><small>14 active friends</small></div>
-          <div class="code"><span class="q" style="font-size:14px">Your code</span><b>KINGFISHER</b></div>
-          <div class="tiers num"><div>Dawn<b>10%</b></div><div class="on">Noon<b>15%</b></div><div>Dusk<b>25%</b></div></div>
-          <ul class="kv num"><li><span>Share of friends' fees</span><b>15%</b></li><li><span>Bonus on friends' points</span><b>15%</b></li><li><span>Earned</span><b>$1,284.37</b></li></ul>
+          <h4>Share yours</h4><p class="sub">Once your account has enough volume</p>
+          <div class="rate"><span class="big num">10%</span><small>of your referrals' fees, less their discount<br>for their first $1B of volume</small></div>
+          <div class="row"><span>Claimed to</span><b>Your perps balance</b></div>
+          <div class="row"><span>Your link</span><b>enterhalcyon.markets/?ref=YOURCODE</b></div>
         </div>
       </div>
-    </div>
-    <div class="feat c3 rv">
-      <div><h4>Points</h4><p>Weekly, if and when it starts.</p></div>
-      <div><h4>Referrals</h4><p>A share of the fees from people you bring in, once there are fees to share.</p></div>
-      <div><h4>Tiers</h4><p>Dawn, Noon and Dusk. We picked the names first.</p></div>
     </div>
   </div>
 </section>
@@ -387,11 +247,11 @@
   <div class="wrap">
     <div class="top"><h2 class="rv">Questions.</h2><div class="rv"><p>The ones people actually ask.</p></div></div>
     <div class="faq rv">
-      <div><h4>What is Halcyon?</h4><p>A front end for trading perps on Hyperliquid and swapping tokens through LI.FI. Borrowing, lending and OTC are on the way.</p></div>
-      <div><h4>Who holds my funds?</h4><p>You do. Perp margin sits in your Hyperliquid account and tokens stay in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
+      <div><h4>What is Halcyon?</h4><p>One screen for Hyperliquid perps and vaults, LI.FI swaps, Aave borrowing and lending, and CoW Protocol limit orders.</p></div>
+      <div><h4>Who holds my funds?</h4><p>You do. Perp margin and vault deposits sit in your Hyperliquid account, loans in your Aave position, and tokens in your wallet. Halcyon has no backend and no contract that holds anything.</p></div>
       <div><h4>Do I need a new perp account?</h4><p>No. Connect the wallet you already use on Hyperliquid and your positions show up.</p></div>
       <div><h4>What can I trade?</h4><p>Every perp listed on Hyperliquid, and any token LI.FI can route on Arbitrum, Base, Ethereum, Optimism or HyperEVM.</p></div>
-      <div><h4>Does Halcyon charge a fee?</h4><p>No. You pay Hyperliquid's trading fee, or the DEX fee and gas on a swap. We add nothing on top.</p></div>
+      <div><h4>Does Halcyon charge a fee?</h4><p>No. You pay what Hyperliquid, Aave, CoW or the DEXs charge, plus gas. We add nothing on top.</p></div>
       <div><h4>Do I need an invite?</h4><p>No. Open the app, connect a wallet or sign in with email, and you're in.</p></div>
     </div>
   </div>
@@ -420,7 +280,7 @@
         <div><h5>Follow</h5><ul><li><a class="xk" style="padding:5px 0" href="https://x.com/enterhalcyon" target="_blank" rel="noopener" aria-label="Halcyon on X"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li></ul></div>
       </div>
     </div>
-    <p class="legal">Halcyon is an independent front end. Perps execute on Hyperliquid and swaps on the DEXs that LI.FI routes to. Leverage can wipe out your margin, so size accordingly. Borrow, Earn, OTC and Rewards are not live. Not available in the United States, Ontario or sanctioned regions; see the <a href="terms.html">Terms</a>.</p>
+    <p class="legal">Halcyon is an independent front end, not affiliated with Hyperliquid, LI.FI, Aave, CoW Protocol or Privy. Perps and vaults run on Hyperliquid, swaps on the DEXs LI.FI routes to, loans on Aave and limit orders on CoW Protocol. Leverage and borrowing can wipe out what you put in. Not available in the United States, Ontario or sanctioned regions; see the <a href="terms.html">Terms</a>.</p>
   </div>
 </footer>
 

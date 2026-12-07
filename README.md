@@ -1,10 +1,10 @@
 # Halcyon
 
-A front end for trading perps on [Hyperliquid](https://hyperliquid.xyz) and swapping tokens through [LI.FI](https://li.fi). Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
+A front end for [Hyperliquid](https://hyperliquid.xyz) perps and vaults, [LI.FI](https://li.fi) swaps, [Aave](https://aave.com) borrowing and lending, and [CoW Protocol](https://cow.fi) limit orders. Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
 
 ![Halcyon landing page](docs/images/hero.jpg)
 
-There is no backend and no smart contract. The site reads market data straight from Hyperliquid and LI.FI, and every order or swap is signed by the user's own wallet. Halcyon adds no fee.
+There is no backend and no smart contract of our own. The site reads everything straight from those protocols, and every order, swap and loan is signed by the user's own wallet. Halcyon adds no fee.
 
 What works today:
 
@@ -12,7 +12,10 @@ What works today:
 - **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
 
-What doesn't, yet: OTC, Borrow, Earn and Rewards. They have pages that explain how they will work, and none of their buttons can move money. They need contracts and an audit first.
+- **Borrow**: Aave v3 on Arbitrum and Base. Supply, borrow, repay, withdraw, with the health factor before and after each action. Wrap ETH to WETH in place.
+- **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock) and Aave USDC supply.
+- **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
+- **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
 
 ## Screenshots
 
@@ -22,7 +25,7 @@ What doesn't, yet: OTC, Borrow, Earn and Rewards. They have pages that explain h
 
 | | |
 |---|---|
-| ![Borrow preview](docs/images/app-borrow.jpg) | ![Docs](docs/images/docs.jpg) |
+| ![Borrow](docs/images/app-borrow.jpg) | ![Docs](docs/images/docs.jpg) |
 
 ![Mobile](docs/images/mobile.jpg)
 
@@ -58,10 +61,11 @@ The Privy App ID lives in the `CONFIG` block of `build.py`. The App ID is public
 |---|---|
 | `index.html`, `main.js`, `style.css` | Landing page and the WebGL sea |
 | `docs.html`, `docs.css` | The docs, including About and Changelog |
-| `app-views.html`, `app.css`, `app.js` | The app: Perps, Swap and the four preview pages |
+| `app-views.html`, `app.css`, `app.js` | The app: Perps, Swap, OTC, Borrow, Earn and Rewards |
 | `anim.js` | The little motion there is: section fade-ins, the line between pages, price ticks, the sky following local time |
 | `prices.js` | Live prices for the landing page |
 | `wallet/src/main.jsx` | `window.HWallet` (connect, switch chain, send) and `window.HL` (Hyperliquid client, trading key, orders) |
+| `wallet/src/defi.js` | `window.HAave` (Aave v3 reads and transactions) and `window.HCow` (CoW quotes, orders, cancels) |
 | `wallet/src/privy.jsx` | Privy setup |
 | `terms.html`, `privacy.html`, `404.html` | Standalone pages, copied as they are |
 | `brand/` | Logo, mark, X header, profile picture and the social card (`og.jpg`) |
@@ -75,6 +79,12 @@ TWAP, scale, TP/SL on a position (`positionTpsl` grouping), order edits and isol
 
 Swap: quotes come from `li.quest/v1/quote` and `/v1/advanced/routes`. If the allowance is short, the user approves the exact amount to LI.FI's approval address, then signs the transaction LI.FI returns. Quotes refresh every 20 seconds and expire after 25. For cross-chain swaps the page polls `/v1/status` every 10 seconds until LI.FI reports the bridge done or failed, and picks unfinished ones back up on the next visit.
 
+Borrow and Earn (Aave): addresses come from [bgd-labs/aave-address-book](https://github.com/bgd-labs/aave-address-book) and were checked on-chain against `PoolAddressesProvider.getPool()`. Rates, LTVs and sizes are read from `Pool.getReserveData` and the Aave oracle; approvals are for the exact amount (repaying everything approves the debt plus 0.2%).
+
+OTC (CoW): orders are signed as EIP-712 `Order`s with `feeAmount` 0 and posted to `api.cow.fi`. The approval goes to the GPv2 vault relayer (checked with `GPv2Settlement.vaultRelayer()`) for what this order and the wallet's other open orders of that token need. Cancels are signed `OrderCancellations`.
+
+HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `claimRewards`, signed with the trading key. A suggested referral code can be set in `referralCode` in the `CONFIG` block of `build.py`.
+
 Deposits to Hyperliquid are left to Hyperliquid's own page. Its legacy bridge is deprecated, and deposits under 5 USDC are lost, so we don't try to handle them here.
 
 The first time someone opens the app they are asked to confirm they are not in a restricted region and accept the Terms. That answer is kept in `localStorage` under `halcyon.ack.v1`.
@@ -87,10 +97,10 @@ DNS is at Spaceship: four `A` records for `@` pointing at `185.199.108.153`, `.1
 
 ## Known gaps
 
-- Nobody has placed a real-money order, TWAP, withdrawal or swap through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
+- Nobody has placed a real-money order, TWAP, withdrawal, swap, Aave loan, HLP deposit or CoW order through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
 - Public RPCs and CoinGecko's keyless API can rate-limit under load.
 - The Terms and Privacy pages are a plain-language starting point, not reviewed by a lawyer.
-- No revenue: there is no builder fee and no integrator fee.
+- No revenue: there is no builder fee, integrator fee or referral code of Halcyon's own.
 
 ## Disclaimer
 

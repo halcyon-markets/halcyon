@@ -177,52 +177,135 @@
 </section>
 
 <!-- ================= OTC ================= -->
-<section class="app-page soonpg pvpg" id="pg-otc">
-  <div class="pv">
-    <div class="pv-hd"><div class="eyebrow">OTC <i>· preview</i></div><h1>Big trades,<br>off the book.</h1></div>
-    <div class="pv-lede"><p>Some trades are too large for the order book. You post a size and a price, the tokens sit in escrow, and a buyer fills all or part of it. Nobody has to trust anybody.</p>
-      <p class="pv-wait"><span>Not live.</span> Waiting on: An escrow contract, and an audit of it.</p></div>
-    <h2 class="pv-sub">How it will work</h2>
-    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Post</h4><p>Choose a token, an amount and a price. The tokens move from your wallet into the escrow contract.</p></div></li><li><span class="n">02</span><div><h4>Wait</h4><p>The offer sits at your price until it fills, expires or you cancel. The market can do what it likes.</p></div></li><li><span class="n">03</span><div><h4>Fill</h4><p>A buyer sends USDC and receives the tokens in the same transaction. They can take a slice or the lot.</p></div></li><li><span class="n">04</span><div><h4>Cancel</h4><p>Whatever is left goes back to your wallet. No fee to post, none to cancel.</p></div></li></ol>
-    <div class="pv-notes"><div><h4>What it won't do</h4><p>Match you with anyone. There is no desk, no chat and no broker. You set a price and wait.</p></div><div><h4>Who it's for</h4><p>Teams vesting tokens, funds rebalancing, anyone who has watched a market order eat through a thin book.</p></div></div>
-    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
+<section class="app-page" id="pg-otc">
+  <div class="ph"><div><div class="eyebrow">OTC</div><h1>Big trades, at your price.</h1><p>Name a size and the price you want. CoW Protocol's solvers fill it, all at once or in parts, only at that price or better. The tokens stay in your wallet until the trade happens, and cancelling is free.</p></div>
+    <div class="kpis"><div class="kpi"><span>Settled by</span><b>CoW Protocol</b><small class="q">batch auctions</small></div><div class="kpi"><span>To place or cancel</span><b>$0</b><small class="q">just a signature</small></div><div class="kpi"><span>Your open orders</span><b id="otOpenK">—</b><small class="q" id="otChainK">Arbitrum</small></div><div class="kpi"><span>Chains</span><b>3</b><small class="q">Arbitrum, Base, Ethereum</small></div></div></div>
+
+  <div class="swwrap">
+    <div class="pn swcard">
+      <div class="tabs2 sm swchains" id="otChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="1">Ethereum</button></div>
+      <div class="hd"><h3>New order</h3></div>
+      <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="otBal" class="num">—</span> <span class="lnk" id="otMax">Max</span></span></span><span class="rw"><input id="otAmt" inputmode="decimal" placeholder="0"><button class="tk" id="otTokIn"></button></span><span class="lb" style="margin-top:4px"><span id="otUsd">&nbsp;</span></span></label>
+      <label class="inp" style="margin-top:10px"><span class="lb"><span>At a price of</span><span class="lnk" id="otMkt">Use market</span></span><span class="rw"><input id="otPx" inputmode="decimal" placeholder="0"><span class="sx" id="otPxU">—</span></span><span class="lb" style="margin-top:4px"><span id="otDiff">&nbsp;</span></span></label>
+      <label class="inp" style="margin-top:10px"><span class="lb"><span>You receive at least</span></span><span class="rw"><input id="otOut" readonly><button class="tk" id="otTokOut"></button></span></label>
+      <div class="kv2">
+        <div class="r"><span>Market now</span><b class="num" id="otMktPx">—</b></div>
+        <div class="r"><span>Expires</span><span class="chips" id="otExp"><button class="chip2" data-e="3600">1 hour</button><button class="chip2 on" data-e="86400">1 day</button><button class="chip2" data-e="604800">1 week</button><button class="chip2" data-e="2592000">1 month</button></span></div>
+        <div class="r"><span>Allow partial fills</span><button class="sw on" id="otPart" aria-label="Partial fills"></button></div>
+      </div>
+      <button class="btn" id="otBtn" style="margin-top:16px">Connect wallet</button>
+      <p class="hint">The first order for a token asks for an approval, on-chain. Placing the order itself is a signature: no gas.</p>
+    </div>
+    <div class="g">
+      <div class="pn"><div class="hd"><h3>How it fills</h3><small>CoW Protocol</small></div>
+        <ol class="otsteps"><li><b>You sign.</b> The order goes to CoW's order book. Nothing leaves your wallet.</li><li><b>Solvers compete.</b> Every few seconds they look for a way to fill it: other traders' orders, DEX liquidity, their own inventory.</li><li><b>It settles only at your price or better.</b> Gas comes out of the trade, so an order only fills once your price still holds after paying for it.</li><li><b>Or it expires.</b> Or you cancel it here, for free. Either way the tokens never moved.</li></ol>
+      </div>
+    </div>
   </div>
+
+  <div class="blk"><h2>Your orders.</h2><p class="lead">Orders from this wallet on the chain you picked, straight from CoW's order book.</p>
+    <div class="pn tw"><table class="t" id="otOrders"></table></div></div>
+
+  <div class="blk"><h2>Questions.</h2>
+    <div class="acc"><details open><summary>Why isn't my order filling?</summary><p>Because nobody can fill it at your price yet, after gas. Orders far from the market can sit for a long time. Move the price closer, or wait.</p></details><details><summary>Can I sell ETH?</summary><p>Not directly: CoW orders sell tokens, so use WETH. You can wrap ETH on the Borrow page or swap it on the Swap page.</p></details><details><summary>Is this really OTC?</summary><p>Close to it. There is no desk and no chat. You set a price for a large size and the network finds the other side, without moving the market for everyone watching an order book.</p></details><details><summary>What if I spend the tokens before it fills?</summary><p>Then the order can't settle and just waits. It fills again if the balance comes back before it expires.</p></details></div></div>
 </section>
 <!-- ================= BORROW ================= -->
-<section class="app-page soonpg pvpg" id="pg-borrow">
-  <div class="pv">
-    <div class="pv-hd"><div class="eyebrow">Borrow <i>· preview</i></div><h1>Borrow USDC<br>against HYPE.</h1></div>
-    <div class="pv-lede"><p>Lock HYPE, take USDC, keep your exposure. Two ways to do it: a shared pool where the rate floats with demand, or a fixed loan from one lender until a set date.</p>
-      <p class="pv-wait"><span>Not live.</span> Waiting on: Lending contracts, an oracle setup we are happy with, and an audit.</p></div>
-    <h2 class="pv-sub">How it will work</h2>
-    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Lock</h4><p>HYPE goes into the lending contract as collateral. You still own it.</p></div></li><li><span class="n">02</span><div><h4>Borrow</h4><p>Draw USDC up to a limit set by the collateral's value and how easily it could be sold.</p></div></li><li><span class="n">03</span><div><h4>Watch</h4><p>Each loan has a liquidation price. If HYPE falls to it, enough collateral is sold to repay the loan.</p></div></li><li><span class="n">04</span><div><h4>Repay</h4><p>Pay back the USDC plus interest whenever you like, or by the end date on a fixed loan, and the HYPE comes back.</p></div></li></ol>
-    <div class="pv-notes"><div><h4>The risk</h4><p>A sharp drop can liquidate you while you sleep. Borrow well below the limit.</p></div><div><h4>Later, maybe</h4><p>Borrowing against an open perp position. It is the feature we want most and the hardest to get right.</p></div></div>
-    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
+<section class="app-page" id="pg-borrow">
+  <div class="ph"><div><div class="eyebrow">Borrow</div><h1>Borrow against what you hold.</h1><p>Put ETH, BTC or staked ETH into Aave and borrow USDC or ETH against it, without selling. Aave runs the market and sets the rates. Your wallet signs every step, and Halcyon adds no fee.</p></div>
+    <div class="kpis"><div class="kpi"><span>Market</span><b>Aave v3</b><small class="q" id="bwChainK">Arbitrum</small></div><div class="kpi"><span>Borrow USDC</span><b id="bwUsdcK">—</b><small class="q">variable APY</small></div><div class="kpi"><span>Your health factor</span><b id="bwHfK">—</b><small class="q">liquidation below 1.00</small></div><div class="kpi"><span>Your debt</span><b id="bwDebtK">—</b><small class="q" id="bwAvailK">&nbsp;</small></div></div></div>
+
+  <div class="swwrap">
+    <div class="pn swcard">
+      <div class="tabs2 sm swchains" id="bwChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button></div>
+      <div class="tabs2" id="bwAct" style="margin:12px 0 14px"><button class="on" data-a="supply">Supply</button><button data-a="borrow">Borrow</button><button data-a="repay">Repay</button><button data-a="withdraw">Withdraw</button></div>
+      <label class="inp"><span class="lb"><span id="bwAmtLb">Supply</span><span><span id="bwBalLb">Wallet</span> <span id="bwBal" class="num">—</span> <span class="lnk" id="bwMax">Max</span></span></span><span class="rw"><input id="bwAmt" inputmode="decimal" placeholder="0"><button class="tk" id="bwTok"></button></span><span class="lb" style="margin-top:4px"><span id="bwUsd">&nbsp;</span><span class="lnk" id="bwWrap" style="display:none">Wrap ETH first</span></span></label>
+      <div class="kv2">
+        <div class="r"><span id="bwRateLb">Supply APY</span><b class="num" id="bwRate">—</b></div>
+        <div class="r"><span>Health factor</span><b class="num" id="bwHf">—</b></div>
+        <div class="r"><span>Borrow limit used</span><b class="num" id="bwUsed">—</b></div>
+        <div class="r"><span>Max LTV · liquidation at</span><b class="num" id="bwLtv">—</b></div>
+      </div>
+      <button class="btn" id="bwBtn" style="margin-top:16px">Connect wallet</button>
+      <p class="hint" id="bwNote"></p>
+    </div>
+    <div class="g">
+      <div class="pn"><div class="hd"><h3>Your position</h3><small id="bwPosChain">Aave v3 · Arbitrum</small></div>
+        <div class="hfbig"><b id="bwHfBig">—</b><span>health factor</span></div>
+        <div class="meter"><i id="bwMeter" style="width:0%"></i></div>
+        <div class="kv2" style="margin-top:12px"><div class="r"><span>Collateral</span><b class="num" id="bwColl">—</b></div><div class="r"><span>Debt</span><b class="num" id="bwDebt">—</b></div><div class="r"><span>You can still borrow</span><b class="num" id="bwAvail">—</b></div></div>
+        <div class="tw" style="margin-top:12px"><table class="t" id="bwMine"></table></div></div>
+    </div>
   </div>
+
+  <div class="blk"><h2>Markets.</h2><p class="lead">Read from the Aave pool on the chain you picked. Rates move with how much of each asset is borrowed.</p>
+    <div class="pn tw"><table class="t" id="bwMkts"></table></div></div>
+
+  <div class="blk"><h2>Before you borrow.</h2>
+    <div class="acc"><details open><summary>What is the health factor?</summary><p>Your collateral, weighted by how much Aave lets you borrow against each asset, divided by your debt. Above 1 you are fine. At 1 or below, anyone can repay part of your debt and take some of your collateral at a discount. That is a liquidation, and it costs you.</p></details><details><summary>How much should I borrow?</summary><p>Less than you can. Prices move, and the debt grows with interest. Keeping the health factor above 1.5 leaves room for a sharp drop; at 1.1 a small move is enough.</p></details><details><summary>Who holds my collateral?</summary><p>The Aave pool contract on the chain you picked. Halcyon has no contract and never touches it. You can see and manage the same position on app.aave.com.</p></details><details><summary>Why can't I borrow some assets?</summary><p>Aave decides what can be borrowed and what counts as collateral. Some assets, like ARB on Arbitrum, can be supplied to earn interest but do not count towards a loan.</p></details><details><summary>I have ETH, not WETH.</summary><p>Aave holds wrapped ETH. Click "Wrap ETH first" under the amount and your wallet turns ETH into WETH one to one.</p></details></div></div>
 </section>
 <!-- ================= EARN ================= -->
-<section class="app-page soonpg pvpg" id="pg-earn">
-  <div class="pv">
-    <div class="pv-hd"><div class="eyebrow">Earn <i>· preview</i></div><h1>The other side<br>of a loan.</h1></div>
-    <div class="pv-lede"><p>Borrowers pay interest, and that interest goes to whoever lent the USDC. You will be able to lend through a shared vault, or directly to one borrower at your own fixed rate.</p>
-      <p class="pv-wait"><span>Not live.</span> Waiting on: The same lending contracts as Borrow. Earn ships when Borrow does.</p></div>
-    <h2 class="pv-sub">How it will work</h2>
-    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Deposit</h4><p>Put USDC into the vault, or post an offer with your own rate and end date.</p></div></li><li><span class="n">02</span><div><h4>Lend</h4><p>Borrowers draw from it against collateral worth more than the loan.</p></div></li><li><span class="n">03</span><div><h4>Collect</h4><p>Interest builds up block by block, at a rate set by how much is borrowed.</p></div></li><li><span class="n">04</span><div><h4>Withdraw</h4><p>Take it out whenever the USDC isn't lent out. Fixed loans pay back on their end date.</p></div></li></ol>
-    <div class="pv-notes"><div><h4>Where the yield comes from</h4><p>Interest. That's all. No emissions and no points dressed up as yield.</p></div><div><h4>The risk</h4><p>If collateral crashes faster than it can be sold, lenders can lose part of their deposit.</p></div></div>
-    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
+<section class="app-page" id="pg-earn">
+  <div class="ph"><div><div class="eyebrow">Earn</div><h1>Put idle USDC to work.</h1><p>Two places, both run by someone else and both visible on-chain. Hyperliquid's HLP vault makes markets and runs liquidations on the exchange. Aave pays you the interest borrowers pay. Neither is guaranteed, and both can lose money.</p></div>
+    <div class="kpis"><div class="kpi"><span>HLP APR</span><b id="erHlpK">—</b><small class="q">recent, not promised</small></div><div class="kpi"><span>HLP size</span><b id="erTvlK">—</b><small class="q">all depositors</small></div><div class="kpi"><span>Aave USDC</span><b id="erAaveK">—</b><small class="q" id="erAaveKc">supply APY</small></div><div class="kpi"><span>Yours, in total</span><b id="erMineK">—</b><small class="q">HLP plus Aave</small></div></div></div>
+
+  <div class="g g2 earn2">
+    <div class="pn">
+      <div class="hd"><div><h3>HLP vault</h3><small>Hyperliquid · from your perps balance</small></div></div>
+      <div class="ch" id="hlpChart" style="height:150px"><div class="tip" id="hlpTip"></div></div>
+      <div class="kv2">
+        <div class="r"><span>APR, recent</span><b class="num" id="hlApr">—</b></div>
+        <div class="r"><span>Your deposit</span><b class="num" id="hlMine">—</b></div>
+        <div class="r"><span>Locked until</span><b class="num" id="hlLock">—</b></div>
+      </div>
+      <div class="tabs2 sm" id="hlAct" style="margin:14px 0 10px"><button class="on" data-a="dep">Deposit</button><button data-a="wd">Withdraw</button></div>
+      <label class="inp s"><span class="lb"><span>Amount</span><span><span id="hlAvLb">Free in perps</span> <span id="hlAv" class="num">—</span> <span class="lnk" id="hlMax">Max</span></span></span><span class="rw"><input id="hlAmt" inputmode="decimal" placeholder="0"><span class="sx">USDC</span></span></label>
+      <button class="btn" id="hlBtn" style="margin-top:12px">Connect wallet</button>
+      <p class="hint">Deposits are locked for 4 days. USDC has to be in your Hyperliquid perps account first.</p>
+    </div>
+    <div class="pn">
+      <div class="hd"><div><h3>Aave USDC</h3><small>Lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button></div></div>
+      <div class="kv2">
+        <div class="r"><span>Supply APY</span><b class="num" id="eaApy">—</b></div>
+        <div class="r"><span>Pool size · borrowed</span><b class="num" id="eaSize">—</b></div>
+        <div class="r"><span>Your supply</span><b class="num" id="eaMine">—</b></div>
+      </div>
+      <div class="tabs2 sm" id="eaAct" style="margin:14px 0 10px"><button class="on" data-a="supply">Supply</button><button data-a="withdraw">Withdraw</button></div>
+      <label class="inp s"><span class="lb"><span>Amount</span><span><span id="eaAvLb">Wallet</span> <span id="eaAv" class="num">—</span> <span class="lnk" id="eaMax">Max</span></span></span><span class="rw"><input id="eaAmt" inputmode="decimal" placeholder="0"><span class="sx">USDC</span></span></label>
+      <button class="btn" id="eaBtn" style="margin-top:12px">Connect wallet</button>
+      <p class="hint">No lock-up. You can withdraw whenever the pool has USDC that isn't lent out.</p>
+    </div>
   </div>
+
+  <div class="blk"><h2>Where the yield comes from.</h2>
+    <div class="acc"><details open><summary>HLP</summary><p>HLP quotes prices on Hyperliquid, takes over positions that get liquidated, and collects part of the trading fees. When that goes well depositors earn; when the market runs over it, they lose. The APR shown is what it did recently, not what it will do.</p></details><details><summary>Aave</summary><p>Interest. Borrowers pay it, lenders receive it, and the rate rises as more of the pool is lent out. If a borrower's collateral crashes faster than it can be sold, lenders can take a loss, which is the main risk.</p></details><details><summary>Why the 4-day lock on HLP?</summary><p>It is Hyperliquid's rule for HLP deposits, so depositors can't jump in and out around big events. Your deposit keeps earning or losing while it is locked.</p></details><details><summary>Does Halcyon take a cut?</summary><p>No. You deal with Hyperliquid and Aave directly, and see the same balances on their own sites.</p></details></div></div>
 </section>
 <!-- ================= REWARDS ================= -->
-<section class="app-page soonpg pvpg" id="pg-rewards">
-  <div class="pv">
-    <div class="pv-hd"><div class="eyebrow">Rewards <i>· preview</i></div><h1>Points,<br>eventually.</h1></div>
-    <div class="pv-lede"><p>There is no points program and no token. This page exists because people ask. If that changes, the rules will be written here before anything starts, not after.</p>
-      <p class="pv-wait"><span>Not live.</span> Waiting on: A decision. We would rather not run a program than run a bad one.</p></div>
-    <h2 class="pv-sub">How it will work</h2>
-    <ol class="pv-steps"><li><span class="n">01</span><div><h4>Use it</h4><p>Trade perps and swap. That's the only thing worth doing right now.</p></div></li><li><span class="n">02</span><div><h4>Rules first</h4><p>If a program starts, how points are earned goes up on this page first.</p></div></li><li><span class="n">03</span><div><h4>No retro surprises</h4><p>We won't quietly score past activity under rules nobody could read.</p></div></li><li><span class="n">04</span><div><h4>Referrals</h4><p>If there are referrals, they will share fees Halcyon actually earns. Today that is zero.</p></div></li></ol>
-    <div class="pv-notes"><div><h4>What we won't do</h4><p>Sell points, promise a token, or ask you to farm anything.</p></div><div><h4>Why the page exists</h4><p>Because "is there a points program?" is the most common question we get. The answer is no.</p></div></div>
-    <div class="pv-now"><span>In the meantime</span><a class="lnk" href="#/app/perps">Trade perps</a><a class="lnk" href="#/app/swap">Swap tokens</a><a class="lnk" href="#/docs">Read the docs</a></div>
+<section class="app-page" id="pg-rewards">
+  <div class="ph"><div><div class="eyebrow">Rewards</div><h1>Pay less, or earn from friends.</h1><p>These are Hyperliquid's own referral rewards, run from your account. Use a code and your trading fees drop 4% for your first $25M of volume. Share yours and you get 10% of the fees the people you bring in pay, less their discount, for their first $1B.</p></div>
+    <div class="kpis"><div class="kpi"><span>Your volume</span><b id="rwVolK">—</b><small class="q">on Hyperliquid</small></div><div class="kpi"><span>Unclaimed</span><b id="rwUnK">—</b><small class="q">referral rewards</small></div><div class="kpi"><span>Claimed so far</span><b id="rwClK">—</b><small class="q">&nbsp;</small></div><div class="kpi"><span>People you referred</span><b id="rwNK">—</b><small class="q">&nbsp;</small></div></div></div>
+
+  <div class="g g2 earn2">
+    <div class="pn">
+      <div class="hd"><div><h3>Use a code</h3><small>4% off your fees</small></div></div>
+      <p class="rwst" id="rwBy">Connect a wallet to see whether your account already has a code.</p>
+      <div id="rwUseBox"><label class="inp s"><span class="lb"><span>Referral code</span></span><span class="rw"><input id="rwCode" autocomplete="off" spellcheck="false"></span></label>
+      <button class="btn" id="rwUse" style="margin-top:12px">Use this code</button></div>
+      <p class="hint">Hyperliquid decides whether a code can still be added to your account. If it can't, it says why.</p>
+    </div>
+    <div class="pn">
+      <div class="hd"><div><h3>Your code</h3><small>10% of your referrals' fees</small></div></div>
+      <div id="rwMine"><p class="rwst">Connect a wallet to see your code.</p></div>
+      <div class="kv2" style="margin-top:10px"><div class="r"><span>Unclaimed rewards</span><b class="num" id="rwUn">—</b></div></div>
+      <button class="btn dark" id="rwClaim" style="margin-top:12px" disabled>Claim rewards</button>
+      <p class="hint">Claimed rewards go to your Hyperliquid perps balance.</p>
+    </div>
   </div>
+
+  <div class="blk"><h2>People you referred.</h2><p class="lead">Their volume and the fees you have earned from them, as Hyperliquid records it.</p>
+    <div class="pn tw"><table class="t" id="rwRefs"></table></div></div>
+
+  <div class="blk"><h2>Questions.</h2>
+    <div class="acc"><details open><summary>Who pays the rewards?</summary><p>Hyperliquid, out of the trading fees. Halcyon doesn't pay or take anything, and there is no Halcyon token or points.</p></details><details><summary>How do I get a code of my own?</summary><p>Hyperliquid asks for some trading volume first. Once you have it, pick a code here and share the link it gives you.</p></details><details><summary>Does the discount work on vaults or sub-accounts?</summary><p>No. Hyperliquid treats those as separate accounts, so the discount only applies to the account that used the code.</p></details></div></div>
 </section>
 </div>
 

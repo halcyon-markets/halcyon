@@ -1,4 +1,4 @@
-/* ============ Halcyon app: Perps (Hyperliquid) and Swap (LI.FI) live; OTC, Borrow, Earn, Rewards in preview ============ */
+/* ============ Halcyon app: Perps and Earn's vault on Hyperliquid, Swap on LI.FI, Borrow and Earn on Aave v3, OTC on CoW Protocol, Rewards from Hyperliquid referrals ============ */
 (function () {
   'use strict';
   var $ = function (s, p) { return (p || document).querySelector(s); };
@@ -53,9 +53,9 @@
   function askAck() {
     if (acked() || ackOpen) return;
     var b = modal('Before you start',
-      '<div class="ack"><p>Halcyon sends real orders to Hyperliquid mainnet and real swaps through LI.FI. Losses are real too, and transactions can\'t be undone.</p>' +
+      '<div class="ack"><p>Everything here is real: orders and vault deposits on Hyperliquid, swaps through LI.FI, loans on Aave, limit orders on CoW Protocol. Losses are real too, and transactions can\'t be undone.</p>' +
       '<ul><li>I am not in the United States, Ontario, or a sanctioned country or region.</li>' +
-      '<li>I understand leveraged trading can lose all of my margin.</li>' +
+      '<li>I understand that leverage and borrowing can lose me everything I put in.</li>' +
       '<li>I have read and accept the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> notes.</li></ul>' +
       '<div class="ack-b"><button class="btn" id="ackYes">I agree</button><a class="lnk" href="#/" id="ackNo">Take me back</a></div></div>');
     ackOpen = true;
@@ -917,10 +917,460 @@
     renderRecent(); setChain(42161);
   }
 
-  /* OTC, Borrow, Earn and Rewards are static preview pages: nothing to initialise. */
-  function noop() {}
+  /* =====================================================================
+     BORROW, EARN, OTC, REWARDS — on Aave v3, Hyperliquid vaults, CoW Protocol
+     and Hyperliquid referrals. Halcyon has no contract of its own.
+     ===================================================================== */
+  var CNAME = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum' };
+  var ICMAP = { WETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC' };
+  function aIc(s, cls) { return HP[s] ? ic(s, cls) : HP[ICMAP[s]] ? ic(ICMAP[s], cls) : ic(s, cls); }
+  function me() { return window.HWallet && HWallet.address; }
+  function onWallet(fn) { whenHL(function () { HWallet.on(fn); }); }
+  function amtStr(n, d) { return fmt(n, n === 0 ? 2 : n < 1 ? Math.min(d, 6) : n < 1000 ? 4 : 2); }
+  // a float typed by the user, as token units, without float rounding surprises
+  function unitsOf(v, d) { return toUnits(String(v), d); }
+  async function run(st, render, fn, ok, after) {
+    if (st.busy) return;
+    st.busy = true; render();
+    try { await fn(); if (ok) toast(ok); }
+    catch (e) { console.error(e); toast(errMsg(e)); }
+    finally { st.busy = false; render(); if (after) after(); }
+  }
+  function hfText(h) { return h === Infinity || h > 1e6 ? '∞' : h.toFixed(2); }
+  function hfCls(h) { return h === Infinity || h >= 1.5 ? 'hf-ok' : h >= 1.1 ? 'hf-mid' : 'hf-bad'; }
 
-  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: noop, borrow: noop, earn: noop, rewards: noop };
+  /* ---------------- Borrow (Aave v3) ---------------- */
+  var B = { chain: 42161, act: 'supply', asset: 'WETH', mk: null, acc: null, busy: false, max: false };
+  function bwM() { return B.mk ? B.mk.filter(function (x) { return x.s === B.asset; })[0] : null; }
+  function bwRow(s) { return B.acc ? B.acc.rows.filter(function (r) { return r.s === s; })[0] : null; }
+  async function bwLoad() {
+    B.mk = null; B.acc = null; bwRender();
+    try { B.mk = await HAave.markets(B.chain); } catch (e) { console.warn(e); toast('Couldn\'t read Aave on ' + CNAME[B.chain] + '. Retrying…'); setTimeout(bwLoad, 6000); return; }
+    bwRender(); bwUser();
+  }
+  async function bwUser() {
+    var a = me(); if (!a || !B.mk) { B.acc = null; bwRender(); return; }
+    try { var r = await HAave.account(B.chain, a, B.mk); if (a === me()) B.acc = r; } catch (e) { console.warn(e); }
+    bwRender();
+  }
+  // what the amount box can hold for the current action, in token units
+  function bwLimit() {
+    var m = bwM(), r = m && bwRow(m.s); if (!m || !r) return null;
+    if (B.act === 'supply') return r.wallet;
+    if (B.act === 'withdraw') return r.supplied;
+    if (B.act === 'repay') return r.wallet < r.borrowed ? r.wallet : r.borrowed;
+    var u = B.acc.availableUsd / m.price * .99; return unitsOf(u.toFixed(Math.min(m.d, 8)), m.d);
+  }
+  function bwAfter(m, v) {
+    var a = B.acc, w = a.collateralUsd * a.liqThreshold / 100, l = a.collateralUsd * a.ltv / 100, d = a.debtUsd, usdv = v * m.price;
+    if (B.act === 'supply' && m.ltv > 0) { w += usdv * m.liqThreshold / 100; l += usdv * m.ltv / 100; }
+    if (B.act === 'withdraw' && m.ltv > 0) { w -= usdv * m.liqThreshold / 100; l -= usdv * m.ltv / 100; }
+    if (B.act === 'borrow') d += usdv;
+    if (B.act === 'repay') d = Math.max(0, d - usdv);
+    return { hf: d <= 0.005 ? Infinity : Math.max(0, w) / d, used: l > 0 ? d / l * 100 : d > 0 ? 100 : 0 };
+  }
+  function bwRender() {
+    var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
+    $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = 'Aave v3 · ' + CNAME[B.chain];
+    $('#bwUsdcK').textContent = usdc ? usdc.borrowApy.toFixed(2) + '%' : '—';
+    $('#bwHfK').textContent = a ? hfText(a.health) : '—'; $('#bwHfK').className = a ? hfCls(a.health) : '';
+    $('#bwDebtK').textContent = a ? usd(a.debtUsd) : '—'; $('#bwAvailK').textContent = a ? usd(a.availableUsd) + ' more available' : ' ';
+    $('#bwTok').innerHTML = m ? aIc(m.s) + m.s + ' <span class="cv">▼</span>' : '—';
+    var lim = bwLimit(), v = num($('#bwAmt').value);
+    $('#bwAmtLb').textContent = { supply: 'Supply', borrow: 'Borrow', repay: 'Repay', withdraw: 'Withdraw' }[B.act];
+    $('#bwBalLb').textContent = { supply: 'Wallet', borrow: 'Available', repay: 'Owed', withdraw: 'Supplied' }[B.act];
+    var shown = B.act === 'repay' && bwRow(B.asset) ? bwRow(B.asset).borrowed : lim;
+    $('#bwBal').textContent = conn && m && shown != null ? amtStr(fromUnits(shown, m.d), m.d) : '—';
+    $('#bwUsd').textContent = m && v ? '≈ ' + usd(v * m.price) : ' ';
+    $('#bwWrap').style.display = m && m.weth && (B.act === 'supply' || B.act === 'repay') && conn ? '' : 'none';
+    var borrowing = B.act === 'borrow' || B.act === 'repay';
+    $('#bwRateLb').textContent = borrowing ? 'Borrow APY' : 'Supply APY';
+    $('#bwRate').textContent = m ? (borrowing ? m.borrowApy : m.supplyApy).toFixed(2) + '%' : '—';
+    $('#bwLtv').textContent = m ? (m.ltv ? m.ltv.toFixed(0) + '% · ' + m.liqThreshold.toFixed(0) + '%' : 'not collateral') : '—';
+    var after = a && m ? bwAfter(m, v) : null;
+    $('#bwHf').innerHTML = a ? (v ? '<span class="' + hfCls(a.health) + '">' + hfText(a.health) + '</span> → <span class="' + hfCls(after.hf) + '">' + hfText(after.hf) + '</span>' : '<span class="' + hfCls(a.health) + '">' + hfText(a.health) + '</span>') : '—';
+    var used0 = a ? bwAfter(m || { price: 0, ltv: 0 }, 0).used : 0;
+    $('#bwUsed').textContent = a ? (v ? used0.toFixed(1) + '% → ' + after.used.toFixed(1) + '%' : used0.toFixed(1) + '%') : '—';
+    // position panel
+    $('#bwHfBig').textContent = a ? hfText(a.health) : '—'; $('#bwHfBig').className = a ? hfCls(a.health) : '';
+    $('#bwMeter').style.width = a ? clamp(used0, 0, 100) + '%' : '0%';
+    $('#bwColl').textContent = a ? usd(a.collateralUsd) : '—'; $('#bwDebt').textContent = a ? usd(a.debtUsd) : '—'; $('#bwAvail').textContent = a ? usd(a.availableUsd) : '—';
+    var mine = a ? a.rows.filter(function (r) { return r.supplied > 0n || r.borrowed > 0n; }) : [];
+    $('#bwMine').innerHTML = !conn ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Connect a wallet to see your Aave position.</td></tr></tbody>' : !a ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Reading your position…</td></tr></tbody>' : !mine.length ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Nothing supplied or borrowed on ' + CNAME[B.chain] + '.</td></tr></tbody>' :
+      '<thead><tr><th>Asset</th><th>Supplied</th><th>Borrowed</th></tr></thead><tbody>' + mine.map(function (r) {
+        var mm = B.mk.filter(function (x) { return x.s === r.s; })[0], s = fromUnits(r.supplied, mm.d), b = fromUnits(r.borrowed, mm.d);
+        return '<tr><td><span class="nm">' + aIc(r.s) + r.s + '</span></td><td>' + (s ? amtStr(s, mm.d) + '<small class="q" style="display:block">' + usd(s * mm.price) + '</small>' : '—') + '</td><td>' + (b ? amtStr(b, mm.d) + '<small class="q" style="display:block">' + usd(b * mm.price) + '</small>' : '—') + '</td></tr>';
+      }).join('') + '</tbody>';
+    $('#bwMkts').innerHTML = !B.mk ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Reading the Aave pool on ' + CNAME[B.chain] + '…</td></tr></tbody>' :
+      '<thead><tr><th>Asset</th><th>Price</th><th>Supply APY</th><th>Borrow APY</th><th>Max LTV</th><th>Liquidation at</th><th>Supplied</th><th>Borrowed</th></tr></thead><tbody>' + B.mk.map(function (x) {
+        return '<tr data-pick="' + x.s + '" style="cursor:pointer"><td><span class="nm">' + aIc(x.s) + x.s + '</span></td><td>' + usd(x.price, dec(x.price)) + '</td><td class="up">' + x.supplyApy.toFixed(2) + '%</td><td>' + (x.canBorrow ? x.borrowApy.toFixed(2) + '%' : '<span class="q">not borrowable</span>') + '</td><td>' + (x.ltv ? x.ltv.toFixed(0) + '%' : '<span class="q">—</span>') + '</td><td>' + (x.liqThreshold ? x.liqThreshold.toFixed(0) + '%' : '<span class="q">—</span>') + '</td><td>' + compact(x.supplied * x.price) + '</td><td>' + compact(x.borrowed * x.price) + '</td></tr>';
+      }).join('') + '</tbody>';
+    // button
+    var btn = $('#bwBtn'), note = '', units = m ? unitsOf($('#bwAmt').value, m.d) : 0n;
+    if (!conn) { btn.disabled = false; btn.textContent = 'Connect wallet'; btn.dataset.act = 'connect'; $('#bwNote').textContent = ''; return; }
+    btn.dataset.act = 'go';
+    var bad = '';
+    if (!m || !a) bad = 'Loading…';
+    else if (m.paused || !m.active) bad = m.s + ' is paused on Aave';
+    else if (m.frozen && (B.act === 'supply' || B.act === 'borrow')) bad = m.s + ' is frozen on Aave';
+    else if (B.act === 'borrow' && !m.canBorrow) bad = 'Aave doesn\'t lend ' + m.s + ' here';
+    else if (!units) bad = 'Enter an amount';
+    else if (!B.max && lim != null && units > lim && B.act !== 'borrow') bad = 'More than you have';
+    else if (B.act === 'borrow' && v * m.price > a.availableUsd) bad = 'Over your borrow limit';
+    else if ((B.act === 'borrow' || B.act === 'withdraw') && a.debtUsd > 0 && after.hf < 1.01) bad = 'That would get you liquidated';
+    if (!bad && a && after && after.hf < 1.5 && after.hf !== Infinity && (B.act === 'borrow' || B.act === 'withdraw')) note = 'Health factor under 1.5: a ' + Math.round((1 - 1 / after.hf) * 100) + '% drop in your collateral would liquidate you.';
+    if (!bad && B.act === 'supply' && m && !m.ltv) note = m.s + ' earns interest here but doesn\'t count as collateral.';
+    btn.disabled = B.busy || !!bad;
+    btn.textContent = B.busy ? B.busy : bad || ({ supply: 'Supply ', borrow: 'Borrow ', repay: 'Repay ', withdraw: 'Withdraw ' }[B.act] + (B.max ? 'all' : $('#bwAmt').value.trim()) + ' ' + m.s);
+    $('#bwNote').textContent = note;
+  }
+  function bwGo() {
+    var m = bwM(), units = unitsOf($('#bwAmt').value, m.d), r = bwRow(m.s);
+    var amt = B.max && (B.act === 'repay' || B.act === 'withdraw') ? 'max' : units;
+    var label = { supply: 'Supplied ', borrow: 'Borrowed ', repay: 'Repaid ', withdraw: 'Withdrew ' }[B.act] + (amt === 'max' ? 'all ' : $('#bwAmt').value + ' ') + m.s;
+    run(B, bwRender, async function () {
+      B.busy = 'Confirm in your wallet…'; bwRender();
+      if (B.act === 'supply') await HAave.supply(B.chain, m, units);
+      else if (B.act === 'borrow') await HAave.borrow(B.chain, m, units);
+      else if (B.act === 'repay') await HAave.repay(B.chain, m, amt, r.borrowed);
+      else await HAave.withdraw(B.chain, m, amt);
+      $('#bwAmt').value = ''; B.max = false;
+    }, label, function () { bwLoad(); });
+  }
+  function bwPick() {
+    if (!B.mk) return;
+    var list = B.act === 'borrow' ? B.mk.filter(function (x) { return x.canBorrow; }) : B.mk;
+    var b = modal('Pick an asset on ' + CNAME[B.chain], '<div class="tlist">' + list.map(function (x) {
+      var r = bwRow(x.s), bal = r ? fromUnits(B.act === 'withdraw' ? r.supplied : B.act === 'repay' ? r.borrowed : r.wallet, x.d) : 0;
+      return '<button data-a="' + x.s + '">' + aIc(x.s, 'lg') + '<span class="nm2"><b>' + x.s + '</b><small>' + (B.act === 'borrow' || B.act === 'repay' ? 'borrow ' + x.borrowApy.toFixed(2) + '%' : 'supply ' + x.supplyApy.toFixed(2) + '%') + (x.ltv ? ' · max LTV ' + x.ltv.toFixed(0) + '%' : '') + '</small></span><span class="bal num">' + (bal ? amtStr(bal, x.d) : '') + '</span></button>';
+    }).join('') + '</div>');
+    b.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (!t) return; B.asset = t.dataset.a; B.max = false; $('#bwAmt').value = ''; closeModal(); bwRender(); });
+  }
+  function bwWrapDlg() {
+    var m = bwM(), eth = B.acc ? fromUnits(B.acc.eth, 18) : 0;
+    var b = modal('Wrap ETH', '<div class="fm"><p>Aave holds WETH, not ETH. Wrapping is one to one and you can unwrap any time. Your wallet sends this to the WETH contract on ' + CNAME[B.chain] + '.</p>' +
+      field('wrAmt', '<span>Amount</span><span>Wallet ' + amtStr(eth, 18) + ' ETH</span>', '', 'ETH') + '<button class="btn" id="wrGo">Wrap</button></div>');
+    $('#wrGo', b).addEventListener('click', function () {
+      var u = unitsOf($('#wrAmt').value, 18); if (!u) return;
+      if (u > B.acc.eth) return toast('That\'s more ETH than the wallet has, before gas.');
+      closeModal(); run(B, bwRender, function () { B.busy = 'Confirm in your wallet…'; return HAave.wrapEth(B.chain, m.a, u); }, 'Wrapped ' + $('#wrAmt').value + ' ETH', bwUser);
+    });
+  }
+  function initBorrow() {
+    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = 'WETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
+    tabs($('#bwAct'), function (b) {
+      B.act = b.dataset.a; B.max = false; $('#bwAmt').value = '';
+      if (B.act === 'borrow' || B.act === 'repay') { var r = B.acc && B.acc.rows.filter(function (x) { return x.borrowed > 0n; })[0]; B.asset = B.act === 'repay' && r ? r.s : 'USDC'; }
+      else if (B.act === 'withdraw') { var s = B.acc && B.acc.rows.filter(function (x) { return x.supplied > 0n; })[0]; if (s) B.asset = s.s; }
+      bwRender();
+    });
+    $('#bwAmt').addEventListener('input', function () { B.max = false; bwRender(); });
+    $('#bwMax').addEventListener('click', function () {
+      var m = bwM(), lim = bwLimit(); if (!m || lim == null) return;
+      var r = bwRow(m.s);
+      B.max = (B.act === 'withdraw' && B.acc.debtUsd === 0) || (B.act === 'repay' && r.wallet >= r.borrowed);
+      var v = B.act === 'repay' && B.max ? r.borrowed : lim;
+      if (B.act === 'withdraw' && B.acc.debtUsd > 0 && m.ltv) {
+        // keep the health factor at 1.5 when there is debt
+        var room = (B.acc.collateralUsd * B.acc.liqThreshold / 100 - B.acc.debtUsd * 1.5) / (m.liqThreshold / 100) / m.price;
+        var cap = unitsOf(Math.max(0, room).toFixed(Math.min(m.d, 8)), m.d); if (cap < v) v = cap;
+      }
+      $('#bwAmt').value = String(fromUnits(v, m.d)); bwRender();
+    });
+    $('#bwTok').addEventListener('click', function (e) { e.preventDefault(); bwPick(); });
+    $('#bwWrap').addEventListener('click', bwWrapDlg);
+    $('#bwMkts').addEventListener('click', function (e) { var r = e.target.closest('[data-pick]'); if (!r) return; B.asset = r.dataset.pick; $('#bwAmt').value = ''; bwRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('#bwBtn').addEventListener('click', function () { if (this.dataset.act === 'connect') return connectWallet(); bwGo(); });
+    whenHL(function () { bwLoad(); HWallet.on(bwUser); });
+    setInterval(function () { if (curPage === 'borrow' && !B.busy) bwUser(); }, 20000);
+  }
+
+  /* ---------------- Earn (HLP + Aave USDC) ---------------- */
+  var HLP = '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
+  var E = { chain: 42161, act: 'supply', hact: 'dep', v: null, mine: null, perps: null, mk: null, acc: null, busy: false, hbusy: false };
+  async function erLoad() {
+    var a = me();
+    try { var r = await hl().vault(HLP, a); E.v = r.d; E.mine = r.mine; } catch (e) { console.warn(e); }
+    if (a) { try { E.perps = await hl().info.clearinghouseState({ user: a }); } catch (e) {} } else { E.perps = null; E.mine = null; }
+    erRender(); erChart();
+  }
+  async function eaLoad() {
+    try { var mk = await HAave.markets(E.chain); E.mk = mk.filter(function (x) { return x.s === 'USDC'; })[0]; } catch (e) { console.warn(e); }
+    var a = me();
+    if (a && E.mk) { try { E.acc = (await HAave.account(E.chain, a, [E.mk])).rows[0]; } catch (e) {} } else E.acc = null;
+    erRender();
+  }
+  function hlpTvl() { var p = E.v && E.v.portfolio.filter(function (x) { return x[0] === 'day'; })[0]; var h = p && p[1].accountValueHistory; return h && h.length ? +h[h.length - 1][1] : 0; }
+  function erChart() {
+    var box = $('#hlpChart'); if (!E.v || !box.clientWidth) return;
+    var p = E.v.portfolio.filter(function (x) { return x[0] === 'month'; })[0]; if (!p) return;
+    var h = p[1].pnlHistory, base = h.length ? +h[0][1] : 0, vals = h.map(function (x) { return +x[1] - base; }), ts = h.map(function (x) { return x[0]; });
+    if (vals.length < 2) return;
+    area(box, vals, { color: vals[vals.length - 1] >= 0 ? '#7FDDB0' : '#FF9A90', fy: function (v) { return compact(Math.abs(v)).replace('$', v < 0 ? '−$' : '$'); },
+      labels: [[0, '30 days ago'], [vals.length - 1, 'now']], tip: function (i, v) { return '<b>' + (v >= 0 ? '+' : '−') + compact(Math.abs(v)) + '</b> profit since<br><span class="q">' + new Date(ts[i]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>'; } });
+  }
+  function erRender() {
+    var conn = !!me(), apr = E.v ? E.v.apr * 100 : null, tvl = hlpTvl(), mineH = E.mine ? +E.mine.equity : 0;
+    var eaMine = E.acc ? fromUnits(E.acc.supplied, 6) : 0;
+    $('#erHlpK').textContent = apr != null ? apr.toFixed(1) + '%' : '—'; $('#hlApr').textContent = apr != null ? apr.toFixed(2) + '%' : '—';
+    $('#erTvlK').textContent = tvl ? compact(tvl) : '—';
+    $('#erAaveK').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—'; $('#erAaveKc').textContent = 'supply APY, ' + CNAME[E.chain];
+    $('#erMineK').textContent = conn ? usd(mineH + eaMine) : '—';
+    $('#hlMine').textContent = conn ? usd(mineH) : '—';
+    var lock = E.mine && E.mine.lockedUntilTimestamp, locked = lock && lock > Date.now();
+    $('#hlLock').textContent = !conn || !E.mine ? '—' : locked ? new Date(lock).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'unlocked';
+    var free = E.perps ? +E.perps.withdrawable : 0, dep = E.hact === 'dep';
+    $('#hlAvLb').textContent = dep ? 'Free in perps' : 'In HLP';
+    $('#hlAv').textContent = conn ? usd(dep ? free : mineH) : '—';
+    var hb = $('#hlBtn'), hv = num($('#hlAmt').value), hbad = '';
+    if (!conn) { hb.disabled = false; hb.textContent = 'Connect wallet'; hb.dataset.act = 'connect'; }
+    else {
+      hb.dataset.act = 'go';
+      if (!hv) hbad = 'Enter an amount';
+      else if (dep && hv > free + 1e-6) hbad = free ? 'More than your free perps balance' : 'Deposit USDC on Hyperliquid first';
+      else if (!dep && hv > mineH + 1e-6) hbad = 'More than you have in HLP';
+      else if (!dep && locked) hbad = 'Locked until ' + new Date(lock).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      else if (dep && E.v && !E.v.allowDeposits) hbad = 'HLP isn\'t taking deposits right now';
+      hb.disabled = E.hbusy || !!hbad;
+      hb.textContent = E.hbusy ? 'Signing…' : hbad || (dep ? 'Deposit ' : 'Withdraw ') + usd(hv) + (dep ? ' into HLP' : ' from HLP');
+    }
+    // Aave side
+    $('#eaApy').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—';
+    $('#eaSize').textContent = E.mk ? compact(E.mk.supplied) + ' · ' + (E.mk.supplied ? (E.mk.borrowed / E.mk.supplied * 100).toFixed(0) + '%' : '—') : '—';
+    $('#eaMine').textContent = conn ? (E.acc ? usd(eaMine) : '…') : '—';
+    var sup = E.act === 'supply', wal = E.acc ? fromUnits(E.acc.wallet, 6) : 0;
+    $('#eaAvLb').textContent = sup ? 'Wallet' : 'Supplied';
+    $('#eaAv').textContent = conn && E.acc ? fmt(sup ? wal : eaMine, 2) : '—';
+    var eb = $('#eaBtn'), ev = num($('#eaAmt').value), ebad = '';
+    if (!conn) { eb.disabled = false; eb.textContent = 'Connect wallet'; eb.dataset.act = 'connect'; return; }
+    eb.dataset.act = 'go';
+    if (!E.mk || !E.acc) ebad = 'Loading…';
+    else if (!ev) ebad = 'Enter an amount';
+    else if (!E.max && ev > (sup ? wal : eaMine) + 1e-9) ebad = sup ? 'Not enough USDC on ' + CNAME[E.chain] : 'More than you supplied';
+    eb.disabled = E.busy || !!ebad;
+    eb.textContent = E.busy ? E.busy : ebad || (sup ? 'Supply ' : 'Withdraw ') + (E.max ? 'all' : fmt(ev, 2)) + ' USDC';
+  }
+  function initEarn() {
+    tabs($('#hlAct'), function (b) { E.hact = b.dataset.a; $('#hlAmt').value = ''; erRender(); });
+    tabs($('#eaAct'), function (b) { E.act = b.dataset.a; E.max = false; $('#eaAmt').value = ''; erRender(); });
+    tabs($('#eaChains'), function (b) { E.chain = +b.dataset.c; E.mk = null; E.acc = null; erRender(); eaLoad(); });
+    $('#hlAmt').addEventListener('input', erRender);
+    $('#eaAmt').addEventListener('input', function () { E.max = false; erRender(); });
+    $('#hlMax').addEventListener('click', function () { var v = E.hact === 'dep' ? (E.perps ? +E.perps.withdrawable : 0) : (E.mine ? +E.mine.equity : 0); $('#hlAmt').value = String(Math.floor(v * 100) / 100); erRender(); });
+    $('#eaMax').addEventListener('click', function () { if (!E.acc) return; E.max = E.act === 'withdraw'; $('#eaAmt').value = String(fromUnits(E.act === 'supply' ? E.acc.wallet : E.acc.supplied, 6)); erRender(); });
+    $('#hlBtn').addEventListener('click', function () {
+      if (this.dataset.act === 'connect') return connectWallet();
+      var v = num($('#hlAmt').value), dep = E.hact === 'dep';
+      var st = { get busy() { return E.hbusy; }, set busy(x) { E.hbusy = x; } };
+      run(st, erRender, function () { return hl().vaultTransfer(HLP, dep, v); }, (dep ? 'Deposited ' : 'Withdrew ') + usd(v) + (dep ? ' into HLP' : ' from HLP'), function () { $('#hlAmt').value = ''; setTimeout(erLoad, 1500); });
+    });
+    $('#eaBtn').addEventListener('click', function () {
+      if (this.dataset.act === 'connect') return connectWallet();
+      var u = unitsOf($('#eaAmt').value, 6), sup = E.act === 'supply', m = E.mk;
+      run(E, erRender, async function () {
+        E.busy = 'Confirm in your wallet…'; erRender();
+        if (sup) await HAave.supply(E.chain, m, u); else await HAave.withdraw(E.chain, m, E.max ? 'max' : u);
+        $('#eaAmt').value = ''; E.max = false;
+      }, sup ? 'USDC supplied to Aave' : 'USDC withdrawn from Aave', eaLoad);
+    });
+    drawers.earn = erChart;
+    whenHL(function () { erLoad(); eaLoad(); HWallet.on(function () { erLoad(); eaLoad(); }); });
+    setInterval(function () { if (curPage === 'earn' && !E.busy && !E.hbusy) { erLoad(); eaLoad(); } }, 30000);
+  }
+
+  /* ---------------- OTC (CoW Protocol limit orders) ---------------- */
+  var O = { chain: 42161, tin: null, tout: null, mkt: null, orders: [], bal: null, exp: 86400, busy: false, qseq: 0 };
+  function otChainObj() { return CHAINS.filter(function (c) { return c.id === O.chain; })[0]; }
+  function otToks() { return (S.tokens[O.chain] || []).filter(function (t) { return t.address !== NATIVE && !/^0xeeee/i.test(t.address); }); }
+  function otFind(sym) { var l = otToks(); for (var i = 0; i < l.length; i++) if (l[i].symbol === sym && l[i].verificationStatus === 'verified') return l[i]; for (i = 0; i < l.length; i++) if (l[i].symbol === sym) return l[i]; return l[0]; }
+  function otTokByAddr(a) { a = a.toLowerCase(); var l = S.tokens[O.chain] || []; for (var i = 0; i < l.length; i++) if (l[i].address.toLowerCase() === a) return l[i]; return null; }
+  async function otSetChain(id) {
+    O.chain = id; O.mkt = null; O.orders = []; O.bal = null; otRender();
+    try { await loadTokens(otChainObj()); } catch (e) { toast('Couldn\'t load tokens for ' + CNAME[id]); return; }
+    O.tin = otFind('WETH'); O.tout = otFind('USDC'); $('#otPx').value = '';
+    otBal(); otQuote(); otOrders();
+  }
+  async function otBal() { var a = me(); O.bal = null; if (a && O.tin) { try { O.bal = await HCow.balance(O.chain, O.tin.address, a); } catch (e) {} } otRender(); }
+  var otT;
+  function otQuote() { clearTimeout(otT); otT = setTimeout(otQuote2, 400); }
+  async function otQuote2() {
+    if (!O.tin || !O.tout) return;
+    var my = ++O.qseq, amt = unitsOf($('#otAmt').value || '0', O.tin.decimals);
+    if (!amt) { var p = +O.tin.priceUSD; amt = unitsOf((p ? Math.max(1, 1000 / p) : 1).toFixed(Math.min(6, O.tin.decimals)), O.tin.decimals); }
+    try {
+      var q = await HCow.quote(O.chain, O.tin.address, O.tout.address, amt, me());
+      if (my !== O.qseq) return;
+      O.mkt = fromUnits(q.buyAmount, O.tout.decimals) / fromUnits(BigInt(q.sellAmount) + BigInt(q.feeAmount), O.tin.decimals);
+      if (!num($('#otPx').value)) $('#otPx').value = String(+O.mkt.toPrecision(6));
+    } catch (e) { if (my === O.qseq) O.mkt = null; }
+    otRender();
+  }
+  async function otOrders() {
+    var a = me(); if (!a) { O.orders = []; otRender(); return; }
+    try { var l = await HCow.orders(O.chain, a); if (a === me()) O.orders = l || []; } catch (e) { console.warn(e); }
+    otRender();
+  }
+  function otRender() {
+    var ti = O.tin, to = O.tout, conn = !!me(), a = num($('#otAmt').value), px = num($('#otPx').value);
+    $('#otChainK').textContent = CNAME[O.chain];
+    $('#otTokIn').innerHTML = ti ? tkIcon(ti) + ti.symbol + ' <span class="cv">▼</span>' : '—';
+    $('#otTokOut').innerHTML = to ? tkIcon(to) + to.symbol + ' <span class="cv">▼</span>' : '—';
+    $('#otPxU').textContent = ti && to ? to.symbol + ' per ' + ti.symbol : '—';
+    $('#otBal').textContent = conn && O.bal != null && ti ? amtStr(fromUnits(O.bal, ti.decimals), ti.decimals) : '—';
+    $('#otUsd').textContent = ti && a && +ti.priceUSD ? '≈ ' + usd(a * ti.priceUSD) : ' ';
+    var out = a * px; $('#otOut').value = out ? amtStr(out, to ? to.decimals : 6) : '';
+    $('#otMktPx').textContent = O.mkt && to && ti ? fmt(O.mkt, dec(O.mkt)) + ' ' + to.symbol : '—';
+    var diff = O.mkt && px ? (px / O.mkt - 1) * 100 : null;
+    $('#otDiff').innerHTML = diff == null ? ' ' : Math.abs(diff) < .05 ? '<span class="q">At the market price</span>' : diff > 0 ? '<span class="up">' + diff.toFixed(2) + '% above market</span><span class="q"> · fills if the price rises to it</span>' : '<span class="down">' + Math.abs(diff).toFixed(2) + '% below market</span><span class="q"> · fills almost at once, and you keep any better price</span>';
+    var open = O.orders.filter(function (o) { return o.status === 'open'; });
+    $('#otOpenK').textContent = conn ? open.length : '—';
+    var btn = $('#otBtn'), units = ti ? unitsOf($('#otAmt').value, ti.decimals) : 0n, bad = '';
+    if (!conn) { btn.disabled = false; btn.textContent = 'Connect wallet'; btn.dataset.act = 'connect'; }
+    else {
+      btn.dataset.act = 'go';
+      if (!ti || !to) bad = 'Loading tokens…';
+      else if (ti.address.toLowerCase() === to.address.toLowerCase()) bad = 'Pick two different tokens';
+      else if (!units) bad = 'Enter an amount';
+      else if (O.bal != null && units > O.bal) bad = 'Not enough ' + ti.symbol;
+      else if (!px) bad = 'Enter a price';
+      btn.disabled = O.busy || !!bad;
+      btn.textContent = O.busy ? O.busy : bad || 'Sell ' + amtStr(a, ti.decimals) + ' ' + ti.symbol + ' at ' + fmt(px, dec(px));
+    }
+    $('#otOrders').innerHTML = !conn ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Connect a wallet to see your orders.</td></tr></tbody>' : !O.orders.length ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">No orders on ' + CNAME[O.chain] + ' yet.</td></tr></tbody>' :
+      '<thead><tr><th>Placed</th><th>Selling</th><th>For at least</th><th>Price</th><th>Filled</th><th>Status</th><th>Expires</th><th></th></tr></thead><tbody>' + O.orders.slice(0, 30).map(function (o) {
+        var si = otTokByAddr(o.sellToken), bo = otTokByAddr(o.buyToken), sd = si ? si.decimals : 18, bd = bo ? bo.decimals : 18;
+        var s = fromUnits(o.sellAmount, sd), b = fromUnits(o.buyAmount, bd), f = +o.sellAmount ? Number(BigInt(o.executedSellAmount || '0') * 10000n / BigInt(o.sellAmount)) / 100 : 0, p = s ? b / s : 0;
+        var st = o.status === 'open' ? ['Open', 'st-open'] : o.status === 'fulfilled' ? ['Filled', 'st-done'] : o.status === 'cancelled' ? ['Cancelled', 'st-off'] : o.status === 'expired' ? [f > 0 ? 'Expired, part filled' : 'Expired', 'st-off'] : [o.status, 'st-off'];
+        return '<tr><td class="q">' + new Date(o.creationDate).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + amtStr(s, sd) + ' ' + (si ? si.symbol : o.sellToken.slice(0, 6)) + '</td><td>' + amtStr(b, bd) + ' ' + (bo ? bo.symbol : o.buyToken.slice(0, 6)) + '</td><td>' + fmt(p, dec(p)) + '</td><td>' + f.toFixed(f && f < 1 ? 2 : 0) + '%</td><td class="' + st[1] + '">' + st[0] + '</td><td class="q">' + new Date(o.validTo * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td><span class="acts">' + (o.status === 'open' ? '<button class="sbtn" data-cxo="' + o.uid + '">Cancel</button>' : '') + '<a class="sbtn" href="' + HCow.chains[O.chain].explorer + o.uid + '" target="_blank" rel="noopener">View ↗</a></span></td></tr>';
+      }).join('') + '</tbody>';
+  }
+  function otPick(which) {
+    var l = otToks();
+    var b = modal('Pick a token on ' + CNAME[O.chain], '<input class="srch" placeholder="Search symbol, name or paste address" id="oSearch"><div class="tlist" id="oList"></div>');
+    var draw = function () {
+      var q = ($('#oSearch').value || '').trim().toLowerCase();
+      var res = q ? l.filter(function (t) { return t.symbol.toLowerCase().indexOf(q) > -1 || (t.name || '').toLowerCase().indexOf(q) > -1 || t.address.toLowerCase() === q; }) : l;
+      $('#oList').innerHTML = res.slice(0, 60).map(function (t) { return '<button data-i="' + l.indexOf(t) + '">' + tkIcon(t, 'lg') + '<span class="nm2"><b>' + t.symbol + (t.verificationStatus === 'verified' ? '' : ' <span class="tag mu">unverified</span>') + '</b><small>' + (t.name || '') + ' · ' + t.address.slice(0, 6) + '…' + t.address.slice(-4) + '</small></span></button>'; }).join('') || '<div class="empty">No token found.</div>';
+    };
+    draw(); $('#oSearch').addEventListener('input', draw); setTimeout(function () { $('#oSearch').focus(); }, 50);
+    b.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-i]'); if (!t) return;
+      var k = l[+t.dataset.i]; if (which === 'in') O.tin = k; else O.tout = k;
+      closeModal(); $('#otPx').value = ''; O.mkt = null; otBal(); otQuote(); otRender();
+    });
+  }
+  function otPlace() {
+    var ti = O.tin, to = O.tout, units = unitsOf($('#otAmt').value, ti.decimals), px = num($('#otPx').value);
+    var out = num($('#otAmt').value) * px, buy = unitsOf(out.toFixed(Math.min(to.decimals, 12)), to.decimals);
+    if (!buy) return toast('The amount you receive rounds to zero. Raise the size or the price.');
+    var reserved = O.orders.filter(function (o) { return o.status === 'open' && o.sellToken.toLowerCase() === ti.address.toLowerCase(); })
+      .reduce(function (s, o) { return s + BigInt(o.sellAmount) - BigInt(o.executedSellAmount || '0'); }, 0n);
+    run(O, otRender, async function () {
+      O.busy = 'Confirm in your wallet…'; otRender();
+      await HCow.place(O.chain, { sellToken: ti.address, buyToken: to.address, sellAmount: units, buyAmount: buy, validTo: Math.floor(Date.now() / 1000) + O.exp, partiallyFillable: $('#otPart').classList.contains('on') }, reserved);
+      $('#otAmt').value = '';
+    }, 'Order placed. It fills when someone meets your price.', function () { otOrders(); otBal(); });
+  }
+  function initOtc() {
+    tabs($('#otChains'), function (b) { otSetChain(+b.dataset.c); });
+    $$('#otExp button').forEach(function (b) { b.addEventListener('click', function () { $$('#otExp button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); O.exp = +b.dataset.e; }); });
+    $('#otPart').addEventListener('click', function () { this.classList.toggle('on'); });
+    $('#otAmt').addEventListener('input', function () { otRender(); otQuote(); });
+    $('#otPx').addEventListener('input', otRender);
+    $('#otMkt').addEventListener('click', function () { if (O.mkt) { $('#otPx').value = String(+O.mkt.toPrecision(6)); otRender(); } });
+    $('#otMax').addEventListener('click', function () { if (O.bal == null || !O.tin) return; $('#otAmt').value = String(fromUnits(O.bal, O.tin.decimals)); otRender(); otQuote(); });
+    $('#otTokIn').addEventListener('click', function (e) { e.preventDefault(); otPick('in'); });
+    $('#otTokOut').addEventListener('click', function (e) { e.preventDefault(); otPick('out'); });
+    $('#otBtn').addEventListener('click', function () { if (this.dataset.act === 'connect') return connectWallet(); otPlace(); });
+    $('#otOrders').addEventListener('click', function (e) {
+      var u = e.target.dataset.cxo; if (!u) return;
+      run(O, otRender, function () { O.busy = 'Sign the cancellation…'; return HCow.cancel(O.chain, [u]); }, 'Order cancelled', otOrders);
+    });
+    whenHL(function () { otSetChain(42161); HWallet.on(function () { otBal(); otOrders(); }); });
+    setInterval(function () { if (curPage === 'otc' && !O.busy) { otOrders(); otQuote(); } }, 20000);
+  }
+
+  /* ---------------- Rewards (Hyperliquid referrals) ---------------- */
+  var R = { ref: null, busy: false };
+  var REFQ = (location.search.match(/[?&]ref=([A-Za-z0-9_-]{1,20})/) || [])[1];
+  if (REFQ) try { localStorage.setItem('halcyon.ref', REFQ.toUpperCase()); } catch (e) {}
+  function refDefault() { try { return localStorage.getItem('halcyon.ref') || (window.HALCYON_CONFIG || {}).referralCode || ''; } catch (e) { return ''; } }
+  async function rwLoad() {
+    var a = me(); if (!a) { R.ref = null; rwRender(); return; }
+    try { var r = await hl().referral(a); if (a === me()) R.ref = r; } catch (e) { console.warn(e); }
+    rwRender();
+  }
+  function rwRender() {
+    var r = R.ref, conn = !!me();
+    $('#rwVolK').textContent = r ? compact(+r.cumVlm) : '—';
+    $('#rwUnK').textContent = r ? usd(+r.unclaimedRewards) : '—'; $('#rwUn').textContent = r ? usd(+r.unclaimedRewards) : '—';
+    $('#rwClK').textContent = r ? usd(+r.claimedRewards) : '—';
+    var st = r && r.referrerState, refs = st && st.stage === 'ready' ? st.data.referralStates || [] : [];
+    $('#rwNK').textContent = r ? (st && st.stage === 'ready' ? st.data.nReferrals : 0) : '—';
+    if (!conn) $('#rwBy').textContent = 'Connect a wallet to see whether your account already has a code.';
+    else if (!r) $('#rwBy').textContent = 'Reading your Hyperliquid account…';
+    else if (r.referredBy) $('#rwBy').innerHTML = 'Your account uses the code <b>' + r.referredBy.code + '</b>. Your fees are 4% lower until you reach $25M in volume.';
+    else $('#rwBy').textContent = 'Your account doesn\'t use a code yet.';
+    $('#rwUseBox').style.display = conn && r && r.referredBy ? 'none' : '';
+    var ub = $('#rwUse'), code = ($('#rwCode').value || '').trim();
+    if (!conn) { ub.disabled = false; ub.textContent = 'Connect wallet'; ub.dataset.act = 'connect'; }
+    else { ub.dataset.act = 'go'; ub.disabled = R.busy || !code || !r; ub.textContent = R.busy ? 'Signing…' : !code ? 'Enter a code' : 'Use ' + code.toUpperCase(); }
+    var box = $('#rwMine'), html;
+    if (!conn) html = '<p class="rwst">Connect a wallet to see your code.</p>';
+    else if (!r) html = '<p class="rwst">Reading…</p>';
+    else if (st.stage === 'ready') {
+      var link = location.origin + '/?ref=' + encodeURIComponent(st.data.code) + '#/app/rewards';
+      html = '<div class="rwcode"><b>' + st.data.code + '</b><button class="sbtn" id="rwCopy">Copy link</button></div><p class="rwlink">' + link + '</p>';
+    } else if (st.stage === 'needToCreateCode') html = '<p class="rwst">You can create a code. Pick something short; it can\'t be changed later.</p><label class="inp s"><span class="lb">Your code</span><span class="rw"><input id="rwNew" autocomplete="off" spellcheck="false" maxlength="20"></span></label><button class="btn" id="rwCreate" style="margin-top:10px">Create code</button>';
+    else html = '<p class="rwst">Trade ' + usd(+st.data.required, 0) + ' more on Hyperliquid and you can create a code of your own.</p>';
+    if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }
+    var cb = $('#rwClaim'); cb.disabled = R.busy || !r || !(+r.unclaimedRewards > 0); cb.textContent = r && +r.unclaimedRewards > 0 ? 'Claim ' + usd(+r.unclaimedRewards) : 'Nothing to claim yet';
+    $('#rwRefs').innerHTML = !conn ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Connect a wallet to see who you referred.</td></tr></tbody>' : !refs.length ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Nobody yet. Share your link once you have a code.</td></tr></tbody>' :
+      '<thead><tr><th>Account</th><th>Joined</th><th>Their volume</th><th>Earned from them</th></tr></thead><tbody>' + refs.map(function (x) {
+        return '<tr><td>' + x.user.slice(0, 6) + '…' + x.user.slice(-4) + '</td><td class="q">' + new Date(x.timeJoined).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</td><td>' + compact(+x.cumVlm) + '</td><td class="up">' + usd(+x.cumFeesRewardedToReferrer) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  function initRewards() {
+    $('#rwCode').value = refDefault();
+    $('#rwCode').addEventListener('input', rwRender);
+    $('#rwUse').addEventListener('click', function () {
+      if (this.dataset.act === 'connect') return connectWallet();
+      var code = $('#rwCode').value.trim().toUpperCase();
+      run(R, rwRender, function () { return hl().setReferrer(code); }, 'Code ' + code + ' added. Your fees are 4% lower from now on.', rwLoad);
+    });
+    $('#rwMine').addEventListener('click', function (e) {
+      if (e.target.id === 'rwCopy') { var l = $('.rwlink').textContent; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(l); }); }
+      if (e.target.id === 'rwCreate') {
+        var c = ($('#rwNew').value || '').trim().toUpperCase(); if (!c) return;
+        run(R, rwRender, function () { return hl().registerReferrer(c); }, 'Your code ' + c + ' is ready to share.', rwLoad);
+      }
+    });
+    $('#rwClaim').addEventListener('click', function () { run(R, rwRender, function () { return hl().claimRewards(); }, 'Rewards claimed to your perps balance', rwLoad); });
+    whenHL(function () { HWallet.on(rwLoad); });
+    rwRender();
+  }
+
+  /* landing page: today's Aave and HLP figures, read the same way the app reads them */
+  (function landLive() {
+    if (!document.querySelector('[data-lv]')) return;
+    var set = function (k, t) { $$('[data-lv="' + k + '"]').forEach(function (e) { e.textContent = t; }); };
+    whenHL(async function () {
+      try {
+        var r = await Promise.all([HAave.markets(42161), HAave.markets(8453)]);
+        var ua = r[0].filter(function (x) { return x.s === 'USDC'; })[0], ub = r[1].filter(function (x) { return x.s === 'USDC'; })[0];
+        set('bw-usdc-arb', ua.borrowApy.toFixed(2) + '%'); set('bw-usdc-base', ub.borrowApy.toFixed(2) + '%');
+        set('bw-usdc-util', (ua.borrowed / ua.supplied * 100).toFixed(0) + '%');
+        set('ea-usdc-arb', ua.supplyApy.toFixed(2) + '%'); set('ea-usdc-base', ub.supplyApy.toFixed(2) + '%');
+        r[0].forEach(function (x) { set('bw-ltv-' + x.s, x.ltv ? x.ltv.toFixed(0) + '%' : 'not collateral'); });
+      } catch (e) { console.warn(e); }
+      try {
+        var v = (await hl().vault(HLP)).d, p = v.portfolio.filter(function (x) { return x[0] === 'day'; })[0], h = p && p[1].accountValueHistory;
+        set('hlp-apr', (v.apr * 100).toFixed(1) + '%'); if (h && h.length) set('hlp-tvl', compact(+h[h.length - 1][1]));
+      } catch (e) { console.warn(e); }
+    });
+  })();
+
+  var curPage = null, INIT = { perps: initPerps, swap: initSwap, otc: initOtc, borrow: initBorrow, earn: initEarn, rewards: initRewards };
   var liveState = 0, wantPage = null;
   window.HLIVE.then(function (ok) {
     if (ok) syncT();
@@ -945,16 +1395,5 @@
   function twFade() { $$('.app-page.on .tw').forEach(function (t) { t.classList.toggle('more', t.scrollWidth - t.clientWidth - t.scrollLeft > 4); }); }
   document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('tw')) twFade(); }, true);
   setInterval(function () { if (curPage) twFade(); }, 1000);
-  // preview pages: block anything that would move funds
-  $$('.soonpg').forEach(function (pg) {
-    pg.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      if (b.closest('.tabs2,.chips,.ptabs,.acc,.dd .pop') || b.classList.contains('sw') || b.dataset.use != null || /copy/i.test(b.textContent)) return;
-      if (b.classList.contains('btn') || b.dataset.fill != null || b.dataset.take != null || b.dataset.lend != null || b.dataset.repay != null || b.dataset.add != null || b.dataset.cx != null) {
-        e.preventDefault(); e.stopImmediatePropagation();
-        toast('Coming soon. Perps and Swap are live today.');
-      }
-    }, true);
-  });
   window.HApp = { show: show, hide: hide };
 })();
