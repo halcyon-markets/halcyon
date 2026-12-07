@@ -52,10 +52,16 @@
   window.HIC = ic;
 
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     $('#toastT').textContent = msg; $('#toast').classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#toast').classList.remove('on'); }, 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#toast').classList.remove('on'); }, ms || 2600);
   }
+  // the wallet bundle has simulated a transaction and priced its gas: say so before the wallet pops up
+  window.addEventListener('hwallet-fee', function (e) {
+    var f = e.detail || {}, n = f.native || 0, amt = n ? (n < 0.0001 ? '<0.0001' : n.toFixed(n < 0.01 ? 5 : 4)) + ' ' + f.sym : '';
+    var u = f.usd == null ? '' : f.usd < 0.01 ? 'under $0.01' : 'about $' + f.usd.toFixed(f.usd < 1 ? 2 : 2);
+    if (amt) toast('Network fee ' + (u ? u + ' (' + amt + ')' : amt) + '. Confirm in your wallet.', 9000);
+  });
   function modal(title, html) { $('#mdlT').textContent = title; $('#mdlB').innerHTML = html; $('#mdl').classList.add('on'); return $('#mdlB'); }
   var ackOpen = false;
   function closeModal() {

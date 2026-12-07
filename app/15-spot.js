@@ -2,7 +2,7 @@
   /* =====================================================================
      SPOT — Hyperliquid's spot order book, signed with the trading key
      ===================================================================== */
-  var SP = { mkts: [], by: {}, coin: null, side: 'buy', ot: 'market', tf: '1h', cs: [], book: null, mids: {}, st: null, orders: [], tab: 'bal', busy: false, timers: [] };
+  var SP = { mkts: [], by: {}, coin: null, side: 'buy', ot: 'market', tf: '1h', cs: [], book: null, mids: {}, st: null, orders: [], tab: 'bal', busy: false, timers: [], grp: null };
   var SP_FEE = { taker: .0007, maker: .0004 }; // Hyperliquid's base-tier spot fees
   function spCur() { return SP.by[SP.coin]; }
   function spName(m) { return m ? m.base + '/' + m.quote : '—'; }
@@ -30,28 +30,42 @@
     try {
       var raw = await hl().info.candleSnapshot({ coin: coin, interval: SP.tf, startTime: end - ms * 120, endTime: end });
       if (coin !== SP.coin) return;
-      SP.cs = raw.map(function (c) { return { t: c.t, c: +c.c }; });
+      SP.cs = raw.map(function (c) { return { t: c.t, o: +c.o, h: +c.h, l: +c.l, c: +c.c, v: +c.v }; }).slice(-90);
     } catch (e) { SP.cs = []; }
     spChart();
   }
   function spChart() {
     var box = $('#spChart'); if (!box || !box.clientWidth) return;
-    var cs = SP.cs, m = spCur();
-    if (cs.length < 2) { var o = $('svg', box); if (o) o.remove(); return; }
-    var vals = cs.map(function (c) { return c.c; }), up = vals[vals.length - 1] >= vals[0], d = dec(vals[vals.length - 1]);
-    var lab = function (t) { var x = new Date(t); return SP.tf === '1d' ? x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : x.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
-    area(box, vals, { color: up ? '#7FDDB0' : '#FF9A90', fy: function (v) { return fmt(v, d); }, labels: [[0, lab(cs[0].t)], [vals.length - 1, 'now']],
-      tip: function (i, v) { return '<b>' + fmt(v, d) + ' ' + (m ? m.quote : '') + '</b><br><span class="q">' + lab(cs[i].t) + '</span>'; } });
+    if (SP.cs.length < 2) { var o = $('svg', box); if (o) o.remove(); $('#spOhlc').textContent = SP.coin ? 'No trades in this range' : ''; return; }
+    candleChart(box, SP.cs, SP.tf, '#spOhlc');
+  }
+  // order book grouping: Hyperliquid merges levels by significant figures (5 with a step of 1, 2 or 5, then 4, 3, 2)
+  function spGrpOpts(px) {
+    if (!px) return [];
+    var e = Math.floor(Math.log10(px)), out = [];
+    [[5, 1], [5, 2], [5, 5], [4], [3], [2]].forEach(function (g) {
+      var step = Math.pow(10, e - g[0] + 1) * (g[1] || 1);
+      out.push({ n: g[0], mt: g[1], step: step });
+    });
+    return out;
+  }
+  function spGrpRender() {
+    var sel = $('#spGrp'), b = SP.book, px = b && b.levels[1][0] ? +b.levels[1][0].px : 0, opts = spGrpOpts(px);
+    var key = String(SP.grp ? SP.grp.n + '/' + (SP.grp.mt || '') : '');
+    if (sel.dataset.e === String(px ? Math.floor(Math.log10(px)) : '') && sel.options.length) return;
+    sel.dataset.e = px ? Math.floor(Math.log10(px)) : '';
+    sel.innerHTML = '<option value="">Every level</option>' + opts.map(function (o) { var v = o.n + '/' + (o.mt || ''); return '<option value="' + v + '"' + (v === key ? ' selected' : '') + '>' + fmt(o.step, Math.max(0, -Math.floor(Math.log10(o.step)))) + '</option>'; }).join('');
   }
   async function spBook() {
     var coin = SP.coin; if (!coin) return;
-    try { var b = await hl().info.l2Book({ coin: coin }); if (coin === SP.coin) { SP.book = b; spBookRows(); } } catch (e) {}
+    var q = { coin: coin }; if (SP.grp) { q.nSigFigs = SP.grp.n; if (SP.grp.mt && SP.grp.mt !== 1) q.mantissa = SP.grp.mt; }
+    try { var b = await hl().info.l2Book(q); if (coin === SP.coin) { SP.book = b; spBookRows(); spGrpRender(); } } catch (e) {}
   }
   function spBookRows() {
     var b = SP.book, m = spCur(); if (!b || !m) return;
     var bids = b.levels[0].slice(0, 11), asks = b.levels[1].slice(0, 11);
     if (!bids.length || !asks.length) { $('#spAsks').innerHTML = ''; $('#spBids').innerHTML = '<div class="empty">The book is empty.</div>'; return; }
-    var d = dec(+asks[0].px), sd = Math.min(m.szDecimals, 4), ta = 0, tb = 0, a = [], bb = [];
+    var d = SP.grp ? SP.grp.d : dec(+asks[0].px), sd = Math.min(m.szDecimals, 4), ta = 0, tb = 0, a = [], bb = [];
     asks.forEach(function (l) { ta += +l.sz; a.push([+l.px, +l.sz, ta]); });
     bids.forEach(function (l) { tb += +l.sz; bb.push([+l.px, +l.sz, tb]); });
     var mxT = Math.max(ta, tb);
@@ -89,7 +103,7 @@
   }
   function spSelect(coin) {
     if (!SP.by[coin]) return;
-    SP.coin = coin; SP.book = null; SP.cs = []; $('#spList').classList.remove('on');
+    SP.coin = coin; SP.book = null; SP.cs = []; SP.grp = null; $('#spGrp').dataset.e = 'x'; $('#spList').classList.remove('on');
     $('#spAsks').innerHTML = ''; $('#spBids').innerHTML = '';
     var m = spCur(); $('#spLim').value = String(+spPx(m).toPrecision(5));
     try { localStorage.setItem('halcyon.spot', coin); } catch (e) {}
@@ -190,6 +204,7 @@
     tabs($('#spSide'), function (b) { SP.side = b.dataset.sd; spSummary(); });
     tabs($('#spOt'), function (b) { SP.ot = b.dataset.o; spSummary(); });
     tabs($('#spTf'), function (b) { SP.tf = b.dataset.tf; spCandles(); });
+    $('#spGrp').addEventListener('change', function () { var v = this.value.split('/'); SP.grp = this.value ? { n: +v[0], mt: v[1] ? +v[1] : 0, d: Math.max(0, -Math.floor(Math.log10(+this.options[this.selectedIndex].textContent.replace(/,/g, '')) + 1e-9)) } : null; spBook(); });
     tabs($('#spTabs'), function (b) { SP.tab = b.dataset.t; spRender(); });
     ['#spSz', '#spLim'].forEach(function (s) { $(s).addEventListener('input', spSummary); });
     $('#spPct').addEventListener('input', function (e) {

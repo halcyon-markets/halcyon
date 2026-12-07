@@ -14,6 +14,18 @@ const HAS_PRIVY = APP_ID && !/YOUR_PRIVY_APP_ID/i.test(APP_ID);
 
 /* ------------------------------------------------------------------ wallet state */
 const listeners = new Set();
+const NATIVE_SYM = { 1: 'ETH', 10: 'ETH', 8453: 'ETH', 42161: 'ETH', 999: 'HYPE' };
+let midsAt = 0, midsP = null;
+async function nativePx(sym) {
+  if (!midsP || Date.now() - midsAt > 60000) { midsAt = Date.now(); midsP = info.allMids(); }
+  try { return +(await midsP)[sym] || 0; } catch (e) { midsP = null; return 0; }
+}
+async function feeUsd(chainId, gas) {
+  const sym = NATIVE_SYM[chainId]; if (!sym) return null;
+  const [gp, px] = await Promise.all([window.HRpc.call(chainId, 'eth_gasPrice', []), nativePx(sym)]);
+  const native = Number(BigInt(gas) * BigInt(gp)) / 1e18;
+  return { chainId, sym, native, usd: px ? native * px : null };
+}
 const W = {
   mode: HAS_PRIVY ? 'privy' : 'injected',
   ready: !HAS_PRIVY,
@@ -71,6 +83,8 @@ const W = {
       const id = tx.chainId || (await W.chainId());
       const est = await window.HRpc.simulate(id, params);
       if (est && !tx.gasLimit) params.gas = '0x' + ((est * 125n) / 100n).toString(16);
+      // what the network fee comes to in dollars, shown before the wallet asks (never holds the transaction up)
+      if (est) await Promise.race([feeUsd(id, est).then((f) => { if (f) window.dispatchEvent(new CustomEvent('hwallet-fee', { detail: f })); }).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
     }
     if (tx.gasLimit) params.gas = '0x' + BigInt(tx.gasLimit).toString(16);
     return await W.provider().request({ method: 'eth_sendTransaction', params: [params] });
@@ -90,6 +104,7 @@ const W = {
 };
 window.HWallet = W;
 window.HClean = { clean, safeUrl };
+W.feeUsd = feeUsd;
 
 if (!HAS_PRIVY && window.ethereum) {
   // restore an already authorised injected wallet silently
