@@ -100,13 +100,57 @@
         return [f.time, name, amt, det, f.hash];
       } }
   };
+  // on-chain history: swaps from LI.FI's record of the wallet, loans from Aave's API, CoW fills from CoW's order book
+  var CHN = { 1: 'Ethereum', 10: 'Optimism', 56: 'BNB Chain', 137: 'Polygon', 8453: 'Base', 42161: 'Arbitrum', 999: 'HyperEVM', 43114: 'Avalanche', 324: 'zkSync', 59144: 'Linea', 534352: 'Scroll', 130: 'Unichain' };
+  function chn(id) { return CHN[id] || 'Chain ' + (+id || '?'); }
+  function units(v, d) { try { return fromUnits(BigInt(v || 0), +d || 0); } catch (e) { return ''; } }
+  HK.swaps = { cols: ['Time', 'Route', 'Sent', 'Sent token', 'Received', 'Received token', 'Value (USD)', 'Status', 'Via', 'Tx hash'],
+    load: async function (a, since) {
+      var j = clean2(await (await fetch(LIFI + '/analytics/transfers?wallet=' + a + '&fromTimestamp=' + Math.floor(since / 1000))).json());
+      return (j.transfers || []).map(function (t) {
+        var s = t.sending || {}, r = t.receiving || {}, st = s.token || {}, rt = r.token || {};
+        return { time: (s.timestamp || r.timestamp || 0) * 1000, route: s.chainId === r.chainId || !r.chainId ? chn(s.chainId) : chn(s.chainId) + ' → ' + chn(r.chainId),
+          sent: units(s.amount, st.decimals), st: st.symbol || '', got: r.amount ? units(r.amount, rt.decimals) : '', rt: rt.symbol || '', usd: s.amountUSD ? +s.amountUSD : '',
+          status: t.status === 'DONE' ? (t.substatus === 'PARTIAL' ? 'Done, partly' : t.substatus === 'REFUNDED' ? 'Refunded' : 'Done') : t.status === 'FAILED' ? 'Failed' : 'Pending', via: t.tool || '', hash: s.txHash || '' };
+      }).filter(function (x) { return x.time >= since; }).sort(function (x, y) { return y.time - x.time; });
+    },
+    row: function (x) { return [x.time, x.route, x.sent, x.st, x.got, x.rt, x.usd, x.status, x.via, x.hash]; } };
+  HK.lending = { cols: ['Time', 'Protocol', 'Chain', 'Action', 'Asset', 'Amount', 'Value (USD)', 'Tx hash'],
+    load: async function (a, since) {
+      var r = await Promise.all([42161, 8453].map(function (c) { return HAave.history(c, a, since); }));
+      return [].concat.apply([], r).sort(function (x, y) { return y.time - x.time; });
+    },
+    row: function (x) { return [x.time, x.proto, x.chain, x.action, x.asset, x.amount, x.usd, x.hash]; } };
+  HK.cow = { cols: ['Time', 'Chain', 'Sold', 'Sold token', 'Bought', 'Bought token', 'Filled', 'Status', 'Order id'],
+    load: async function (a, since) {
+      var out = [];
+      await Promise.all([42161, 8453, 1].map(async function (c) {
+        var os = await HCow.orders(c, a).catch(function () { return []; });
+        os = os.filter(function (o) { return Date.parse(o.creationDate) >= since && BigInt(o.executedSellAmount || '0') > 0n; });
+        if (!os.length) return;
+        if (typeof loadTokens === 'function') await loadTokens({ id: c }).catch(function () {});
+        var tk = function (ad) { ad = String(ad).toLowerCase(); var l = S.tokens[c] || []; for (var i = 0; i < l.length; i++) if (l[i].address.toLowerCase() === ad) return l[i]; return null; };
+        os.forEach(function (o) {
+          var si = tk(o.sellToken), bi = tk(o.buyToken), sd = si ? si.decimals : 18, bd = bi ? bi.decimals : 18;
+          var f = +o.sellAmount ? Number(BigInt(o.executedSellAmount || '0') * 10000n / BigInt(o.sellAmount)) / 100 : 0;
+          out.push({ time: Date.parse(o.creationDate), chain: chn(c), sold: units(o.executedSellAmount, sd), st: si ? si.symbol : short(o.sellToken), got: units(o.executedBuyAmount, bd), bt: bi ? bi.symbol : short(o.buyToken),
+            f: f, status: o.status === 'fulfilled' ? 'Filled' : o.status === 'open' ? 'Open, part filled' : 'Ended, part filled', uid: o.uid });
+        });
+      }));
+      return out.sort(function (x, y) { return y.time - x.time; });
+    },
+    row: function (x) { return [x.time, x.chain, x.sold, x.st, x.got, x.bt, x.f + '%', x.status, x.uid]; } };
+  // LI.FI's answer is outside text too
+  function clean2(o, d) { d = d || 0; if (typeof o === 'string') return clean(o); if (!o || typeof o !== 'object' || d > 8) return o; if (Array.isArray(o)) return o.map(function (v) { return clean2(v, d + 1); }); var r = {}; Object.keys(o).forEach(function (k) { r[clean(k)] = clean2(o[k], d + 1); }); return r; }
+  var HSRC = { fills: 'Hyperliquid', funding: 'Hyperliquid', ledger: 'Hyperliquid', swaps: 'LI.FI', lending: 'Aave', cow: 'CoW Protocol' };
+
   async function pfHist() {
     var a = me(); if (!a) { PF.hist = {}; pfHistRender(); return; }
     var key = PF.hk + PF.hr, k = PF.hk;
     if (PF.hist[key] && PF.hist[key].a === a) return pfHistRender();
     PF.hbusy = true; pfHistRender();
-    try { var rows = await hl().history(k, a, Date.now() - PF.hr * 864e5); if (a === me()) PF.hist[key] = { a: a, rows: rows }; }
-    catch (e) { console.warn(e); toast('Couldn\'t load the history from Hyperliquid.'); }
+    try { var since = Date.now() - PF.hr * 864e5, rows = HK[k].load ? await HK[k].load(a, since) : await hl().history(k, a, since); if (a === me()) PF.hist[key] = { a: a, rows: rows }; }
+    catch (e) { console.warn(e); toast('Couldn\'t load the history from ' + HSRC[k] + '.'); }
     PF.hbusy = false; pfHistRender();
   }
   function pfHistRender() {
@@ -114,8 +158,8 @@
     var h = PF.hist[PF.hk + PF.hr], def = HK[PF.hk], btn = $('#pfCsv');
     btn.disabled = !h || !h.rows.length;
     $('#pfHistN').textContent = h ? h.rows.length + ' rows' : '';
-    if (!me()) { box.innerHTML = pfEmpty('Connect a wallet to see your Hyperliquid history.'); return; }
-    if (PF.hbusy || !h) { box.innerHTML = pfEmpty('Loading from Hyperliquid…'); return; }
+    if (!me()) { box.innerHTML = pfEmpty('Connect a wallet to see your history.'); return; }
+    if (PF.hbusy || !h) { box.innerHTML = pfEmpty('Loading from ' + HSRC[PF.hk] + '…'); return; }
     if (!h.rows.length) { box.innerHTML = pfEmpty('Nothing in this period.'); return; }
     var shown = h.rows.slice(0, 100);
     box.innerHTML = '<table class="t"><thead><tr>' + def.cols.slice(0, -1).map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + shown.map(function (f) {

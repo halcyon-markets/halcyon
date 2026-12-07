@@ -130,6 +130,36 @@ window.HAave = {
   },
   /* what one address has: per asset, plus the Pool's own health figures */
   // the totals only, one call: for the portfolio page and the alerts
+  /* the account's own history, from Aave's public API (Aave v3 markets only; HyperLend has no such index) */
+  async history(chainId, user, since) {
+    const c = AAVE[chainId]; if (!c || c.proto !== 'Aave v3') return [];
+    const pick = '{ amount { amount { value } usd } reserve { underlyingToken { symbol } } txHash timestamp }';
+    const q = 'query H($r: UserTransactionHistoryRequest!){ userTransactionHistory(request:$r){ items { __typename' +
+      ' ... on UserSupplyTransaction ' + pick + ' ... on UserWithdrawTransaction ' + pick + ' ... on UserBorrowTransaction ' + pick + ' ... on UserRepayTransaction ' + pick +
+      ' ... on UserUsageAsCollateralTransaction { enabled reserve { underlyingToken { symbol } } txHash timestamp }' +
+      ' ... on UserLiquidationCallTransaction { collateral { reserve { underlyingToken { symbol } } amount { amount { value } usd } } debtRepaid { reserve { underlyingToken { symbol } } amount { amount { value } usd } } txHash timestamp } } pageInfo { next } } }';
+    const NAME = { UserSupplyTransaction: 'Supply', UserWithdrawTransaction: 'Withdraw', UserBorrowTransaction: 'Borrow', UserRepayTransaction: 'Repay' };
+    const out = []; let cursor = null;
+    for (let page = 0; page < 10; page++) {
+      const r = await fetch('https://api.v3.aave.com/graphql', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ query: q, variables: { r: { market: c.pool, user, chainId, filter: [], orderBy: { date: 'DESC' }, pageSize: 'FIFTY', cursor } } }) });
+      const j = clean(await r.json());
+      if (!j || !j.data) throw new Error('Aave API: ' + ((j && j.errors && j.errors[0] && j.errors[0].message) || r.status));
+      const h = j.data.userTransactionHistory; let done = false;
+      for (const x of h.items) {
+        const time = Date.parse(x.timestamp); if (time < since) { done = true; break; }
+        const base = { time, chain: c.name, proto: c.proto, hash: x.txHash };
+        if (NAME[x.__typename]) out.push({ ...base, action: NAME[x.__typename], asset: x.reserve.underlyingToken.symbol, amount: +x.amount.amount.value, usd: +x.amount.usd });
+        else if (x.__typename === 'UserUsageAsCollateralTransaction') out.push({ ...base, action: x.enabled ? 'Collateral on' : 'Collateral off', asset: x.reserve.underlyingToken.symbol, amount: '', usd: '' });
+        else if (x.__typename === 'UserLiquidationCallTransaction') {
+          out.push({ ...base, action: 'Liquidated: collateral taken', asset: x.collateral.reserve.underlyingToken.symbol, amount: x.collateral.amount ? -x.collateral.amount.amount.value : '', usd: x.collateral.amount ? -x.collateral.amount.usd : '' });
+          out.push({ ...base, action: 'Liquidated: debt repaid', asset: x.debtRepaid.reserve.underlyingToken.symbol, amount: x.debtRepaid.amount ? +x.debtRepaid.amount.amount.value : '', usd: x.debtRepaid.amount ? +x.debtRepaid.amount.usd : '' });
+        }
+      }
+      if (done || !h.pageInfo.next) break; cursor = h.pageInfo.next;
+    }
+    return out;
+  },
   async summary(chainId, user) {
     const c = AAVE[chainId];
     const acc = await pc(chainId).readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getUserAccountData', args: [user] });

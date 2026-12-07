@@ -435,3 +435,4 @@ button.lnk{background:none;border:0;padding:0;font:inherit;cursor:pointer}
 #vxTbl .nm2 b{display:block;font-weight:500}#vxTbl .nm2 small{font-size:12px}#vxTbl svg{width:80px;height:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grp select{background:var(--well);color:var(--pearl);border:0;border-radius:8px;height:30px;padding:0 10px;font:500 13px var(--sans);cursor:pointer}
+#pfHk{max-width:100%;overflow-x:auto;scrollbar-width:none}#pfHk::-webkit-scrollbar{display:none}#pfHk button{flex:none}
