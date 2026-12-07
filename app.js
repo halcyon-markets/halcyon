@@ -498,6 +498,74 @@
       closeModal(); act(function () { return hl().withdraw(v); }, 'Withdrawal sent. It should reach Arbitrum in a few minutes.');
     });
   }
+  /* deposits: LI.FI bridges USDC from another chain straight into the Hyperliquid perps balance */
+  var HL_CHAIN = 1337, HL_USDC = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831';
+  function depositDlg() {
+    if (!window.HWallet || !HWallet.address) return connectWallet();
+    var D = { chain: 42161, tok: null, bal: null, q: null, seq: 0, busy: null }, a = HWallet.address;
+    var src = CHAINS.filter(function (c) { return c.id !== 999; });
+    var b = modal('Deposit to Hyperliquid', '<div class="fm"><p>LI.FI moves USDC from another chain into your Hyperliquid perps balance, at the same address. One transaction from your wallet; the bridge then takes a few minutes.</p>' +
+      '<div class="chips" id="dpCh">' + src.map(function (c) { return '<button class="chip2' + (c.id === D.chain ? ' on' : '') + '" data-c="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div>' +
+      field('dpAmt', '<span>Amount</span><span class="lnk" id="dpBal">Wallet —</span>', '', 'USDC') +
+      '<div class="kv2"><div class="r"><span>Arrives as</span><b class="num" id="dpOut">—</b></div><div class="r"><span>Fees</span><b class="num" id="dpFee">—</b></div><div class="r"><span>Takes about</span><b class="num" id="dpTime">—</b></div><div class="r"><span>Route</span><b id="dpRoute">—</b></div></div>' +
+      '<button class="btn" id="dpGo" disabled>Enter an amount</button><p class="hint">At least $10. Prefer Hyperliquid&#39;s own bridge? <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit there</a> instead.</p></div>');
+    function ch() { return CHAINS.filter(function (c) { return c.id === D.chain; })[0]; }
+    function sumUsd(l) { return (l || []).reduce(function (s, f) { return s + (+f.amountUSD || 0); }, 0); }
+    function draw(msg) {
+      var v = num($('#dpAmt').value), q = D.q, go = $('#dpGo');
+      if (!go) return;
+      $('#dpBal').textContent = 'Wallet ' + (D.bal != null && D.tok ? fmt(fromUnits(D.bal, D.tok.decimals), 2) : '—');
+      $('#dpOut').textContent = q ? fmt(fromUnits(q.estimate.toAmount, 6), 2) + ' USDC' : '—';
+      $('#dpFee').textContent = q ? usd(sumUsd(q.estimate.feeCosts)) + ' + gas ' + usd(sumUsd(q.estimate.gasCosts)) : '—';
+      $('#dpTime').textContent = q ? Math.max(1, Math.round((q.estimate.executionDuration || 60) / 60)) + ' min' : '—';
+      $('#dpRoute').textContent = q ? stepTools(q).join(' → ') : '—';
+      var units = D.tok ? toUnits($('#dpAmt').value, D.tok.decimals) : 0n, bad = msg || '';
+      if (!bad) bad = !v ? 'Enter an amount' : v < 10 ? 'Minimum is $10' : D.bal != null && units > D.bal ? 'Not enough USDC on ' + ch().n : !q ? 'Finding a route…' : '';
+      go.disabled = !!bad || !!D.busy; go.textContent = D.busy || bad || 'Deposit ' + fmt(v, 2) + ' USDC from ' + ch().n;
+    }
+    var t;
+    function quote() {
+      clearTimeout(t); D.q = null; draw();
+      t = setTimeout(async function () {
+        var v = num($('#dpAmt').value); if (!D.tok || v < 10) return;
+        var my = ++D.seq, units = toUnits($('#dpAmt').value, D.tok.decimals);
+        try {
+          var q = await (await fetch(LIFI + '/quote?fromChain=' + D.chain + '&toChain=' + HL_CHAIN + '&fromToken=' + D.tok.address + '&toToken=' + HL_USDC + '&fromAmount=' + units + '&fromAddress=' + a + '&slippage=0.005&integrator=halcyon')).json();
+          if (my !== D.seq) return;
+          if (!q.estimate) return draw('No route for this amount');
+          D.q = q; D.q.amt = units; D.q.at = Date.now(); draw();
+        } catch (e) { if (my === D.seq) draw('Could not reach LI.FI'); }
+      }, 450);
+    }
+    async function setCh(id) {
+      D.chain = id; D.tok = null; D.bal = null; D.q = null; draw();
+      try { await loadTokens(ch()); } catch (e) { return draw('Could not load tokens'); }
+      D.tok = findTokIn(S.tokens[id], 'USDC');
+      try { D.bal = await balanceOf(ch(), D.tok, a); } catch (e) {}
+      draw(); quote();
+    }
+    $('#dpCh', b).addEventListener('click', function (e) { var x = e.target.closest('[data-c]'); if (!x) return; $$('#dpCh button').forEach(function (y) { y.classList.toggle('on', y === x); }); setCh(+x.dataset.c); });
+    $('#dpAmt', b).addEventListener('input', quote);
+    $('#dpBal', b).addEventListener('click', function (e) { e.preventDefault(); if (D.bal != null && D.tok) { $('#dpAmt').value = String(fromUnits(D.bal, D.tok.decimals)); quote(); } });
+    $('#dpGo', b).addEventListener('click', async function () {
+      var q = D.q, c = ch(), tok = D.tok; if (!q) return;
+      try {
+        if (Date.now() - q.at > 25000) { quote(); return toast('The quote was old, so it was refreshed. Check it and press again.'); }
+        if (q.estimate.approvalAddress && (await allowance(c, tok, a, q.estimate.approvalAddress)) < q.amt) {
+          D.busy = 'Approve USDC in your wallet…'; draw();
+          var ah = await HWallet.sendTx({ chainId: c.id, to: tok.address, data: '0x095ea7b3' + pad(q.estimate.approvalAddress) + q.amt.toString(16).padStart(64, '0') });
+          D.busy = 'Waiting for the approval…'; draw(); await HWallet.waitTx(ah);
+        }
+        D.busy = 'Confirm the deposit in your wallet…'; draw();
+        var tx = q.transactionRequest;
+        var h = await HWallet.sendTx({ chainId: c.id, to: tx.to, data: tx.data, value: tx.value || '0x0', gasLimit: tx.gasLimit });
+        var rec = { t: Date.now(), c: c.n + ' → Hyperliquid', fc: c.id, tc: HL_CHAIN, x: 1, a: fmt(fromUnits(q.amt, tok.decimals), 2) + ' USDC', b: fmt(fromUnits(q.estimate.toAmount, 6), 2) + ' USDC (perps)', r: stepTools(q).join(' → '), s: 'Pending', h: h };
+        saveSwap(rec); closeModal(); toast('Deposit sent. It shows up in your perps balance in a few minutes.');
+        try { await HWallet.waitTx(h); rec.s = 'Bridging'; saveSwap(rec); trackBridge(rec); } catch (e) { rec.s = 'Failed'; saveSwap(rec); toast(errMsg(e)); }
+      } catch (e) { console.error(e); D.busy = null; draw(); toast(errMsg(e)); }
+    });
+    setCh(D.chain);
+  }
   /* ---------- fills: a toast, and a system notification when the tab is in the background ---------- */
   async function watchFills() {
     var a = window.HWallet && HWallet.address;
@@ -572,6 +640,7 @@
     ['#twMin', '#scFrom', '#scTo', '#scN'].forEach(function (s) { $(s).addEventListener('input', summary); });
     $('#twRnd').addEventListener('click', function () { this.classList.toggle('on'); });
     $('#wdBtn').addEventListener('click', withdrawDlg);
+    $('#dpBtn').addEventListener('click', depositDlg);
     $('#useMid').addEventListener('click', function () { if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     var syncPct = function () { var mxs = freeMargin() * P.lev; $('#szPct').value = mxs ? clamp(num($('#szIn').value) / mxs * 100, 0, 100) : 0; rangeFill($('#szPct')); };
     $('#szIn').addEventListener('input', function () { syncPct(); summary(); });
@@ -921,8 +990,8 @@
      BORROW, EARN, OTC, REWARDS — on Aave v3, Hyperliquid vaults, CoW Protocol
      and Hyperliquid referrals. Halcyon has no contract of its own.
      ===================================================================== */
-  var CNAME = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum' };
-  var ICMAP = { WETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC' };
+  var CNAME = { 42161: 'Arbitrum', 8453: 'Base', 1: 'Ethereum', 999: 'HyperEVM' };
+  var ICMAP = { WETH: 'ETH', WBTC: 'BTC', cbBTC: 'BTC', UBTC: 'BTC', UETH: 'ETH', WHYPE: 'HYPE', USDT0: 'USDT' };
   function aIc(s, cls) { return HP[s] ? ic(s, cls) : HP[ICMAP[s]] ? ic(ICMAP[s], cls) : ic(s, cls); }
   function me() { return window.HWallet && HWallet.address; }
   function onWallet(fn) { whenHL(function () { HWallet.on(fn); }); }
@@ -940,7 +1009,7 @@
   function hfCls(h) { return h === Infinity || h >= 1.5 ? 'hf-ok' : h >= 1.1 ? 'hf-mid' : 'hf-bad'; }
 
   /* ---------------- Borrow (Aave v3) ---------------- */
-  var B = { chain: 42161, act: 'supply', asset: 'WETH', mk: null, acc: null, busy: false, max: false };
+  var B = { chain: 42161, act: 'supply', asset: 'ETH', mk: null, acc: null, busy: false, max: false };
   function bwM() { return B.mk ? B.mk.filter(function (x) { return x.s === B.asset; })[0] : null; }
   function bwRow(s) { return B.acc ? B.acc.rows.filter(function (r) { return r.s === s; })[0] : null; }
   async function bwLoad() {
@@ -956,9 +1025,10 @@
   // what the amount box can hold for the current action, in token units
   function bwLimit() {
     var m = bwM(), r = m && bwRow(m.s); if (!m || !r) return null;
-    if (B.act === 'supply') return r.wallet;
+    var gas = m.native ? (B.chain === 999 ? 5n * 10n ** 16n : 2n * 10n ** 15n) : 0n; // leave some for gas
+    if (B.act === 'supply') return r.wallet > gas ? r.wallet - gas : 0n;
     if (B.act === 'withdraw') return r.supplied;
-    if (B.act === 'repay') return r.wallet < r.borrowed ? r.wallet : r.borrowed;
+    if (B.act === 'repay') { var w = r.wallet > gas ? r.wallet - gas : 0n; return w < r.borrowed ? w : r.borrowed; }
     var u = B.acc.availableUsd / m.price * .99; return unitsOf(u.toFixed(Math.min(m.d, 8)), m.d);
   }
   function bwAfter(m, v) {
@@ -971,7 +1041,7 @@
   }
   function bwRender() {
     var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
-    $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = 'Aave v3 · ' + CNAME[B.chain];
+    var proto = window.HAave ? HAave.chains[B.chain].proto : 'Aave v3'; $('#bwProtoK').textContent = proto; $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = proto + ' · ' + CNAME[B.chain];
     $('#bwUsdcK').textContent = usdc ? usdc.borrowApy.toFixed(2) + '%' : '—';
     $('#bwHfK').textContent = a ? hfText(a.health) : '—'; $('#bwHfK').className = a ? hfCls(a.health) : '';
     $('#bwDebtK').textContent = a ? usd(a.debtUsd) : '—'; $('#bwAvailK').textContent = a ? usd(a.availableUsd) + ' more available' : ' ';
@@ -982,7 +1052,6 @@
     var shown = B.act === 'repay' && bwRow(B.asset) ? bwRow(B.asset).borrowed : lim;
     $('#bwBal').textContent = conn && m && shown != null ? amtStr(fromUnits(shown, m.d), m.d) : '—';
     $('#bwUsd').textContent = m && v ? '≈ ' + usd(v * m.price) : ' ';
-    $('#bwWrap').style.display = m && m.weth && (B.act === 'supply' || B.act === 'repay') && conn ? '' : 'none';
     var borrowing = B.act === 'borrow' || B.act === 'repay';
     $('#bwRateLb').textContent = borrowing ? 'Borrow APY' : 'Supply APY';
     $('#bwRate').textContent = m ? (borrowing ? m.borrowApy : m.supplyApy).toFixed(2) + '%' : '—';
@@ -995,14 +1064,15 @@
     $('#bwHfBig').textContent = a ? hfText(a.health) : '—'; $('#bwHfBig').className = a ? hfCls(a.health) : '';
     $('#bwMeter').style.width = a ? clamp(used0, 0, 100) + '%' : '0%';
     $('#bwColl').textContent = a ? usd(a.collateralUsd) : '—'; $('#bwDebt').textContent = a ? usd(a.debtUsd) : '—'; $('#bwAvail').textContent = a ? usd(a.availableUsd) : '—';
-    var mine = a ? a.rows.filter(function (r) { return r.supplied > 0n || r.borrowed > 0n; }) : [];
+    var NAT = {}; (B.mk || []).forEach(function (x) { if (x.native) NAT[x.s] = 1; });
+    var mine = a ? a.rows.filter(function (r) { return !NAT[r.s] && (r.supplied > 0n || r.borrowed > 0n); }) : [];
     $('#bwMine').innerHTML = !conn ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Connect a wallet to see your Aave position.</td></tr></tbody>' : !a ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Reading your position…</td></tr></tbody>' : !mine.length ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Nothing supplied or borrowed on ' + CNAME[B.chain] + '.</td></tr></tbody>' :
-      '<thead><tr><th>Asset</th><th>Supplied</th><th>Borrowed</th></tr></thead><tbody>' + mine.map(function (r) {
+      '<thead><tr><th>Asset</th><th>Supplied</th><th>Borrowed</th><th>Collateral</th></tr></thead><tbody>' + mine.map(function (r) {
         var mm = B.mk.filter(function (x) { return x.s === r.s; })[0], s = fromUnits(r.supplied, mm.d), b = fromUnits(r.borrowed, mm.d);
-        return '<tr><td><span class="nm">' + aIc(r.s) + r.s + '</span></td><td>' + (s ? amtStr(s, mm.d) + '<small class="q" style="display:block">' + usd(s * mm.price) + '</small>' : '—') + '</td><td>' + (b ? amtStr(b, mm.d) + '<small class="q" style="display:block">' + usd(b * mm.price) + '</small>' : '—') + '</td></tr>';
+        return '<tr><td><span class="nm">' + aIc(r.s) + r.s + '</span></td><td>' + (s ? amtStr(s, mm.d) + '<small class="q" style="display:block">' + usd(s * mm.price) + '</small>' : '—') + '</td><td>' + (b ? amtStr(b, mm.d) + '<small class="q" style="display:block">' + usd(b * mm.price) + '</small>' : '—') + '</td><td>' + (r.supplied > 0n && mm.ltv ? '<button class="sw' + (r.collateral ? ' on' : '') + '" data-coll="' + r.s + '" aria-label="Use ' + r.s + ' as collateral"></button>' : '<span class="q">—</span>') + '</td></tr>';
       }).join('') + '</tbody>';
     $('#bwMkts').innerHTML = !B.mk ? '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Reading the Aave pool on ' + CNAME[B.chain] + '…</td></tr></tbody>' :
-      '<thead><tr><th>Asset</th><th>Price</th><th>Supply APY</th><th>Borrow APY</th><th>Max LTV</th><th>Liquidation at</th><th>Supplied</th><th>Borrowed</th></tr></thead><tbody>' + B.mk.map(function (x) {
+      '<thead><tr><th>Asset</th><th>Price</th><th>Supply APY</th><th>Borrow APY</th><th>Max LTV</th><th>Liquidation at</th><th>Supplied</th><th>Borrowed</th></tr></thead><tbody>' + B.mk.filter(function (x) { return !x.native; }).map(function (x) {
         return '<tr data-pick="' + x.s + '" style="cursor:pointer"><td><span class="nm">' + aIc(x.s) + x.s + '</span></td><td>' + usd(x.price, dec(x.price)) + '</td><td class="up">' + x.supplyApy.toFixed(2) + '%</td><td>' + (x.canBorrow ? x.borrowApy.toFixed(2) + '%' : '<span class="q">not borrowable</span>') + '</td><td>' + (x.ltv ? x.ltv.toFixed(0) + '%' : '<span class="q">—</span>') + '</td><td>' + (x.liqThreshold ? x.liqThreshold.toFixed(0) + '%' : '<span class="q">—</span>') + '</td><td>' + compact(x.supplied * x.price) + '</td><td>' + compact(x.borrowed * x.price) + '</td></tr>';
       }).join('') + '</tbody>';
     // button
@@ -1033,7 +1103,7 @@
       if (B.act === 'supply') await HAave.supply(B.chain, m, units);
       else if (B.act === 'borrow') await HAave.borrow(B.chain, m, units);
       else if (B.act === 'repay') await HAave.repay(B.chain, m, amt, r.borrowed);
-      else await HAave.withdraw(B.chain, m, amt);
+      else await HAave.withdraw(B.chain, m, amt, r.supplied);
       $('#bwAmt').value = ''; B.max = false;
     }, label, function () { bwLoad(); });
   }
@@ -1042,22 +1112,12 @@
     var list = B.act === 'borrow' ? B.mk.filter(function (x) { return x.canBorrow; }) : B.mk;
     var b = modal('Pick an asset on ' + CNAME[B.chain], '<div class="tlist">' + list.map(function (x) {
       var r = bwRow(x.s), bal = r ? fromUnits(B.act === 'withdraw' ? r.supplied : B.act === 'repay' ? r.borrowed : r.wallet, x.d) : 0;
-      return '<button data-a="' + x.s + '">' + aIc(x.s, 'lg') + '<span class="nm2"><b>' + x.s + '</b><small>' + (B.act === 'borrow' || B.act === 'repay' ? 'borrow ' + x.borrowApy.toFixed(2) + '%' : 'supply ' + x.supplyApy.toFixed(2) + '%') + (x.ltv ? ' · max LTV ' + x.ltv.toFixed(0) + '%' : '') + '</small></span><span class="bal num">' + (bal ? amtStr(bal, x.d) : '') + '</span></button>';
+      return '<button data-a="' + x.s + '">' + aIc(x.s, 'lg') + '<span class="nm2"><b>' + x.s + (x.native ? ' <span class="tag mu">from your wallet</span>' : '') + '</b><small>' + (B.act === 'borrow' || B.act === 'repay' ? 'borrow ' + x.borrowApy.toFixed(2) + '%' : 'supply ' + x.supplyApy.toFixed(2) + '%') + (x.ltv ? ' · max LTV ' + x.ltv.toFixed(0) + '%' : '') + '</small></span><span class="bal num">' + (bal ? amtStr(bal, x.d) : '') + '</span></button>';
     }).join('') + '</div>');
     b.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (!t) return; B.asset = t.dataset.a; B.max = false; $('#bwAmt').value = ''; closeModal(); bwRender(); });
   }
-  function bwWrapDlg() {
-    var m = bwM(), eth = B.acc ? fromUnits(B.acc.eth, 18) : 0;
-    var b = modal('Wrap ETH', '<div class="fm"><p>Aave holds WETH, not ETH. Wrapping is one to one and you can unwrap any time. Your wallet sends this to the WETH contract on ' + CNAME[B.chain] + '.</p>' +
-      field('wrAmt', '<span>Amount</span><span>Wallet ' + amtStr(eth, 18) + ' ETH</span>', '', 'ETH') + '<button class="btn" id="wrGo">Wrap</button></div>');
-    $('#wrGo', b).addEventListener('click', function () {
-      var u = unitsOf($('#wrAmt').value, 18); if (!u) return;
-      if (u > B.acc.eth) return toast('That\'s more ETH than the wallet has, before gas.');
-      closeModal(); run(B, bwRender, function () { B.busy = 'Confirm in your wallet…'; return HAave.wrapEth(B.chain, m.a, u); }, 'Wrapped ' + $('#wrAmt').value + ' ETH', bwUser);
-    });
-  }
   function initBorrow() {
-    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = 'WETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
+    tabs($('#bwChains'), function (b) { B.chain = +b.dataset.c; B.asset = B.chain === 999 ? 'HYPE' : 'ETH'; B.max = false; $('#bwAmt').value = ''; bwLoad(); });
     tabs($('#bwAct'), function (b) {
       B.act = b.dataset.a; B.max = false; $('#bwAmt').value = '';
       if (B.act === 'borrow' || B.act === 'repay') { var r = B.acc && B.acc.rows.filter(function (x) { return x.borrowed > 0n; })[0]; B.asset = B.act === 'repay' && r ? r.s : 'USDC'; }
@@ -1078,7 +1138,15 @@
       $('#bwAmt').value = String(fromUnits(v, m.d)); bwRender();
     });
     $('#bwTok').addEventListener('click', function (e) { e.preventDefault(); bwPick(); });
-    $('#bwWrap').addEventListener('click', bwWrapDlg);
+    $('#bwMine').addEventListener('click', function (e) {
+      var s = e.target.dataset.coll; if (!s || !B.acc) return;
+      var m = B.mk.filter(function (x) { return x.s === s && !x.native; })[0], r = bwRow(s), on = !r.collateral;
+      if (!on && B.acc.debtUsd > 0) {
+        var w = B.acc.collateralUsd * B.acc.liqThreshold / 100 - fromUnits(r.supplied, m.d) * m.price * m.liqThreshold / 100;
+        if (w / B.acc.debtUsd < 1.05) return toast('Your loan needs ' + s + ' as collateral. Repay some of it first.');
+      }
+      run(B, bwRender, function () { B.busy = 'Confirm in your wallet…'; return HAave.setCollateral(B.chain, m, on); }, s + (on ? ' now counts as collateral' : ' no longer counts as collateral'), bwUser);
+    });
     $('#bwMkts').addEventListener('click', function (e) { var r = e.target.closest('[data-pick]'); if (!r) return; B.asset = r.dataset.pick; $('#bwAmt').value = ''; bwRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#bwBtn').addEventListener('click', function () { if (this.dataset.act === 'connect') return connectWallet(); bwGo(); });
     whenHL(function () { bwLoad(); HWallet.on(bwUser); });
@@ -1114,7 +1182,7 @@
     var eaMine = E.acc ? fromUnits(E.acc.supplied, 6) : 0;
     $('#erHlpK').textContent = apr != null ? apr.toFixed(1) + '%' : '—'; $('#hlApr').textContent = apr != null ? apr.toFixed(2) + '%' : '—';
     $('#erTvlK').textContent = tvl ? compact(tvl) : '—';
-    $('#erAaveK').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—'; $('#erAaveKc').textContent = 'supply APY, ' + CNAME[E.chain];
+    $('#erAaveK').textContent = E.mk ? E.mk.supplyApy.toFixed(2) + '%' : '—'; $('#erAaveKc').textContent = 'supply APY, ' + CNAME[E.chain]; if (window.HAave) $('#eaProto').textContent = HAave.chains[E.chain].proto + ' · lend to borrowers';
     $('#erMineK').textContent = conn ? usd(mineH + eaMine) : '—';
     $('#hlMine').textContent = conn ? usd(mineH) : '—';
     var lock = E.mine && E.mine.lockedUntilTimestamp, locked = lock && lock > Date.now();
@@ -1171,7 +1239,7 @@
         E.busy = 'Confirm in your wallet…'; erRender();
         if (sup) await HAave.supply(E.chain, m, u); else await HAave.withdraw(E.chain, m, E.max ? 'max' : u);
         $('#eaAmt').value = ''; E.max = false;
-      }, sup ? 'USDC supplied to Aave' : 'USDC withdrawn from Aave', eaLoad);
+      }, sup ? 'USDC supplied to ' + HAave.chains[E.chain].proto : 'USDC withdrawn from ' + HAave.chains[E.chain].proto, eaLoad);
     });
     drawers.earn = erChart;
     whenHL(function () { erLoad(); eaLoad(); HWallet.on(function () { erLoad(); eaLoad(); }); });
@@ -1363,6 +1431,7 @@
         set('ea-usdc-arb', ua.supplyApy.toFixed(2) + '%'); set('ea-usdc-base', ub.supplyApy.toFixed(2) + '%');
         r[0].forEach(function (x) { set('bw-ltv-' + x.s, x.ltv ? x.ltv.toFixed(0) + '%' : 'not collateral'); });
       } catch (e) { console.warn(e); }
+      try { (await HAave.markets(999)).forEach(function (x) { set('bw-hl-' + x.s, x.ltv ? x.ltv.toFixed(0) + '%' : 'not collateral'); }); } catch (e) { console.warn(e); }
       try {
         var v = (await hl().vault(HLP)).d, p = v.portfolio.filter(function (x) { return x[0] === 'day'; })[0], h = p && p[1].accountValueHistory;
         set('hlp-apr', (v.apr * 100).toFixed(1) + '%'); if (h && h.length) set('hlp-tvl', compact(+h[h.length - 1][1]));

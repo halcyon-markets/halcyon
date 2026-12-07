@@ -46,7 +46,8 @@ const W = {
     if ((await W.chainId()) === id) return;
     try { await p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); }
     catch (e) {
-      const ch = { 1: mainnet, 42161: arbitrum, 8453: base, 10: optimism }[id];
+      const hyperevm = { name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: ['https://rpc.hyperliquid.xyz/evm'] } }, blockExplorers: { default: { url: 'https://hyperevmscan.io' } } };
+      const ch = { 1: mainnet, 42161: arbitrum, 8453: base, 10: optimism, 999: hyperevm }[id];
       if (e && (e.code === 4902 || /unrecognized|not added/i.test(e.message || '')) && ch) {
         await p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: ch.name, nativeCurrency: ch.nativeCurrency, rpcUrls: ch.rpcUrls.default.http, blockExplorerUrls: [ch.blockExplorers.default.url] }] });
       } else throw e;

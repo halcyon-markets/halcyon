@@ -1,6 +1,6 @@
 # Halcyon
 
-A front end for [Hyperliquid](https://hyperliquid.xyz) perps and vaults, [LI.FI](https://li.fi) swaps, [Aave](https://aave.com) borrowing and lending, and [CoW Protocol](https://cow.fi) limit orders. Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
+A front end for [Hyperliquid](https://hyperliquid.xyz) perps and vaults, [LI.FI](https://li.fi) swaps, [Aave](https://aave.com) and [HyperLend](https://hyperlend.finance) borrowing and lending, and [CoW Protocol](https://cow.fi) limit orders. Live at **[enterhalcyon.markets](https://enterhalcyon.markets)**.
 
 ![Halcyon landing page](docs/images/hero.jpg)
 
@@ -8,12 +8,12 @@ There is no backend and no smart contract of our own. The site reads everything 
 
 What works today:
 
-- **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, and USDC withdrawals to Arbitrum. Real orders on mainnet.
+- **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, USDC deposits from Arbitrum, Base, Ethereum or Optimism (through LI.FI) and withdrawals to Arbitrum. Real orders on mainnet.
 - **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
 
-- **Borrow**: Aave v3 on Arbitrum and Base. Supply, borrow, repay, withdraw, with the health factor before and after each action. Wrap ETH to WETH in place.
-- **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock) and Aave USDC supply.
+- **Borrow**: Aave v3 on Arbitrum and Base, HyperLend on HyperEVM (HYPE, kHYPE, wstHYPE, UBTC, UETH as collateral). Supply, borrow, repay, withdraw, with the health factor before and after each action. Plain ETH and HYPE go through the WETH gateway, no wrapping. Per-asset collateral switch.
+- **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock) and lending on Aave or HyperLend.
 - **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
 - **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
 
@@ -25,7 +25,9 @@ What works today:
 
 | | |
 |---|---|
-| ![Borrow](docs/images/app-borrow.jpg) | ![Docs](docs/images/docs.jpg) |
+| ![Borrow](docs/images/app-borrow.jpg) | ![Earn](docs/images/app-earn.jpg) |
+| ![OTC](docs/images/app-otc.jpg) | ![Rewards](docs/images/app-rewards.jpg) |
+| ![Deposit](docs/images/app-deposit.jpg) | ![Docs](docs/images/docs.jpg) |
 
 ![Mobile](docs/images/mobile.jpg)
 
@@ -65,7 +67,7 @@ The Privy App ID lives in the `CONFIG` block of `build.py`. The App ID is public
 | `anim.js` | The little motion there is: section fade-ins, the line between pages, price ticks, the sky following local time |
 | `prices.js` | Live prices for the landing page |
 | `wallet/src/main.jsx` | `window.HWallet` (connect, switch chain, send) and `window.HL` (Hyperliquid client, trading key, orders) |
-| `wallet/src/defi.js` | `window.HAave` (Aave v3 reads and transactions) and `window.HCow` (CoW quotes, orders, cancels) |
+| `wallet/src/defi.js` | `window.HAave` (Aave v3 and HyperLend reads and transactions, native coins through the gateway) and `window.HCow` (CoW quotes, orders, cancels) |
 | `wallet/src/privy.jsx` | Privy setup |
 | `terms.html`, `privacy.html`, `404.html` | Standalone pages, copied as they are |
 | `brand/` | Logo, mark, X header, profile picture and the social card (`og.jpg`) |
@@ -81,11 +83,13 @@ Swap: quotes come from `li.quest/v1/quote` and `/v1/advanced/routes`. If the all
 
 Borrow and Earn (Aave): addresses come from [bgd-labs/aave-address-book](https://github.com/bgd-labs/aave-address-book) and were checked on-chain against `PoolAddressesProvider.getPool()`. Rates, LTVs and sizes are read from `Pool.getReserveData` and the Aave oracle; approvals are for the exact amount (repaying everything approves the debt plus 0.2%).
 
+HyperLend (HyperEVM, chain 999) is an Aave v3 fork, so the same code reads it: Pool `0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b`, found through its `PoolAddressesProvider` `0x72c98246a98bFe64022a3190e7710E157497170C`. Native ETH and HYPE use each market's `WrappedTokenGatewayV3` (`depositETH`, `withdrawETH`, `borrowETH`, `repayETH`); withdrawing approves the aToken to the gateway and borrowing calls `approveDelegation` on the debt token, both for the exact amount. The collateral switch is `setUserUseReserveAsCollateral`, read back from bit `2*id+1` of `getUserConfiguration`.
+
 OTC (CoW): orders are signed as EIP-712 `Order`s with `feeAmount` 0 and posted to `api.cow.fi`. The approval goes to the GPv2 vault relayer (checked with `GPv2Settlement.vaultRelayer()`) for what this order and the wallet's other open orders of that token need. Cancels are signed `OrderCancellations`.
 
 HLP and Rewards use `vaultTransfer`, `setReferrer`, `registerReferrer` and `claimRewards`, signed with the trading key. A suggested referral code can be set in `referralCode` in the `CONFIG` block of `build.py`.
 
-Deposits to Hyperliquid are left to Hyperliquid's own page. Its legacy bridge is deprecated, and deposits under 5 USDC are lost, so we don't try to handle them here.
+Deposits to Hyperliquid go through LI.FI, which treats Hyperliquid as chain `1337` and delivers USDC to the perps balance of the same address. The app asks for at least $10 (Hyperliquid loses deposits under 5 USDC) and follows the bridge with `/v1/status` like any cross-chain swap.
 
 The first time someone opens the app they are asked to confirm they are not in a restricted region and accept the Terms. That answer is kept in `localStorage` under `halcyon.ack.v1`.
 
@@ -97,7 +101,7 @@ DNS is at Spaceship: four `A` records for `@` pointing at `185.199.108.153`, `.1
 
 ## Known gaps
 
-- Nobody has placed a real-money order, TWAP, withdrawal, swap, Aave loan, HLP deposit or CoW order through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
+- Nobody has placed a real-money order, TWAP, deposit, withdrawal, swap, Aave or HyperLend loan, HLP deposit or CoW order through this yet. The `approveAgent` signature is accepted by Hyperliquid and LI.FI quotes come back fine, but test with a small amount first.
 - Public RPCs and CoinGecko's keyless API can rate-limit under load.
 - The Terms and Privacy pages are a plain-language starting point, not reviewed by a lawyer.
 - No revenue: there is no builder fee, integrator fee or referral code of Halcyon's own.

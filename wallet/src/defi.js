@@ -8,8 +8,9 @@ import { arbitrum, base, mainnet } from 'viem/chains';
 // main.jsx sets window.HWallet; imports run first, so look it up on use
 const hw = () => window.HWallet;
 
-const RPC = { 42161: 'https://arb1.arbitrum.io/rpc', 8453: 'https://base-rpc.publicnode.com', 1: 'https://ethereum-rpc.publicnode.com' };
-const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet };
+const RPC = { 42161: 'https://arb1.arbitrum.io/rpc', 8453: 'https://base-rpc.publicnode.com', 1: 'https://ethereum-rpc.publicnode.com', 999: 'https://rpc.hyperliquid.xyz/evm' };
+const hyperevm = { id: 999, name: 'HyperEVM', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: [RPC[999]] } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } };
+const VCHAIN = { 42161: arbitrum, 8453: base, 1: mainnet, 999: hyperevm };
 const clients = {};
 function pc(id) {
   if (!clients[id]) clients[id] = createPublicClient({ chain: VCHAIN[id], transport: http(RPC[id]), batch: { multicall: true } });
@@ -23,6 +24,14 @@ const ERC20 = parseAbi([
   'function totalSupply() view returns (uint256)',
 ]);
 const WETH_ABI = parseAbi(['function deposit() payable', 'function withdraw(uint256)']);
+// Aave's WrappedTokenGatewayV3: lets ETH (or HYPE on HyperLend) go in and out of the pool unwrapped
+const GW_ABI = parseAbi([
+  'function depositETH(address pool, address onBehalfOf, uint16 referralCode) payable',
+  'function withdrawETH(address pool, uint256 amount, address to)',
+  'function repayETH(address pool, uint256 amount, uint256 rateMode, address onBehalfOf) payable',
+  'function borrowETH(address pool, uint256 amount, uint256 interestRateMode, uint16 referralCode)',
+]);
+const DEBT_ABI = parseAbi(['function approveDelegation(address delegatee, uint256 amount)', 'function borrowAllowance(address fromUser, address toUser) view returns (uint256)']);
 
 async function approveIfShort(chainId, token, spender, need) {
   const have = await pc(chainId).readContract({ address: token, abi: ERC20, functionName: 'allowance', args: [hw().address, spender] });
@@ -45,13 +54,15 @@ const POOL_ABI = parseAbi([
   'function borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)',
   'function repay(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf) returns (uint256)',
   'function setUserUseReserveAsCollateral(address asset, bool useAsCollateral)',
+  'function getUserConfiguration(address user) view returns ((uint256 data))',
 ]);
 const ORACLE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 
 const AAVE = {
   42161: {
-    name: 'Arbitrum', pool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
+    name: 'Arbitrum', proto: 'Aave v3', pool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7', gateway: '0x5283BEcEd7ADF6D003225C13896E536f2D4264FF',
     assets: [
+      { s: 'ETH', a: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', d: 18, native: 1 },
       { s: 'USDC', a: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', d: 6 },
       { s: 'WETH', a: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', d: 18, weth: 1 },
       { s: 'wstETH', a: '0x5979D7b546E38E414F7E9822514be443A4800529', d: 18 },
@@ -61,14 +72,33 @@ const AAVE = {
     ],
   },
   8453: {
-    name: 'Base', pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+    name: 'Base', proto: 'Aave v3', pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156', gateway: '0xa0d9C1E9E48Ca30c8d8C3B5D69FF5dc1f6DFfC24',
     assets: [
+      { s: 'ETH', a: '0x4200000000000000000000000000000000000006', d: 18, native: 1 },
       { s: 'USDC', a: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', d: 6 },
       { s: 'WETH', a: '0x4200000000000000000000000000000000000006', d: 18, weth: 1 },
       { s: 'cbBTC', a: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', d: 8 },
       { s: 'wstETH', a: '0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452', d: 18 },
       { s: 'weETH', a: '0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A', d: 18 },
       { s: 'cbETH', a: '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22', d: 18 },
+    ],
+  },
+  /* HyperLend: an Aave v3 fork on HyperEVM, the place to borrow against HYPE.
+     Addresses from docs.hyperlend.finance, checked with PoolAddressesProvider.getPool/getPriceOracle
+     and the gateway's getWETHAddress (WHYPE). */
+  999: {
+    name: 'HyperEVM', proto: 'HyperLend', pool: '0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b', oracle: '0xC9Fb4fbE842d57EAc1dF3e641a281827493A630e', gateway: '0x49558c794ea2aC8974C9F27886DDfAa951E99171',
+    assets: [
+      { s: 'HYPE', a: '0x5555555555555555555555555555555555555555', d: 18, native: 1 },
+      { s: 'USDC', a: '0xb88339CB7199b77E23DB6E890353E22632Ba630f', d: 6 },
+      { s: 'USDT0', a: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb', d: 6 },
+      { s: 'WHYPE', a: '0x5555555555555555555555555555555555555555', d: 18, weth: 1 },
+      { s: 'kHYPE', a: '0xfD739d4e423301CE9385c1fb8850539D657C296D', d: 18 },
+      { s: 'wstHYPE', a: '0x94e8396e0869c9F2200760aF0621aFd240E1CF38', d: 18 },
+      { s: 'beHYPE', a: '0xd8FC8F0b03eBA61F64D08B0bef69d80916E5DdA9', d: 18 },
+      { s: 'UBTC', a: '0x9FDBdA0A5e284c32744D2f17Ee5c74B284993463', d: 8 },
+      { s: 'UETH', a: '0xBe6727B535545C67d5cAa73dEa54865B92CF7907', d: 18 },
+      { s: 'USDe', a: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', d: 18 },
     ],
   },
 };
@@ -89,7 +119,7 @@ window.HAave = {
     return c.assets.map((x, i) => {
       const cfg = rd[i].configuration, price = Number(px[i]) / 1e8;
       return {
-        ...x, price, aToken: rd[i].aTokenAddress, vToken: rd[i].variableDebtTokenAddress,
+        ...x, price, id: Number(rd[i].id), aToken: rd[i].aTokenAddress, vToken: rd[i].variableDebtTokenAddress,
         supplyApy: apy(rd[i].currentLiquidityRate), borrowApy: apy(rd[i].currentVariableBorrowRate),
         ltv: Number(cfg & 0xffffn) / 100, liqThreshold: Number((cfg >> 16n) & 0xffffn) / 100,
         active: bit(cfg, 56), frozen: bit(cfg, 57), canBorrow: bit(cfg, 58), paused: bit(cfg, 60),
@@ -100,7 +130,7 @@ window.HAave = {
   /* what one address has: per asset, plus the Pool's own health figures */
   async account(chainId, user, mk) {
     const c = AAVE[chainId], p = pc(chainId);
-    const [acc, rows] = await Promise.all([
+    const [acc, rows, ucfg, eth] = await Promise.all([
       p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getUserAccountData', args: [user] }),
       Promise.all(mk.map(async (m) => {
         const [w, s, b] = await Promise.all([
@@ -110,8 +140,11 @@ window.HAave = {
         ]);
         return { s: m.s, wallet: w, supplied: s, borrowed: b };
       })),
+      p.readContract({ address: c.pool, abi: POOL_ABI, functionName: 'getUserConfiguration', args: [user] }),
+      p.getBalance({ address: user }),
     ]);
-    const eth = await p.getBalance({ address: user });
+    // bit 2*id+1 of the user configuration: the reserve counts as collateral
+    rows.forEach((r, i) => { const m = mk[i]; r.collateral = m.id != null && ((ucfg.data >> BigInt(m.id * 2 + 1)) & 1n) === 1n; if (m.native) r.wallet = eth; });
     return {
       collateralUsd: Number(acc[0]) / 1e8, debtUsd: Number(acc[1]) / 1e8, availableUsd: Number(acc[2]) / 1e8,
       liqThreshold: Number(acc[3]) / 100, ltv: Number(acc[4]) / 100,
@@ -121,17 +154,29 @@ window.HAave = {
   async supply(chainId, m, amt) {
     const c = AAVE[chainId];
     await hw().switchChain(chainId);
+    if (m.native) return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'depositETH', args: [c.pool, hw().address, 0] }), '0x' + amt.toString(16));
     await approveIfShort(chainId, m.a, c.pool, amt);
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'supply', args: [m.a, amt, hw().address, 0] }));
   },
-  async withdraw(chainId, m, amt /* bigint, or 'max' */) {
+  async withdraw(chainId, m, amt /* bigint, or 'max' */, supplied) {
     const c = AAVE[chainId];
     await hw().switchChain(chainId);
+    if (m.native) {
+      // the gateway pulls the aTokens, so it needs an allowance for them (a little over, interest accrues)
+      await approveIfShort(chainId, m.aToken, c.gateway, amt === 'max' ? supplied + supplied / 1000n + 10n : amt);
+      return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'withdrawETH', args: [c.pool, amt === 'max' ? maxUint256 : amt, hw().address] }));
+    }
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'withdraw', args: [m.a, amt === 'max' ? maxUint256 : amt, hw().address] }));
   },
   async borrow(chainId, m, amt) {
     const c = AAVE[chainId];
     await hw().switchChain(chainId);
+    if (m.native) {
+      // the gateway borrows on the user's behalf, which needs credit delegation for this amount
+      const have = await pc(chainId).readContract({ address: m.vToken, abi: DEBT_ABI, functionName: 'borrowAllowance', args: [hw().address, c.gateway] });
+      if (have < amt) await send(chainId, m.vToken, encodeFunctionData({ abi: DEBT_ABI, functionName: 'approveDelegation', args: [c.gateway, amt] }));
+      return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'borrowETH', args: [c.pool, amt, 2n, 0] }));
+    }
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'borrow', args: [m.a, amt, 2n, 0, hw().address] }));
   },
   async repay(chainId, m, amt /* bigint, or 'max' with the current debt as debt */, debt) {
@@ -139,6 +184,8 @@ window.HAave = {
     await hw().switchChain(chainId);
     // interest keeps accruing between reading the debt and the transaction landing: allow a little extra
     const need = amt === 'max' ? debt + debt / 500n + 10n : amt;
+    // native: send a little extra for interest; the gateway refunds what isn't needed
+    if (m.native) return send(chainId, c.gateway, encodeFunctionData({ abi: GW_ABI, functionName: 'repayETH', args: [c.pool, amt === 'max' ? maxUint256 : amt, 2n, hw().address] }), '0x' + need.toString(16));
     await approveIfShort(chainId, m.a, c.pool, need);
     return send(chainId, c.pool, encodeFunctionData({ abi: POOL_ABI, functionName: 'repay', args: [m.a, amt === 'max' ? maxUint256 : amt, 2n, hw().address] }));
   },

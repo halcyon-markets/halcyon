@@ -75,7 +75,7 @@
         <div class="r"><span>Est. fee (Hyperliquid)</span><b class="num" id="sFee">—</b></div>
       </div>
       <div class="acct pn flat" id="acctBox" style="padding:14px">
-        <div class="acct-hd"><b>Hyperliquid account</b><span class="acct-a"><a class="lnk" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit ↗</a><button class="lnk" id="wdBtn" type="button">Withdraw</button></span></div>
+        <div class="acct-hd"><b>Hyperliquid account</b><span class="acct-a"><button class="lnk" id="dpBtn" type="button">Deposit</button><button class="lnk" id="wdBtn" type="button">Withdraw</button></span></div>
         <div class="kv2">
           <div class="r"><span>Account equity</span><b class="num" id="aEq">—</b></div>
           <div class="r"><span>Unrealized PnL</span><b class="num" id="aPnl">—</b></div>
@@ -211,14 +211,14 @@
 </section>
 <!-- ================= BORROW ================= -->
 <section class="app-page" id="pg-borrow">
-  <div class="ph"><div><div class="eyebrow">Borrow</div><h1>Borrow against what you hold.</h1><p>Put ETH, BTC or staked ETH into Aave and borrow USDC or ETH against it, without selling. Aave runs the market and sets the rates. Your wallet signs every step, and Halcyon adds no fee.</p></div>
-    <div class="kpis"><div class="kpi"><span>Market</span><b>Aave v3</b><small class="q" id="bwChainK">Arbitrum</small></div><div class="kpi"><span>Borrow USDC</span><b id="bwUsdcK">—</b><small class="q">variable APY</small></div><div class="kpi"><span>Your health factor</span><b id="bwHfK">—</b><small class="q">liquidation below 1.00</small></div><div class="kpi"><span>Your debt</span><b id="bwDebtK">—</b><small class="q" id="bwAvailK">&nbsp;</small></div></div></div>
+  <div class="ph"><div><div class="eyebrow">Borrow</div><h1>Borrow against what you hold.</h1><p>Put HYPE, ETH, BTC or their staked versions to work as collateral and borrow USDC or more of them, without selling. Aave runs the market on Arbitrum and Base, HyperLend on HyperEVM. Your wallet signs every step, and Halcyon adds no fee.</p></div>
+    <div class="kpis"><div class="kpi"><span>Market</span><b id="bwProtoK">Aave v3</b><small class="q" id="bwChainK">Arbitrum</small></div><div class="kpi"><span>Borrow USDC</span><b id="bwUsdcK">—</b><small class="q">variable APY</small></div><div class="kpi"><span>Your health factor</span><b id="bwHfK">—</b><small class="q">liquidation below 1.00</small></div><div class="kpi"><span>Your debt</span><b id="bwDebtK">—</b><small class="q" id="bwAvailK">&nbsp;</small></div></div></div>
 
   <div class="swwrap">
     <div class="pn swcard">
-      <div class="tabs2 sm swchains" id="bwChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button></div>
+      <div class="tabs2 sm swchains" id="bwChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div>
       <div class="tabs2" id="bwAct" style="margin:12px 0 14px"><button class="on" data-a="supply">Supply</button><button data-a="borrow">Borrow</button><button data-a="repay">Repay</button><button data-a="withdraw">Withdraw</button></div>
-      <label class="inp"><span class="lb"><span id="bwAmtLb">Supply</span><span><span id="bwBalLb">Wallet</span> <span id="bwBal" class="num">—</span> <span class="lnk" id="bwMax">Max</span></span></span><span class="rw"><input id="bwAmt" inputmode="decimal" placeholder="0"><button class="tk" id="bwTok"></button></span><span class="lb" style="margin-top:4px"><span id="bwUsd">&nbsp;</span><span class="lnk" id="bwWrap" style="display:none">Wrap ETH first</span></span></label>
+      <label class="inp"><span class="lb"><span id="bwAmtLb">Supply</span><span><span id="bwBalLb">Wallet</span> <span id="bwBal" class="num">—</span> <span class="lnk" id="bwMax">Max</span></span></span><span class="rw"><input id="bwAmt" inputmode="decimal" placeholder="0"><button class="tk" id="bwTok"></button></span><span class="lb" style="margin-top:4px"><span id="bwUsd">&nbsp;</span></span></label>
       <div class="kv2">
         <div class="r"><span id="bwRateLb">Supply APY</span><b class="num" id="bwRate">—</b></div>
         <div class="r"><span>Health factor</span><b class="num" id="bwHf">—</b></div>
@@ -241,7 +241,7 @@
     <div class="pn tw"><table class="t" id="bwMkts"></table></div></div>
 
   <div class="blk"><h2>Before you borrow.</h2>
-    <div class="acc"><details open><summary>What is the health factor?</summary><p>Your collateral, weighted by how much Aave lets you borrow against each asset, divided by your debt. Above 1 you are fine. At 1 or below, anyone can repay part of your debt and take some of your collateral at a discount. That is a liquidation, and it costs you.</p></details><details><summary>How much should I borrow?</summary><p>Less than you can. Prices move, and the debt grows with interest. Keeping the health factor above 1.5 leaves room for a sharp drop; at 1.1 a small move is enough.</p></details><details><summary>Who holds my collateral?</summary><p>The Aave pool contract on the chain you picked. Halcyon has no contract and never touches it. You can see and manage the same position on app.aave.com.</p></details><details><summary>Why can't I borrow some assets?</summary><p>Aave decides what can be borrowed and what counts as collateral. Some assets, like ARB on Arbitrum, can be supplied to earn interest but do not count towards a loan.</p></details><details><summary>I have ETH, not WETH.</summary><p>Aave holds wrapped ETH. Click "Wrap ETH first" under the amount and your wallet turns ETH into WETH one to one.</p></details></div></div>
+    <div class="acc"><details open><summary>What is the health factor?</summary><p>Your collateral, weighted by how much Aave lets you borrow against each asset, divided by your debt. Above 1 you are fine. At 1 or below, anyone can repay part of your debt and take some of your collateral at a discount. That is a liquidation, and it costs you.</p></details><details><summary>How much should I borrow?</summary><p>Less than you can. Prices move, and the debt grows with interest. Keeping the health factor above 1.5 leaves room for a sharp drop; at 1.1 a small move is enough.</p></details><details><summary>Who holds my collateral?</summary><p>The Aave pool contract on the chain you picked. Halcyon has no contract and never touches it. You can see and manage the same position on app.aave.com.</p></details><details><summary>Why can't I borrow some assets?</summary><p>Aave decides what can be borrowed and what counts as collateral. Some assets, like ARB on Arbitrum, can be supplied to earn interest but do not count towards a loan.</p></details><details><summary>ETH or WETH? HYPE or WHYPE?</summary><p>Either. Pick ETH or HYPE to use the coin straight from your wallet: Aave's gateway contract wraps and unwraps it for you. Pick WETH or WHYPE if you already hold the wrapped token. Borrowing the native coin asks for one extra signature first, a credit delegation to that gateway for the amount.</p></details><details><summary>What does the collateral switch do?</summary><p>Each asset you supply counts towards your borrowing limit unless you switch it off. Switching off keeps it earning interest but out of reach of a liquidation. You can't switch off an asset your loan depends on.</p></details><details><summary>What is HyperLend?</summary><p>A lending market on HyperEVM built from Aave v3's code, run by its own team. It is where HYPE and Hyperliquid's own tokens can be borrowed against. It is younger and smaller than Aave, so size your positions accordingly.</p></details></div></div>
 </section>
 <!-- ================= EARN ================= -->
 <section class="app-page" id="pg-earn">
@@ -263,7 +263,7 @@
       <p class="hint">Deposits are locked for 4 days. USDC has to be in your Hyperliquid perps account first.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h3>Aave USDC</h3><small>Lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button></div></div>
+      <div class="hd"><div><h3>Lend USDC</h3><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
       <div class="kv2">
         <div class="r"><span>Supply APY</span><b class="num" id="eaApy">—</b></div>
         <div class="r"><span>Pool size · borrowed</span><b class="num" id="eaSize">—</b></div>
