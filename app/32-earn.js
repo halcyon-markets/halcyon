@@ -87,7 +87,7 @@
         $('#eaAmt').value = ''; E.max = false;
       }, sup ? 'USDC supplied to ' + HAave.chains[E.chain].proto : 'USDC withdrawn from ' + HAave.chains[E.chain].proto, eaLoad);
     });
-    drawers.earn = erChart;
+    drawers.earn = erChart; vxInit();
     whenHL(function () { erLoad(); eaLoad(); HWallet.on(function () { erLoad(); eaLoad(); }); });
     setInterval(function () { if (curPage === 'earn' && !E.busy && !E.hbusy) { erLoad(); eaLoad(); } }, 30000);
   }

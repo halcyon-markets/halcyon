@@ -20,6 +20,25 @@ except Exception:
     mk = json.load(open(mkf)); print('snapshot: cached')
 snap = {IDS[c['id']]: {'p': 1 if c['id'] == 'usd-coin' else c['current_price'], 'ch': round(c['price_change_percentage_24h'] or 0, 3), 'v': c['total_volume']} for c in mk}
 snap_at = int(os.path.getmtime(mkf) * 1000)
+
+# ---- Hyperliquid vault list ----
+# Hyperliquid publishes every vault in one 14 MB file. The app gets a short list of the open,
+# trader-run ones with real money in them; each vault's numbers are read live once it is opened.
+vf = os.path.join(D, 'data', 'vaults.json')
+try:
+    raw = subprocess.run(['curl', '-s', '-m', '90', 'https://stats-data.hyperliquid.xyz/Mainnet/vaults'], capture_output=True, text=True).stdout
+    allv = json.loads(raw); assert isinstance(allv, list) and len(allv) > 100
+    keep = []
+    for v in allv:
+        s = v['summary']
+        if s['isClosed'] or s['relationship']['type'] != 'normal' or float(s['tvl']) < 50000: continue
+        pm = dict(v.get('pnls') or []).get('month') or []
+        keep.append({'n': s['name'][:60], 'a': s['vaultAddress'].lower(), 'l': s['leader'].lower(), 'tvl': round(float(s['tvl'])), 'apr': round(float(v.get('apr') or 0), 4),
+                     'c': s.get('createTimeMillis') or 0, 'pm': [round(float(x)) for x in pm][-12:]})
+    keep.sort(key=lambda x: -x['tvl'])
+    json.dump({'at': int(time.time() * 1000), 'v': keep[:80]}, open(vf, 'w'), separators=(',', ':')); print('vaults: fresh', len(keep[:80]))
+except Exception as e:
+    print('vaults: cached', e)
 pjs = rd('prices.js').replace('__SNAP__', json.dumps(snap)).replace('__SNAP_AT__', str(snap_at))
 logos = json.load(open(os.path.join(D, 'data', 'logos.json')))
 lcss = '.tkl{background:#20272C center/cover no-repeat;color:transparent!important;font-size:0!important}' + ''.join('.lg-%s{background-image:url(%s)}' % (k, v) for k, v in logos.items())
@@ -116,6 +135,7 @@ for f in ['terms.html', 'privacy.html']:
     shutil.copy(os.path.join(D, f), os.path.join(SITE, f))
 # installable app + crawlers
 import hashlib
+shutil.copy(vf, os.path.join(SITE, 'vaults.json'))
 for f in ['manifest.webmanifest', 'robots.txt', 'sitemap.xml']:
     shutil.copy(os.path.join(D, 'pwa', f), os.path.join(SITE, f))
 shutil.copytree(os.path.join(D, 'brand', 'icons'), os.path.join(SITE, 'icons'))

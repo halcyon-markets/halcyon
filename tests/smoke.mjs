@@ -73,7 +73,7 @@ try {
   m.errs.length ? fail('errors on phone: ' + m.errs.slice(0, 5).join(' | ')) : ok('no JavaScript errors');
 
   console.log('files');
-  for (const f of ['manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'icons/icon-512.png', 'terms.html', 'privacy.html', '404.html', 'og.jpg', 'CNAME']) {
+  for (const f of ['manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'icons/icon-512.png', 'terms.html', 'privacy.html', '404.html', 'og.jpg', 'CNAME', 'vaults.json']) {
     const r = await fetch(BASE + f); r.ok ? ok(f) : fail(f + ' is missing');
   }
 } finally { await browser.close(); server.close(); }

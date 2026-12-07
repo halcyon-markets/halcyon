@@ -596,7 +596,7 @@ button.tk:hover{background:#3A3444}
 .modal-bg.on{display:grid;animation:fade .25s both}
 .modal{width:min(440px,100%);max-height:86vh;overflow:auto;border-radius:16px;background:var(--card);box-shadow:var(--edge),0 30px 90px rgba(0,0,0,.5);padding:22px;animation:rise .35s var(--ease) both}
 .modal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.modal .hd h3{font-size:19px;font-weight:600}
+.modal .hd h3,.modal .hd h2{font-family:inherit;line-height:1.3;letter-spacing:0;color:inherit;font-size:19px;font-weight:600;overflow-wrap:anywhere}
 .modal .x2{font-size:20px;color:var(--mist);width:32px;height:32px;border-radius:8px}
 .modal .x2:hover{background:var(--raise);color:var(--pearl)}
 .srch{width:100%;height:44px;border-radius:10px;border:0;outline:none;background:var(--well);color:var(--pearl);font:16px var(--sans);padding:0 14px;margin-bottom:10px}
@@ -891,6 +891,7 @@ button.lnk{background:none;border:0;padding:0;font:inherit;cursor:pointer}
   .mbar .dd{grid-column:1/3;min-width:0}.mbar .bigpx{grid-column:3;justify-self:end;min-width:0;font-size:24px}
   .mbar .st{min-width:0}.mbar .st b{white-space:normal}
 }
+#vxTbl .nm2 b{display:block;font-weight:500}#vxTbl .nm2 small{font-size:12px}#vxTbl svg{width:80px;height:24px}
 
 
 .view{display:none}.view.on{display:block}
@@ -1554,6 +1555,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     </div>
   </div>
 
+  <div class="blk"><h2>Other vaults.</h2><p class="lead">Vaults run by traders on Hyperliquid. You put in USDC from your perps account, the leader trades it, and profits and losses are shared by everyone in the vault. Past returns say little about the next month.</p>
+    <input class="srch" id="vxQ" placeholder="Search by name, or paste a vault or leader address" aria-label="Search vaults" style="max-width:520px">
+    <div class="pn tw"><table class="t" id="vxTbl"></table></div><p class="hint" id="vxAt"></p></div>
+
   <div class="blk"><h2>Where the yield comes from.</h2>
     <div class="acc"><details open><summary>HLP</summary><p>HLP quotes prices on Hyperliquid, takes over positions that get liquidated, and collects part of the trading fees. When that goes well depositors earn; when the market runs over it, they lose. The APR shown is what it did recently, not what it will do.</p></details><details><summary>Aave</summary><p>Interest. Borrowers pay it, lenders receive it, and the rate rises as more of the pool is lent out. If a borrower's collateral crashes faster than it can be sold, lenders can take a loss, which is the main risk.</p></details><details><summary>Why the 4-day lock on HLP?</summary><p>It is Hyperliquid's rule for HLP deposits, so depositors can't jump in and out around big events. Your deposit keeps earning or losing while it is locked.</p></details><details><summary>Does Halcyon take a cut?</summary><p>No. You deal with Hyperliquid and Aave directly, and see the same balances on their own sites.</p></details></div></div>
 </section>
@@ -1646,10 +1651,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48241, "ch": 10.328, "v": 49063097849}, "ETH": {"p": 1494.32, "ch": 7.708, "v": 16595210164}, "USDC": {"p": 1, "ch": 0.027, "v": 15991722394}, "SOL": {"p": 62.04, "ch": 6.084, "v": 4194326477}, "HYPE": {"p": 62.7, "ch": 6.281, "v": 1049862620}, "ARB": {"p": 0.109957, "ch": 10.409, "v": 127477320}, "KITE": {"p": 0.093253, "ch": -1.334, "v": 10833946}, "PURR": {"p": 0.061134, "ch": -1.375, "v": 1116030}, "DRIFT": {"p": 0.00740756, "ch": 8.747, "v": 1945761}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48269, "ch": 10.388, "v": 49043996515}, "ETH": {"p": 1494.5, "ch": 7.651, "v": 15763493894}, "USDC": {"p": 1, "ch": 0.014, "v": 16023450714}, "SOL": {"p": 62.05, "ch": 6.034, "v": 4204704124}, "HYPE": {"p": 62.66, "ch": 6.045, "v": 1052387134}, "ARB": {"p": 0.110284, "ch": 10.444, "v": 127910854}, "KITE": {"p": 0.0932, "ch": -1.452, "v": 11789902}, "PURR": {"p": 0.061042, "ch": -1.569, "v": 1171540}, "DRIFT": {"p": 0.00740809, "ch": 8.709, "v": 1943390}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796625748321;
+  window.HPRICE_AT = 1796626000395;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -3562,7 +3567,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
         $('#eaAmt').value = ''; E.max = false;
       }, sup ? 'USDC supplied to ' + HAave.chains[E.chain].proto : 'USDC withdrawn from ' + HAave.chains[E.chain].proto, eaLoad);
     });
-    drawers.earn = erChart;
+    drawers.earn = erChart; vxInit();
     whenHL(function () { erLoad(); eaLoad(); HWallet.on(function () { erLoad(); eaLoad(); }); });
     setInterval(function () { if (curPage === 'earn' && !E.busy && !E.hbusy) { erLoad(); eaLoad(); } }, 30000);
   }
@@ -3739,6 +3744,113 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     $('#rwClaim').addEventListener('click', function () { run(R, rwRender, function () { return hl().claimRewards(); }, 'Rewards claimed to your perps balance', rwLoad); });
     whenHL(function () { HWallet.on(rwLoad); });
     rwRender();
+  }
+
+/* app/35-vaults.js: Earn: every other Hyperliquid vault, with deposit and withdraw. */
+  // The list comes from vaults.json (made at build time from Hyperliquid's full vault file,
+  // open trader-run vaults above $50k). Numbers in a vault's window are read live.
+  var VX = { list: null, at: 0, mine: [], q: '', d: null, a: null, act: 'dep', busy: false, perps: null };
+  async function vxLoad() {
+    if (!VX.list) {
+      try {
+        var j = await (await fetch('vaults.json', { cache: 'no-cache' })).json();
+        VX.at = j.at; VX.list = (j.v || []).filter(function (v) { return isAddr(v.a); }).map(function (v) { return { n: clean(v.n), a: v.a, l: isAddr(v.l) ? v.l : '', tvl: +v.tvl || 0, apr: +v.apr || 0, c: +v.c || 0, pm: (v.pm || []).map(Number) }; });
+      } catch (e) { VX.list = []; }
+    }
+    var a = me();
+    if (a && window.HL) { try { VX.mine = (await hl().vaultEquities(a)) || []; } catch (e) {} } else VX.mine = [];
+    vxRender();
+  }
+  function vxMine(addr) { for (var i = 0; i < VX.mine.length; i++) if (VX.mine[i].vaultAddress.toLowerCase() === addr) return VX.mine[i]; return null; }
+  function vxRows() {
+    var q = VX.q.trim().toLowerCase(), l = (VX.list || []).filter(function (v) { return v.a !== HLP; });
+    // vaults you are in come first, also ones that are too small for the list
+    VX.mine.forEach(function (m) { var a = m.vaultAddress.toLowerCase(); if (a !== HLP && !l.some(function (v) { return v.a === a; })) l.unshift({ n: short(a), a: a, l: '', tvl: 0, apr: 0, c: 0, pm: [], extra: 1 }); });
+    if (q) l = l.filter(function (v) { return v.n.toLowerCase().indexOf(q) > -1 || v.a === q || v.l === q; });
+    return l.sort(function (x, y) { return (vxMine(y.a) ? 1 : 0) - (vxMine(x.a) ? 1 : 0); });
+  }
+  function vxRender() {
+    var tb = $('#vxTbl'); if (!tb) return;
+    if (!VX.list) { tb.innerHTML = '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">Loading vaults…</td></tr></tbody>'; return; }
+    var rows = vxRows(), q = VX.q.trim().toLowerCase();
+    $('#vxAt').textContent = VX.at ? 'List as of ' + new Date(VX.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '. Open a vault for live numbers.' : '';
+    if (!rows.length) {
+      tb.innerHTML = '<tbody><tr><td class="q" style="text-align:left;padding:14px 0">' + (isAddr(q) ? '<button class="lnk" style="background:none;border:0;padding:0;font:inherit;cursor:pointer" data-open="' + q + '">Open vault ' + short(q) + '</button>' : 'No vault matches. Paste a vault address to open one that isn’t listed.') + '</td></tr></tbody>';
+      return;
+    }
+    tb.innerHTML = '<thead><tr><th>Vault</th><th>Size</th><th>APR, 30 days</th><th>Last 30 days</th><th>Running since</th><th>Yours</th><th></th></tr></thead><tbody>' + rows.slice(0, 60).map(function (v) {
+      var m = vxMine(v.a), up = v.pm.length > 1 && v.pm[v.pm.length - 1] >= v.pm[0];
+      return '<tr data-open="' + v.a + '" style="cursor:pointer"><td><span class="nm2"><b>' + v.n + '</b><small class="q">' + (v.l ? 'led by ' + short(v.l) : short(v.a)) + '</small></span></td>' +
+        '<td>' + (v.tvl ? compact(v.tvl) : '—') + '</td><td class="' + (v.apr > 0 ? 'up' : v.apr < 0 ? 'down' : '') + '">' + (v.extra ? '—' : (v.apr * 100).toFixed(1) + '%') + '</td>' +
+        '<td>' + (v.pm.length > 1 ? spark(v.pm, up) : '—') + '</td><td class="q">' + (v.c ? new Date(v.c).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '—') + '</td>' +
+        '<td>' + (m ? usd(+m.equity) : '—') + '</td><td><span class="lnk">Open</span></td></tr>';
+    }).join('') + '</tbody>';
+  }
+  async function vxOpen(addr) {
+    VX.a = addr; VX.d = null; VX.act = 'dep'; VX.perps = null;
+    var b = modal('Vault', '<div id="vxBody"><p class="q">Loading from Hyperliquid…</p></div>');
+    try {
+      var a = me(), r = await hl().vault(addr, a);
+      if (VX.a !== addr) return;
+      if (!r.d) throw new Error('No vault at this address.');
+      VX.d = r.d; VX.mineEq = r.mine;
+      if (a) try { VX.perps = await hl().info.clearinghouseState({ user: a }); } catch (e) {}
+    } catch (e) { b.innerHTML = '<p class="q">' + clean(e.message || 'Could not load this vault.') + '</p>'; return; }
+    vxDlg();
+  }
+  function vxDlg() {
+    var d = VX.d, m = VX.mineEq, conn = !!me(), b = $('#vxBody'); if (!b || !d) return;
+    $('#mdlT').textContent = d.name;
+    var hist = (d.portfolio.filter(function (x) { return x[0] === 'month'; })[0] || [0, {}])[1].accountValueHistory || [];
+    var tvl = hist.length ? +hist[hist.length - 1][1] : 0, lock = m && m.lockedUntilTimestamp, locked = lock && lock > Date.now();
+    var mine = m ? +m.equity : 0, free = VX.perps ? +VX.perps.withdrawable : 0, maxW = d.maxWithdrawable != null ? Math.min(+d.maxWithdrawable, mine) : mine;
+    b.innerHTML = '<p class="q" style="margin:-4px 0 12px">' + (d.description ? d.description.slice(0, 280) : 'No description from the leader.') + '</p>' +
+      '<div class="ch" id="vxChart" style="height:130px"><div class="tip"></div></div>' +
+      '<div class="kv2">' +
+      '<div class="r"><span>Size</span><b class="num">' + (tvl ? compact(tvl) : '—') + '</b></div>' +
+      '<div class="r"><span>APR, recent</span><b class="num">' + (d.apr != null ? (+d.apr * 100).toFixed(1) + '%' : '—') + '</b></div>' +
+      '<div class="r"><span>Leader</span><b class="num"><a href="https://app.hyperliquid.xyz/vaults/' + d.vaultAddress + '" target="_blank" rel="noopener">' + short(d.leader) + '</a></b></div>' +
+      '<div class="r"><span>Leader keeps</span><b class="num">' + (d.leaderCommission != null ? (+d.leaderCommission * 100).toFixed(0) + '% of profits' : '—') + '</b></div>' +
+      '<div class="r"><span>Leader\'s own stake</span><b class="num">' + (d.leaderFraction != null ? (+d.leaderFraction * 100).toFixed(1) + '%' : '—') + '</b></div>' +
+      '<div class="r"><span>Your deposit</span><b class="num">' + (conn ? usd(mine) : '—') + '</b></div>' +
+      (m ? '<div class="r"><span>Locked until</span><b class="num">' + (locked ? new Date(lock).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'unlocked') + '</b></div>' : '') +
+      '</div>' +
+      '<div class="tabs2 sm" id="vxAct" style="margin:14px 0 10px"><button data-a="dep" class="' + (VX.act === 'dep' ? 'on' : '') + '">Deposit</button><button data-a="wd" class="' + (VX.act === 'wd' ? 'on' : '') + '">Withdraw</button></div>' +
+      '<label class="inp s"><span class="lb"><span>Amount</span><span>' + (VX.act === 'dep' ? 'Free in perps' : 'Can withdraw') + ' <span class="num">' + (conn ? usd(VX.act === 'dep' ? free : maxW) : '—') + '</span> <span class="lnk" id="vxMax">Max</span></span></span><span class="rw"><input id="vxAmt" inputmode="decimal" placeholder="0"><span class="sx">USDC</span></span></label>' +
+      '<button class="btn" id="vxGo" style="margin-top:12px"></button>' +
+      '<p class="hint">A trader runs this vault, not Hyperliquid and not Halcyon. It can lose money, and the leader keeps a share of profits. Deposits are locked for a day; a withdrawal can be smaller than asked if the vault has to close positions to pay it.</p>';
+    var pv = hist.map(function (x) { return +x[1]; });
+    if (pv.length > 1) area($('#vxChart'), pv, { color: pv[pv.length - 1] >= pv[0] ? '#7FDDB0' : '#FF9A90', fy: compact, labels: [[0, '30 days ago'], [pv.length - 1, 'now']], tip: function (i, v) { return '<b>' + compact(v) + '</b> in the vault<br><span class="q">' + new Date(hist[i][0]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>'; } });
+    tabs($('#vxAct'), function (x) { VX.act = x.dataset.a; vxDlg(); });
+    $('#vxAmt').addEventListener('input', vxBtn);
+    $('#vxMax').addEventListener('click', function () { var v = VX.act === 'dep' ? free : maxW; $('#vxAmt').value = String(Math.floor(v * 100) / 100); vxBtn(); });
+    $('#vxGo').addEventListener('click', function () {
+      if (!me()) return connectWallet();
+      var v = num($('#vxAmt').value), dep = VX.act === 'dep', addr = d.vaultAddress, nm = d.name;
+      run(VX, vxBtn, function () { return hl().vaultTransfer(addr, dep, v); }, (dep ? 'Deposited ' : 'Withdrew ') + usd(v) + (dep ? ' into ' : ' from ') + nm, function () { setTimeout(function () { if (VX.a === addr) vxOpen(addr); vxLoad(); }, 1500); });
+    });
+    VX.lim = { free: free, maxW: maxW, locked: locked, lock: lock };
+    vxBtn();
+  }
+  function vxBtn() {
+    var bt = $('#vxGo'), d = VX.d; if (!bt || !d) return;
+    if (!me()) { bt.disabled = false; bt.textContent = 'Connect wallet'; return; }
+    var v = num($('#vxAmt').value), dep = VX.act === 'dep', L = VX.lim, bad = '';
+    if (!v) bad = 'Enter an amount';
+    else if (dep && d.isClosed) bad = 'This vault is closed';
+    else if (dep && d.allowDeposits === false) bad = 'This vault isn\'t taking deposits';
+    else if (dep && v < 5) bad = 'At least 5 USDC';
+    else if (dep && v > L.free + 1e-6) bad = L.free ? 'More than your free perps balance' : 'Deposit USDC on Hyperliquid first';
+    else if (!dep && v > L.maxW + 1e-6) bad = 'More than you can withdraw';
+    else if (!dep && L.locked) bad = 'Locked until ' + new Date(L.lock).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    bt.disabled = VX.busy || !!bad;
+    bt.textContent = VX.busy ? 'Signing…' : bad || (dep ? 'Deposit ' : 'Withdraw ') + usd(v);
+  }
+  function vxInit() {
+    $('#vxQ').addEventListener('input', function () { VX.q = this.value; vxRender(); });
+    $('#vxTbl').addEventListener('click', function (e) { var t = e.target.closest('[data-open]'); if (t && isAddr(t.dataset.open)) vxOpen(t.dataset.open.toLowerCase()); });
+    whenHL(function () { vxLoad(); HWallet.on(vxLoad); });
+    vxRender();
   }
 
 /* app/40-portfolio.js: Portfolio (everything the connected address holds), risk alerts, and history with CSV export. */
