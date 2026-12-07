@@ -184,7 +184,15 @@ async function spotOf(coin) { if (!spotCache || !spotCache[coin]) await spotMark
 function fmtSz(sz, szDec) { const f = Math.pow(10, szDec); return (Math.floor(sz * f) / f).toFixed(szDec).replace(/\.?0+$/, '') || '0'; }
 
 const AGENT_KEY = (u) => 'halcyon.hl.agent.' + u.toLowerCase();
-async function agentExchange(approveIfNeeded = true) {
+/* sub-accounts: the trading key signs for the main account; with vaultAddress set, the same
+   signature acts on one of its sub-accounts. The chosen one is remembered per main address. */
+const SUB_KEY = (u) => 'halcyon.hl.sub.' + u.toLowerCase();
+function SUB() { if (!W.address) return null; try { const v = localStorage.getItem(SUB_KEY(W.address)); return /^0x[0-9a-f]{40}$/.test(v || '') ? v : null; } catch (e) { return null; } }
+async function agentExchange(approveIfNeeded = true, sub = null) {
+  const ex = await agentExchange0(approveIfNeeded);
+  return ex && sub ? new ExchangeClient({ transport: http, wallet: ex.config_wallet, defaultVaultAddress: sub }) : ex;
+}
+async function agentExchange0(approveIfNeeded = true) {
   if (!W.address) throw new Error('Connect a wallet first.');
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem(AGENT_KEY(W.address)) || 'null'); } catch (e) {}
@@ -193,14 +201,14 @@ async function agentExchange(approveIfNeeded = true) {
     // check it is still approved on Hyperliquid
     const agents = await info.extraAgents({ user: W.address }).catch(() => []);
     const ok = agents.some((x) => x.address.toLowerCase() === acc.address.toLowerCase() && (!x.validUntil || x.validUntil > Date.now()));
-    if (ok) return new ExchangeClient({ transport: http, wallet: acc });
+    if (ok) return Object.assign(new ExchangeClient({ transport: http, wallet: acc }), { config_wallet: acc });
   }
   if (!approveIfNeeded) return null;
   const pk = generatePrivateKey(), acc = privateKeyToAccount(pk);
   const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
   await userEx.approveAgent({ agentAddress: acc.address, agentName: 'Halcyon' });
   localStorage.setItem(AGENT_KEY(W.address), JSON.stringify({ pk, at: Date.now() }));
-  return new ExchangeClient({ transport: http, wallet: acc });
+  return Object.assign(new ExchangeClient({ transport: http, wallet: acc }), { config_wallet: acc });
 }
 function orderErr(res) {
   const st = res && res.response && res.response.data && res.response.data.statuses;
@@ -213,12 +221,12 @@ window.HL = {
   async isTradingEnabled() { return !!(await agentExchange(false)); },
   async enableTrading() { await agentExchange(true); return true; },
   async setLeverage(coin, lev, cross = true) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     return ex.updateLeverage({ asset: x.a, isCross: cross, leverage: Math.min(lev, x.maxLev) });
   },
   /* o: { coin, isBuy, size (in coin), price?, type: 'market'|'limit'|'stop', trigger?, reduceOnly?, tp?, sl?, slippage? } */
   async placeOrder(o) {
-    await meta(); const x = assetOf(o.coin), ex = await agentExchange();
+    await meta(); const x = assetOf(o.coin), ex = await agentExchange(true, SUB());
     const mids = await info.allMids(); const mid = parseFloat(mids[o.coin]);
     const slip = o.slippage || 0.01;
     const orders = [];
@@ -233,14 +241,14 @@ window.HL = {
     const res = await ex.order({ orders: orders.concat(tpsl), grouping: tpsl.length ? 'normalTpsl' : 'na' });
     return orderErr(res);
   },
-  async cancel(coin, oid) { await meta(); const x = assetOf(coin), ex = await agentExchange(); return ex.cancel({ cancels: [{ a: x.a, o: oid }] }); },
+  async cancel(coin, oid) { await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB()); return ex.cancel({ cancels: [{ a: x.a, o: oid }] }); },
   async closePosition(coin, szi) {
     const s = parseFloat(szi); if (!s) return;
     return window.HL.placeOrder({ coin, isBuy: s < 0, size: Math.abs(s), type: 'market', reduceOnly: true, slippage: 0.02 });
   },
   /* TP/SL that follows the whole position, whatever its size later */
   async positionTpsl(coin, szi, tp, sl) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     const s = parseFloat(szi), isBuy = s < 0, slip = 0.05, sz = fmtSz(Math.abs(s), x.sz);
     const o = [];
     if (tp) o.push({ a: x.a, b: isBuy, p: fmtPx(tp * (isBuy ? 1 + slip : 1 - slip), x.sz), s: sz, r: true, t: { trigger: { isMarket: true, triggerPx: fmtPx(tp, x.sz), tpsl: 'tp' } } });
@@ -250,16 +258,16 @@ window.HL = {
   },
   /* change price and size of a resting limit order */
   async modifyOrder(coin, oid, isBuy, price, size, reduceOnly) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     return ex.modify({ oid, order: { a: x.a, b: isBuy, p: fmtPx(price, x.sz), s: fmtSz(size, x.sz), r: !!reduceOnly, t: { limit: { tif: 'Gtc' } } } });
   },
   async twap(coin, isBuy, size, minutes, randomize, reduceOnly) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     const sz = fmtSz(size, x.sz);
     if (parseFloat(sz) <= 0) throw new Error('Size is below the minimum step for ' + coin);
     return ex.twapOrder({ twap: { a: x.a, b: isBuy, s: sz, r: !!reduceOnly, m: Math.round(minutes), t: !!randomize } });
   },
-  async twapCancel(coin, twapId) { await meta(); const x = assetOf(coin), ex = await agentExchange(); return ex.twapCancel({ a: x.a, t: twapId }); },
+  async twapCancel(coin, twapId) { await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB()); return ex.twapCancel({ a: x.a, t: twapId }); },
   async twaps(user) {
     const h = await info.twapHistory({ user });
     const seen = {}, out = [];
@@ -269,7 +277,7 @@ window.HL = {
   },
   /* n limit orders spread evenly between two prices, same size each */
   async scale(coin, isBuy, totalSize, from, to, n, postOnly, reduceOnly) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     const each = fmtSz(totalSize / n, x.sz);
     if (parseFloat(each) <= 0) throw new Error('Each order is below the minimum step for ' + coin);
     const orders = [];
@@ -280,14 +288,14 @@ window.HL = {
     return orderErr(await ex.order({ orders, grouping: 'na' }));
   },
   async isolatedMargin(coin, isBuy, usdDelta) {
-    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    await meta(); const x = assetOf(coin), ex = await agentExchange(true, SUB());
     return ex.updateIsolatedMargin({ asset: x.a, isBuy, ntli: Math.round(usdDelta * 1e6) });
   },
   /* withdrawals need the main wallet: the trading key can't move funds */
   /* spot: same order API, asset id 10000 + pair index */
   spotMarkets,
   async spotOrder(o) { // { coin, isBuy, size (base units), price?, type: 'market'|'limit', postOnly? }
-    const x = await spotOf(o.coin), ex = await agentExchange();
+    const x = await spotOf(o.coin), ex = await agentExchange(true, SUB());
     let px = o.price;
     if (o.type === 'market') { const mid = parseFloat((await info.allMids())[o.coin]); if (!mid) throw new Error('No price for this market right now.'); px = mid * (o.isBuy ? 1.02 : 0.98); }
     const sz = fmtSz(o.size, x.szDecimals);
@@ -295,12 +303,13 @@ window.HL = {
     const tif = o.type === 'market' ? 'FrontendMarket' : o.postOnly ? 'Alo' : 'Gtc';
     return orderErr(await ex.order({ orders: [{ a: x.a, b: o.isBuy, p: fmtSpotPx(px, x.szDecimals), s: sz, r: false, t: { limit: { tif } } }], grouping: 'na' }));
   },
-  async spotCancel(coin, oid) { const x = await spotOf(coin), ex = await agentExchange(); return ex.cancel({ cancels: [{ a: x.a, o: oid }] }); },
+  async spotCancel(coin, oid) { const x = await spotOf(coin), ex = await agentExchange(true, SUB()); return ex.cancel({ cancels: [{ a: x.a, o: oid }] }); },
   /* moving USDC between the perps and spot balances needs the main wallet, like withdrawals */
   async usdClassTransfer(amount, toPerp) {
     if (!W.address) throw new Error('Connect a wallet first.');
     const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
-    return userEx.usdClassTransfer({ amount: String(amount), toPerp });
+    const sub = SUB();
+    return userEx.usdClassTransfer({ amount: String(amount) + (sub ? ' subaccount:' + sub : ''), toPerp });
   },
   /* history for the portfolio page. Hyperliquid returns these oldest first and caps each page,
      so ask again from just after the newest row until a page comes back short. */
@@ -318,7 +327,25 @@ window.HL = {
   },
   async spotState(user) { return info.spotClearinghouseState({ user }); },
   async vaultEquities(user) { return info.userVaultEquities({ user }); },
+  /* sub-accounts */
+  account() { return SUB(); },
+  setAccount(addr) {
+    if (!W.address) return;
+    try { if (addr) localStorage.setItem(SUB_KEY(W.address), addr.toLowerCase()); else localStorage.removeItem(SUB_KEY(W.address)); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('hl-account', { detail: SUB() }));
+  },
+  async subAccounts(user) { return (await info.subAccounts({ user: user || W.address })) || []; },
+  async createSubAccount(name) {
+    const ex = await agentExchange(); const r = await ex.createSubAccount({ name });
+    return r && r.response && r.response.data;
+  },
+  // USDC between the main perps account and a sub-account's perps account; free, signed by the trading key
+  async subTransfer(sub, isDeposit, usd) {
+    const ex = await agentExchange();
+    return ex.subAccountTransfer({ subAccountUser: sub, isDeposit, usd: Math.floor(usd * 1e6) });
+  },
   async withdraw(amount) {
+    if (SUB()) throw new Error('Withdrawals go from the main account. Move the USDC there first.');
     if (!W.address) throw new Error('Connect a wallet first.');
     const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
     return userEx.withdraw3({ destination: W.address, amount: String(amount) });

@@ -9,15 +9,16 @@ There is no backend and no smart contract of our own. The site reads everything 
 What works today:
 
 - **Perps**: every Hyperliquid market, with a live chart, order book, trades and funding. Market, limit, post-only, stop, TWAP and scale orders. Cross or isolated margin, TP/SL on entry or on an open position, editable limit orders, fill notifications, USDC deposits from Arbitrum, Base, Ethereum or Optimism (through LI.FI) and withdrawals to Arbitrum. Real orders on mainnet.
-- **Spot**: Hyperliquid's spot order book, market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
+- **Spot**: Hyperliquid's spot order book with a candle chart and price grouping, market and limit orders with the same trading key, balances, open orders, and USDC moves between perps and spot.
+- **Sub-accounts**: pick which Hyperliquid account Perps and Spot trade, create sub-accounts, move USDC between them and the main account.
 - **Swap**: Arbitrum, Base, Ethereum, Optimism and HyperEVM, on one chain or across two (LI.FI picks the bridge). Routes are compared side by side, approvals are for the exact amount, and bridges are tracked until they land.
 - **Sign-in**: [Privy](https://privy.io), with an existing wallet or with email (Privy creates the wallet).
 
 - **Borrow**: Aave v3 on Arbitrum and Base, HyperLend on HyperEVM (HYPE, kHYPE, wstHYPE, UBTC, UETH as collateral). Supply, borrow, repay, withdraw, with the health factor before and after each action. Plain ETH and HYPE go through the WETH gateway, no wrapping. Per-asset collateral switch.
-- **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock) and lending on Aave or HyperLend.
+- **Earn**: Hyperliquid's HLP vault (deposits from the perps balance, 4-day lock), every open trader vault above $50k with deposit and withdraw, and lending on Aave or HyperLend.
 - **OTC**: CoW Protocol limit orders on Arbitrum, Base and Ethereum. Gasless to place and cancel, partial fills, expiry from an hour to a month.
 - **Rewards**: Hyperliquid's referral program. Use a code (also from `?ref=CODE` links), create your own, see referrals, claim rewards.
-- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history with CSV download.
+- **Portfolio**: everything one address holds on Hyperliquid, Aave, HyperLend, CoW and five chains, read-only. Alerts for health factor and liquidation distance. Trade, funding and transfer history, plus on-chain swaps (LI.FI), Aave loans and CoW fills, each with CSV download.
 
 Underneath: every transaction is simulated before the wallet is asked to sign; each chain has several RPCs with automatic fallback; the site is installable as an app; a content security policy limits where scripts and frames can come from; and every push is smoke-tested in a browser before it deploys.
 
@@ -58,6 +59,8 @@ python3 build.py
 
 `wallet/` is bundled with esbuild into `wallet/dist/` (the entry file is about 145 KB; Privy is loaded only when an App ID is set). `build.py` then stitches the HTML, CSS and JS into a single `site/index.html`, embeds token logos from `data/logos.json`, refreshes the price snapshot from CoinGecko, applies the dusk palette, and copies the wallet bundle, `404.html`, `terms.html`, `privacy.html`, `og.jpg`, `CNAME`, the icons and the files in `pwa/` (manifest, service worker, robots.txt, sitemap) into `site/`.
 
+The build also fetches Hyperliquid's vault list and writes the open trader vaults above $50k to `vaults.json` (cached in `data/vaults.json` if the fetch fails).
+
 RPC endpoints per chain are in `rpcs` in the same `CONFIG` block. They are tried in order; a paid endpoint can go first.
 
 Set `HALCYON_THEME=pagi` to build with the original morning palette instead.
@@ -79,6 +82,8 @@ The Privy App ID lives in the `CONFIG` block of `build.py`. The App ID is public
 | `wallet/src/rpc.js` | `window.HRpc`: RPC calls with fallback across endpoints, and the pre-signing simulation with readable revert reasons |
 | `wallet/src/privy.jsx` | Privy setup (loaded straight away in the app, and only when needed on the landing page) |
 | `pwa/` | Web app manifest, service worker, robots.txt and sitemap |
+| `tests/unit.mjs` | Unit tests for the arithmetic, CSV, revert reasons and text cleaning |
+| `wallet/src/clean.js` | Cleans text from other services (token lists, Hyperliquid, CoW) before it can reach the page |
 | `tests/smoke.mjs` | Browser smoke test: every page, desktop and phone, no errors, no CSP violations, live data loads |
 | `terms.html`, `privacy.html`, `404.html` | Standalone pages, copied as they are |
 | `brand/` | Logo, mark, X header, profile picture and the social card (`og.jpg`) |
@@ -113,11 +118,17 @@ The first time someone opens the app they are asked to confirm they are not in a
 ## Testing
 
 ```bash
+node --test tests/unit.mjs
 cd tests && npm install && npx playwright install chromium && cd ..
 node tests/smoke.mjs
+SMOKE_URL=https://enterhalcyon.markets/ node tests/smoke.mjs
 ```
 
-It serves `site/`, opens every page at desktop and phone size, and fails on a JavaScript error, a CSP violation, sideways scrolling on a phone, a missing file, or live prices that never arrive. GitHub Actions runs it on every push and only deploys if it passes.
+`unit.mjs` needs nothing installed. It checks the arithmetic that decides what gets signed (token units, Hyperliquid price and size rounding, health factor after an action), CSV quoting, revert-reason decoding and the cleaning of outside text. It runs the real functions, lifted out of the app's source files.
+
+`smoke.mjs` serves `site/`, opens every page at desktop and phone size, and fails on a JavaScript error, a CSP violation, sideways scrolling on a phone, a missing file, or live prices that never arrive. With `SMOKE_URL` it checks a live site instead.
+
+GitHub Actions runs both on every push and only deploys if they pass. Pull requests (Dependabot's included) are rebuilt from source and tested the same way, `.github/workflows/monitor.yml` checks the live site every morning and opens an issue if it fails, and `.github/dependabot.yml` proposes dependency updates weekly.
 
 ## Deploying
 

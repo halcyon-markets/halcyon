@@ -77,10 +77,10 @@
     $('#spSprd').textContent = 'Spread ' + ((ba - bp) / mid * 100).toFixed(3) + '%';
   }
   async function spUser() {
-    var a = me(); if (!a) { SP.st = null; SP.orders = []; spRender(); return; }
+    var a = hlUser(); if (!a) { SP.st = null; SP.orders = []; spRender(); return; }
     try {
       var r = await Promise.all([hl().spotState(a), hl().info.frontendOpenOrders({ user: a })]);
-      if (a !== me()) return;
+      if (a !== hlUser()) return;
       SP.st = r[0]; SP.orders = r[1].filter(function (o) { return SP.by[o.coin]; });
     } catch (e) { console.warn(e); }
     spRender();
@@ -166,7 +166,7 @@
       field('trAmt', '<span>Amount</span><span class="lnk" id="trMax">Available —</span>', '', 'USDC') +
       '<button class="btn" id="trGo">Move USDC</button></div>');
     var perpFree = null;
-    hl().info.clearinghouseState({ user: me() }).then(function (cs) { perpFree = +cs.withdrawable; draw(); }).catch(function () {});
+    hl().info.clearinghouseState({ user: hlUser() }).then(function (cs) { perpFree = +cs.withdrawable; draw(); }).catch(function () {});
     function avail() { return dir === 'toSpot' ? perpFree : spBal('USDC').free; }
     function draw() {
       var av = avail(), v = num($('#trAmt').value), go = $('#trGo'); if (!go) return;

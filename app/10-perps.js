@@ -5,6 +5,8 @@
   var TF_MS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
   var P = { coin: 'BTC', mkts: [], byName: {}, mids: {}, cs: [], tf: '15m', side: 'long', ot: 'market', lev: 10, book: null, trades: [], user: null, subs: [], levSet: {}, busy: false, tradingOn: null, mm: 'cross', twaps: [], fillSub: null, fillAddr: null };
   function hl() { return window.HL; }
+  // the Hyperliquid account being traded: the main one, or a sub-account picked in the account switcher
+  function hlUser() { var a = window.HWallet && HWallet.address; if (!a) return null; var s = window.HL && HL.account && HL.account(); return s || a; }
   function whenHL(cb) { if (window.HL) return cb(); window.addEventListener('hwallet-ready', function once() { window.removeEventListener('hwallet-ready', once); cb(); }); }
   function cur() { return P.byName[P.coin]; }
   function pxOf(m) { var mid = P.mids[m.name]; return mid ? +mid : +(m.midPx || m.markPx); }
@@ -130,11 +132,11 @@
 
   /* ---------- account ---------- */
   async function loadUser() {
-    var a = window.HWallet && HWallet.address;
+    var a = hlUser();
     if (!a) { P.user = null; renderPos(); acct(); return; }
     try {
       var r = await Promise.all([hl().info.clearinghouseState({ user: a }), hl().info.frontendOpenOrders({ user: a }), hl().info.userFills({ user: a }), hl().twaps(a).catch(function () { return []; })]);
-      if (a !== HWallet.address) return;
+      if (a !== hlUser()) return;
       P.user = { cs: r[0], orders: r[1].filter(function (o) { return o.coin[0] !== '@' && o.coin.indexOf('/') < 0; }), fills: r[2].filter(function (f) { return f.coin[0] !== '@' && f.coin.indexOf('/') < 0; }).slice(0, 40), twaps: r[3] };
     } catch (e) { console.warn(e); }
     renderPos(); acct(); summary();
@@ -333,7 +335,7 @@
       '<div class="chips" id="dpCh">' + src.map(function (c) { return '<button class="chip2' + (c.id === D.chain ? ' on' : '') + '" data-c="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div>' +
       field('dpAmt', '<span>Amount</span><span class="lnk" id="dpBal">Wallet —</span>', '', 'USDC') +
       '<div class="kv2"><div class="r"><span>Arrives as</span><b class="num" id="dpOut">—</b></div><div class="r"><span>Fees</span><b class="num" id="dpFee">—</b></div><div class="r"><span>Takes about</span><b class="num" id="dpTime">—</b></div><div class="r"><span>Route</span><b id="dpRoute">—</b></div></div>' +
-      '<button class="btn" id="dpGo" disabled>Enter an amount</button><p class="hint">At least $10. Prefer Hyperliquid&#39;s own bridge? <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit there</a> instead.</p></div>');
+      '<button class="btn" id="dpGo" disabled>Enter an amount</button><p class="hint">' + (hl() && hl().account() ? 'Deposits land in the main account; move them to the sub-account afterwards. ' : '') + 'At least $10. Prefer Hyperliquid&#39;s own bridge? <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit there</a> instead.</p></div>');
     function ch() { return CHAINS.filter(function (c) { return c.id === D.chain; })[0]; }
     function sumUsd(l) { return (l || []).reduce(function (s, f) { return s + (+f.amountUSD || 0); }, 0); }
     function draw(msg) {
@@ -393,7 +395,7 @@
   }
   /* ---------- fills: a toast, and a system notification when the tab is in the background ---------- */
   async function watchFills() {
-    var a = window.HWallet && HWallet.address;
+    var a = hlUser();
     if (a === P.fillAddr) return;
     if (P.fillSub) { try { P.fillSub.unsubscribe(); } catch (e) {} P.fillSub = null; }
     P.fillAddr = a; if (!a) return;

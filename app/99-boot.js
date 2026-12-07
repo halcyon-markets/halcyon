@@ -36,6 +36,7 @@
     $$('.app-page').forEach(function (x) { x.classList.toggle('on', x.id === 'pg-' + p); });
     $$('.app-tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === p); });
     if (!inited[p]) { inited[p] = 1; INIT[p](); }
+    if (p === 'perps' || p === 'spot') initAccounts();
     curPage = p; window.scrollTo(0, 0);
     document.title = p[0].toUpperCase() + p.slice(1) + ' · Halcyon';
     requestAnimationFrame(function () { drawers[p] && drawers[p](); });

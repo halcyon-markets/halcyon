@@ -12,7 +12,7 @@
     if (!SP.mkts.length) { try { await spLoadMarkets(); } catch (e) {} }
     var r = await Promise.all([
       settle(hl().info.clearinghouseState({ user: a })), settle(hl().spotState(a)), settle(hl().vaultEquities(a)),
-      settle(hl().info.frontendOpenOrders({ user: a })), settle(hl().info.allMids()),
+      settle(hl().info.frontendOpenOrders({ user: a })), settle(hl().info.allMids()), settle(hl().subAccounts(a)),
       settle(Promise.all(PF_LOANS.map(function (c) { return settle(HAave.summary(c, a)); }))),
       settle(Promise.all(PF_COW.map(function (c) { return settle(HCow.orders(c, a)); }))),
       settle(Promise.all(CHAINS.map(function (c) {
@@ -30,18 +30,24 @@
     if (!r[1].ok) d.errs.push('Hyperliquid spot');
     d.vaults = (r[2].ok ? r[2].v : []).map(function (v) { return { addr: v.vaultAddress, usd: +v.equity, lock: v.lockedUntilTimestamp }; }).filter(function (v) { return v.usd > 0.005; });
     d.hlOrders = r[3].ok ? r[3].v : [];
+    // sub-accounts: perps equity plus spot balances at the same prices as above
+    d.subs = (r[5].ok ? r[5].v || [] : []).map(function (x) {
+      var sp = (x.spotState && x.spotState.balances || []).reduce(function (s, b) { return s + +b.total * (b.coin === 'USDC' ? 1 : spTokPx(b.coin)); }, 0);
+      return { name: x.name, addr: x.subAccountUser, usd: +(x.clearinghouseState && x.clearinghouseState.marginSummary.accountValue || 0) + sp };
+    });
+    if (!r[5].ok) d.errs.push('Hyperliquid sub-accounts');
     // loans
-    d.loans = []; if (r[5].ok) r[5].v.forEach(function (x, i) { if (x.ok && (x.v.collateralUsd > 0.01 || x.v.debtUsd > 0.01)) d.loans.push(x.v); else if (!x.ok) d.errs.push(CNAME[PF_LOANS[i]] + ' lending'); });
+    d.loans = []; if (r[6].ok) r[6].v.forEach(function (x, i) { if (x.ok && (x.v.collateralUsd > 0.01 || x.v.debtUsd > 0.01)) d.loans.push(x.v); else if (!x.ok) d.errs.push(CNAME[PF_LOANS[i]] + ' lending'); });
     // CoW
-    d.cow = []; if (r[6].ok) r[6].v.forEach(function (x, i) { if (x.ok) (x.v || []).filter(function (o) { return o.status === 'open'; }).forEach(function (o) { o.chainId = PF_COW[i]; d.cow.push(o); }); });
+    d.cow = []; if (r[7].ok) r[7].v.forEach(function (x, i) { if (x.ok) (x.v || []).filter(function (o) { return o.status === 'open'; }).forEach(function (o) { o.chainId = PF_COW[i]; d.cow.push(o); }); });
     // wallets
-    d.wallet = []; if (r[7].ok) r[7].v.forEach(function (pair, i) {
+    d.wallet = []; if (r[8].ok) r[8].v.forEach(function (pair, i) {
       var c = CHAINS[i], nat = c.id === 999 ? 'HYPE' : 'ETH';
       if (pair[0].ok) { var n = fromUnits(BigInt(pair[0].v), 18); if (n > 1e-7) d.wallet.push({ chain: c.n, sym: nat, amt: n, usd: n * px(nat) }); } else d.errs.push(c.n + ' wallet');
       if (pair[1].ok) { var u = fromUnits(pair[1].v, 6); if (u > 0.001) d.wallet.push({ chain: c.n, sym: 'USDC', amt: u, usd: u }); }
     });
     var sum = function (l, k) { return l.reduce(function (s, x) { return s + (x[k] || 0); }, 0); };
-    d.tHl = d.perps + sum(d.spot, 'usd') + sum(d.vaults, 'usd');
+    d.tHl = d.perps + sum(d.spot, 'usd') + sum(d.vaults, 'usd') + sum(d.subs, 'usd');
     d.tLoans = d.loans.reduce(function (s, x) { return s + x.collateralUsd - x.debtUsd; }, 0);
     d.tWallet = sum(d.wallet, 'usd');
     d.total = d.tHl + d.tLoans + d.tWallet;
@@ -60,7 +66,7 @@
     $('#pfTotK').textContent = d ? usd(d.total) : '—'; $('#pfHlK').textContent = d ? usd(d.tHl) : '—'; $('#pfLnK').textContent = d ? usd(d.tLoans) : '—'; $('#pfWlK').textContent = d ? usd(d.tWallet) : '—';
     $('#pfAt').textContent = PF.busy ? 'Reading…' : d ? 'Read at ' + new Date(d.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (d.errs.length ? ' · couldn\'t reach ' + d.errs.join(', ') : '') : '';
     // allocation bar
-    var parts = d ? [['Perps', d.perps, '#F2A65A'], ['Spot', d.spot.reduce(function (s, x) { return s + x.usd; }, 0), '#F6BD7E'], ['Vaults', d.vaults.reduce(function (s, x) { return s + x.usd; }, 0), '#B4566A'], ['Lending, net', Math.max(0, d.tLoans), '#7B6A92'], ['Wallets', d.tWallet, '#A391B5']].filter(function (x) { return x[1] > 0.01; }) : [];
+    var parts = d ? [['Perps', d.perps, '#F2A65A'], ['Spot', d.spot.reduce(function (s, x) { return s + x.usd; }, 0), '#F6BD7E'], ['Vaults', d.vaults.reduce(function (s, x) { return s + x.usd; }, 0), '#B4566A'], ['Sub-accounts', d.subs.reduce(function (s, x) { return s + x.usd; }, 0), '#D98C6A'], ['Lending, net', Math.max(0, d.tLoans), '#7B6A92'], ['Wallets', d.tWallet, '#A391B5']].filter(function (x) { return x[1] > 0.01; }) : [];
     var tot = parts.reduce(function (s, x) { return s + x[1]; }, 0);
     $('#pfBar').innerHTML = tot ? parts.map(function (x) { return '<i style="flex:' + x[1] / tot + ';background:' + x[2] + '" title="' + x[0] + ': ' + usd(x[1]) + '"></i>'; }).join('') : '<i style="flex:1;background:var(--well)"></i>';
     $('#pfLeg').innerHTML = parts.map(function (x) { return '<span><i style="background:' + x[2] + '"></i>' + x[0] + ' <b class="num">' + (x[1] / tot * 100).toFixed(0) + '%</b></span>'; }).join('');
@@ -75,7 +81,7 @@
       return '<tr><td>' + l.proto + '<small class="q" style="display:block">' + CNAME[l.chainId] + '</small></td><td>' + usd(l.collateralUsd) + '</td><td>' + (l.debtUsd > 0.005 ? usd(l.debtUsd) : '—') + '</td><td class="' + hfCls(l.health) + '">' + hfText(l.health) + '</td></tr>';
     }).join('') + '</tbody></table>';
     // Hyperliquid balances
-    var hb = d ? [{ k: 'Perps account', s: 'USDC margin and PnL', usd: d.perps }].concat(d.spot.map(function (x) { return { k: x.coin, s: 'Spot · ' + fmt(x.amt, x.amt < 1 ? 6 : 4) + (x.px ? '' : ' · no reliable price, not counted'), usd: x.usd, ic: x.coin, keep: !x.px }; }), d.vaults.map(function (v) { return { k: v.addr.toLowerCase() === HLP_ADDR ? 'HLP vault' : 'Vault ' + short(v.addr), s: v.lock && v.lock > Date.now() ? 'locked until ' + new Date(v.lock).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'unlocked', usd: v.usd }; })).filter(function (x) { return x.usd > 0.005 || x.keep; }) : [];
+    var hb = d ? [{ k: 'Perps account', s: 'USDC margin and PnL', usd: d.perps }].concat(d.spot.map(function (x) { return { k: x.coin, s: 'Spot · ' + fmt(x.amt, x.amt < 1 ? 6 : 4) + (x.px ? '' : ' · no reliable price, not counted'), usd: x.usd, ic: x.coin, keep: !x.px }; }), d.vaults.map(function (v) { return { k: v.addr.toLowerCase() === HLP_ADDR ? 'HLP vault' : 'Vault ' + short(v.addr), s: v.lock && v.lock > Date.now() ? 'locked until ' + new Date(v.lock).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'unlocked', usd: v.usd }; }), d.subs.map(function (x) { return { k: x.name, s: 'Sub-account · ' + short(x.addr), usd: x.usd }; })).filter(function (x) { return x.usd > 0.005 || x.keep; }) : [];
     $('#pfHl').innerHTML = wait ? pfEmpty(wait) : !hb.length ? pfEmpty('Nothing on Hyperliquid yet.') : '<table class="t"><tbody>' + hb.map(function (x) { return '<tr><td><span class="nm">' + (x.ic ? aIc(x.ic, 'sm') : '') + '<span>' + x.k + '<small class="q">' + x.s + '</small></span></span></td><td>' + (x.keep ? '—' : usd(x.usd)) + '</td></tr>'; }).join('') + '</tbody></table>';
     // wallets
     $('#pfWal').innerHTML = wait ? pfEmpty(wait) : !d.wallet.length ? pfEmpty('No ETH, HYPE or USDC in this wallet on the five chains we check.') : '<table class="t"><tbody>' + d.wallet.map(function (x) { return '<tr><td><span class="nm">' + aIc(x.sym, 'sm') + '<span>' + x.sym + '<small class="q">' + x.chain + '</small></span></span></td><td>' + fmt(x.amt, x.amt < 1 ? 6 : 4) + '</td><td>' + usd(x.usd) + '</td></tr>'; }).join('') + '</tbody></table>';
