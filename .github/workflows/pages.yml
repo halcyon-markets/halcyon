@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Unit tests
+        run: node --test tests/unit.mjs
       - name: Install Playwright
         working-directory: tests
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium

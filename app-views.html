@@ -109,7 +109,7 @@
 
   <div class="blk g g2">
     <div class="pn">
-      <div class="hd"><h3>Fees</h3><small>Hyperliquid base tier</small></div>
+      <div class="hd"><h2>Fees</h2><small>Hyperliquid base tier</small></div>
       <table class="t feetbl"><thead><tr><th>Order</th><th>Fee</th><th>Halcyon</th></tr></thead><tbody>
         <tr><td>Taker (market, crossing limit)</td><td>0.045%</td><td>0%</td></tr>
         <tr><td>Maker (resting limit)</td><td>0.015%</td><td>0%</td></tr>
@@ -117,7 +117,7 @@
       <p class="q" style="font-size:13px;margin-top:12px">Fees are charged by Hyperliquid and fall with 14-day volume. Halcyon adds nothing on top.</p>
     </div>
     <div class="pn">
-      <div class="hd"><h3>Funding</h3><small id="fundCoin">Paid hourly</small></div>
+      <div class="hd"><h2>Funding</h2><small id="fundCoin">Paid hourly</small></div>
       <p style="color:var(--body);font-size:15px;line-height:1.65">Funding keeps the perp price close to spot. When the rate is positive, longs pay shorts; when negative, shorts pay longs. It is exchanged every hour between traders. Halcyon takes no part of it.</p>
       <div class="ch" id="fundChart" style="height:140px;margin-top:14px"></div>
     </div>
@@ -191,7 +191,7 @@
   <div class="swwrap">
     <div class="pn swcard">
       <div class="tabs2 sm swchains" id="swChains"></div>
-      <div class="hd"><h3>Swap</h3><div class="dd"><button class="sbtn" id="slipBtn">⚙ Slippage <span id="slipTx">0.50%</span></button>
+      <div class="hd"><h2>Swap</h2><div class="dd"><button class="sbtn" id="slipBtn">⚙ Slippage <span id="slipTx">0.50%</span></button>
         <div class="pop" id="slipPop"><p style="font-size:14px;font-weight:600;margin-bottom:10px">Max slippage</p><div class="chips" id="slipChips"><button class="chip2" data-s="0.1">0.1%</button><button class="chip2 on" data-s="0.5">0.5%</button><button class="chip2" data-s="1">1.0%</button><button class="chip2" data-s="3">3.0%</button></div><p style="font-size:12px;color:var(--mist);margin-top:10px">The swap reverts if the price moves against you by more than this.</p></div></div></div>
       <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="balIn" class="num">—</span> <span class="lnk" id="maxIn">Max</span></span></span><span class="rw"><input id="swIn" inputmode="decimal" value="100"><button class="tk" id="tokIn"></button></span><span class="lb" style="margin-top:4px"><span id="usdIn">—</span></span></label>
       <div class="swflip"><button id="swFlip" aria-label="Flip">⇅</button></div>
@@ -208,11 +208,11 @@
     </div>
     <div class="g">
       <div class="pn">
-        <div class="hd"><div><h3 id="swPairTx">—</h3><small id="swPairPx">—</small></div><div class="tabs2 sm" id="swRange"><button data-r="1h">1H</button><button class="on" data-r="1d">1D</button><button data-r="1w">1W</button><button data-r="1m">1M</button></div></div>
+        <div class="hd"><div><h2 id="swPairTx">—</h2><small id="swPairPx">—</small></div><div class="tabs2 sm" id="swRange"><button data-r="1h">1H</button><button class="on" data-r="1d">1D</button><button data-r="1w">1W</button><button data-r="1m">1M</button></div></div>
         <div class="ch" id="swChart" style="height:230px"><div class="tip" id="swTip"></div></div>
       </div>
       <div class="pn">
-        <div class="hd"><h3>Routes</h3><small>Live quotes via LI.FI</small></div>
+        <div class="hd"><h2>Routes</h2><small>Live quotes via LI.FI</small></div>
         <div class="ch route2" id="routeViz"></div>
         <table class="t vcmp" id="venueTbl" style="margin-top:10px"></table>
       </div>
@@ -242,7 +242,7 @@
   <div class="swwrap">
     <div class="pn swcard">
       <div class="tabs2 sm swchains" id="otChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="1">Ethereum</button></div>
-      <div class="hd"><h3>New order</h3></div>
+      <div class="hd"><h2>New order</h2></div>
       <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="otBal" class="num">—</span> <span class="lnk" id="otMax">Max</span></span></span><span class="rw"><input id="otAmt" inputmode="decimal" placeholder="0"><button class="tk" id="otTokIn"></button></span><span class="lb" style="margin-top:4px"><span id="otUsd">&nbsp;</span></span></label>
       <label class="inp" style="margin-top:10px"><span class="lb"><span>At a price of</span><span class="lnk" id="otMkt">Use market</span></span><span class="rw"><input id="otPx" inputmode="decimal" placeholder="0"><span class="sx" id="otPxU">—</span></span><span class="lb" style="margin-top:4px"><span id="otDiff">&nbsp;</span></span></label>
       <label class="inp" style="margin-top:10px"><span class="lb"><span>You receive at least</span></span><span class="rw"><input id="otOut" readonly><button class="tk" id="otTokOut"></button></span></label>
@@ -255,7 +255,7 @@
       <p class="hint">The first order for a token asks for an approval, on-chain. Placing the order itself is a signature: no gas.</p>
     </div>
     <div class="g">
-      <div class="pn"><div class="hd"><h3>How it fills</h3><small>CoW Protocol</small></div>
+      <div class="pn"><div class="hd"><h2>How it fills</h2><small>CoW Protocol</small></div>
         <ol class="otsteps"><li><b>You sign.</b> The order goes to CoW's order book. Nothing leaves your wallet.</li><li><b>Solvers compete.</b> Every few seconds they look for a way to fill it: other traders' orders, DEX liquidity, their own inventory.</li><li><b>It settles only at your price or better.</b> Gas comes out of the trade, so an order only fills once your price still holds after paying for it.</li><li><b>Or it expires.</b> Or you cancel it here, for free. Either way the tokens never moved.</li></ol>
       </div>
     </div>
@@ -287,7 +287,7 @@
       <p class="hint" id="bwNote"></p>
     </div>
     <div class="g">
-      <div class="pn"><div class="hd"><h3>Your position</h3><small id="bwPosChain">Aave v3 · Arbitrum</small></div>
+      <div class="pn"><div class="hd"><h2>Your position</h2><small id="bwPosChain">Aave v3 · Arbitrum</small></div>
         <div class="hfbig"><b id="bwHfBig">—</b><span>health factor</span></div>
         <div class="meter"><i id="bwMeter" style="width:0%"></i></div>
         <div class="kv2" style="margin-top:12px"><div class="r"><span>Collateral</span><b class="num" id="bwColl">—</b></div><div class="r"><span>Debt</span><b class="num" id="bwDebt">—</b></div><div class="r"><span>You can still borrow</span><b class="num" id="bwAvail">—</b></div></div>
@@ -308,7 +308,7 @@
 
   <div class="g g2 earn2">
     <div class="pn">
-      <div class="hd"><div><h3>HLP vault</h3><small>Hyperliquid · from your perps balance</small></div></div>
+      <div class="hd"><div><h2>HLP vault</h2><small>Hyperliquid · from your perps balance</small></div></div>
       <div class="ch" id="hlpChart" style="height:150px"><div class="tip" id="hlpTip"></div></div>
       <div class="kv2">
         <div class="r"><span>APR, recent</span><b class="num" id="hlApr">—</b></div>
@@ -321,7 +321,7 @@
       <p class="hint">Deposits are locked for 4 days. USDC has to be in your Hyperliquid perps account first.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h3>Lend USDC</h3><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
+      <div class="hd"><div><h2>Lend USDC</h2><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
       <div class="kv2">
         <div class="r"><span>Supply APY</span><b class="num" id="eaApy">—</b></div>
         <div class="r"><span>Pool size · borrowed</span><b class="num" id="eaSize">—</b></div>
@@ -343,22 +343,22 @@
     <div class="kpis"><div class="kpi"><span>Net worth</span><b id="pfTotK">—</b><small class="q">everything below, minus debt</small></div><div class="kpi"><span>Hyperliquid</span><b id="pfHlK">—</b><small class="q">perps, spot, vaults</small></div><div class="kpi"><span>Lending, net</span><b id="pfLnK">—</b><small class="q">collateral minus debt</small></div><div class="kpi"><span>Wallets</span><b id="pfWlK">—</b><small class="q">ETH, HYPE, USDC</small></div></div></div>
 
   <div class="pn pfalloc">
-    <div class="hd"><div><h3>Where it sits</h3><small id="pfAt"></small></div><button class="sbtn" id="pfRefresh">Refresh</button></div>
+    <div class="hd"><div><h2>Where it sits</h2><small id="pfAt"></small></div><button class="sbtn" id="pfRefresh">Refresh</button></div>
     <div class="pfbar" id="pfBar"></div>
     <div class="pfleg" id="pfLeg"></div>
   </div>
 
   <div class="g g2 pfg">
-    <div class="pn"><div class="hd"><div><h3>Perps positions</h3><small>Hyperliquid</small></div><a class="sbtn" href="#/app/perps">Trade</a></div><div class="tw" id="pfPos"></div></div>
-    <div class="pn"><div class="hd"><div><h3>Loans</h3><small>Aave v3 and HyperLend</small></div><a class="sbtn" href="#/app/borrow">Manage</a></div><div class="tw" id="pfLoans"></div></div>
-    <div class="pn"><div class="hd"><div><h3>On Hyperliquid</h3><small>Perps account, spot tokens, vaults</small></div><a class="sbtn" href="#/app/spot">Spot</a></div><div class="tw" id="pfHl"></div></div>
-    <div class="pn"><div class="hd"><div><h3>In your wallet</h3><small>Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><a class="sbtn" href="#/app/swap">Swap</a></div><div class="tw" id="pfWal"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Perps positions</h2><small>Hyperliquid</small></div><a class="sbtn" href="#/app/perps">Trade</a></div><div class="tw" id="pfPos"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Loans</h2><small>Aave v3 and HyperLend</small></div><a class="sbtn" href="#/app/borrow">Manage</a></div><div class="tw" id="pfLoans"></div></div>
+    <div class="pn"><div class="hd"><div><h2>On Hyperliquid</h2><small>Perps account, spot tokens, vaults</small></div><a class="sbtn" href="#/app/spot">Spot</a></div><div class="tw" id="pfHl"></div></div>
+    <div class="pn"><div class="hd"><div><h2>In your wallet</h2><small>Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><a class="sbtn" href="#/app/swap">Swap</a></div><div class="tw" id="pfWal"></div></div>
   </div>
 
   <div class="g g2 pfg">
-    <div class="pn"><div class="hd"><div><h3>Open orders</h3><small>Perps, spot and OTC</small></div></div><div class="tw" id="pfOrd"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Open orders</h2><small>Perps, spot and OTC</small></div></div><div class="tw" id="pfOrd"></div></div>
     <div class="pn">
-      <div class="hd"><div><h3>Alerts</h3><small id="alLast">Checked every minute while Halcyon is open</small></div><button class="sw" id="alOn" aria-label="Risk alerts" aria-pressed="false"></button></div>
+      <div class="hd"><div><h2>Alerts</h2><small id="alLast">Checked every minute while Halcyon is open</small></div><button class="sw" id="alOn" aria-label="Risk alerts" aria-pressed="false"></button></div>
       <div class="g g2" style="margin-top:6px">
         <label class="inp s"><span class="lb">Health factor below</span><span class="rw"><input id="alHf" inputmode="decimal" value="1.3"></span></label>
         <label class="inp s"><span class="lb">Perps within</span><span class="rw"><input id="alLiq" inputmode="decimal" value="10"><span class="sx">% of liquidation</span></span></label>
@@ -384,14 +384,14 @@
 
   <div class="g g2 earn2">
     <div class="pn">
-      <div class="hd"><div><h3>Use a code</h3><small>4% off your fees</small></div></div>
+      <div class="hd"><div><h2>Use a code</h2><small>4% off your fees</small></div></div>
       <p class="rwst" id="rwBy">Connect a wallet to see whether your account already has a code.</p>
       <div id="rwUseBox"><label class="inp s"><span class="lb"><span>Referral code</span></span><span class="rw"><input id="rwCode" autocomplete="off" spellcheck="false"></span></label>
       <button class="btn" id="rwUse" style="margin-top:12px">Use this code</button></div>
       <p class="hint">Hyperliquid decides whether a code can still be added to your account. If it can't, it says why.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h3>Your code</h3><small>10% of your referrals' fees</small></div></div>
+      <div class="hd"><div><h2>Your code</h2><small>10% of your referrals' fees</small></div></div>
       <div id="rwMine"><p class="rwst">Connect a wallet to see your code.</p></div>
       <div class="kv2" style="margin-top:10px"><div class="r"><span>Unclaimed rewards</span><b class="num" id="rwUn">—</b></div></div>
       <button class="btn dark" id="rwClaim" style="margin-top:12px" disabled>Claim rewards</button>
@@ -407,5 +407,5 @@
 </section>
 </div>
 
-<div class="modal-bg" id="mdl"><div class="modal"><div class="hd"><h3 id="mdlT">—</h3><button class="x2" id="mdlX" aria-label="Close">✕</button></div><div id="mdlB"></div></div></div>
+<div class="modal-bg" id="mdl"><div class="modal"><div class="hd"><h2 id="mdlT">—</h2><button class="x2" id="mdlX" aria-label="Close">✕</button></div><div id="mdlB"></div></div></div>
 <div class="toast" id="toast"><i></i><span id="toastT">—</span></div>

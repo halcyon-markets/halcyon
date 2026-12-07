@@ -490,7 +490,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:150;pointer-events:none
 .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
 .pn{border-radius:16px;background:var(--deep);box-shadow:var(--edge);padding:22px;min-width:0;position:relative}
 .pn.flat{background:var(--card)}
-.pn h3{font-size:18px;font-weight:600}
+.pn h3,.pn .hd h2{font-family:inherit;line-height:1.3;letter-spacing:0;color:inherit;font-size:18px;font-weight:600}
 .pn .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .pn .hd small{font-size:13px;color:var(--mist)}
 .blk{margin-top:56px}
@@ -776,7 +776,7 @@ button.tk:hover{background:#3A3444}
 .wmenu b{font-size:13px;word-break:break-all;color:var(--pearl)}
 .wmenu .sbtn{width:100%;justify-content:center;text-align:center}
 .acct-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}
-.acct.off .kv2,.acct.off .meter{opacity:.45}
+.acct.off .kv2 b,.acct.off .meter{opacity:.45}
 .icw{position:relative;background:#2F2A38;overflow:hidden}
 .icw::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:#D0C9CF}
 .icw img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#2F2A38}
@@ -1329,7 +1329,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 
   <div class="blk g g2">
     <div class="pn">
-      <div class="hd"><h3>Fees</h3><small>Hyperliquid base tier</small></div>
+      <div class="hd"><h2>Fees</h2><small>Hyperliquid base tier</small></div>
       <table class="t feetbl"><thead><tr><th>Order</th><th>Fee</th><th>Halcyon</th></tr></thead><tbody>
         <tr><td>Taker (market, crossing limit)</td><td>0.045%</td><td>0%</td></tr>
         <tr><td>Maker (resting limit)</td><td>0.015%</td><td>0%</td></tr>
@@ -1337,7 +1337,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <p class="q" style="font-size:13px;margin-top:12px">Fees are charged by Hyperliquid and fall with 14-day volume. Halcyon adds nothing on top.</p>
     </div>
     <div class="pn">
-      <div class="hd"><h3>Funding</h3><small id="fundCoin">Paid hourly</small></div>
+      <div class="hd"><h2>Funding</h2><small id="fundCoin">Paid hourly</small></div>
       <p style="color:var(--body);font-size:15px;line-height:1.65">Funding keeps the perp price close to spot. When the rate is positive, longs pay shorts; when negative, shorts pay longs. It is exchanged every hour between traders. Halcyon takes no part of it.</p>
       <div class="ch" id="fundChart" style="height:140px;margin-top:14px"></div>
     </div>
@@ -1411,7 +1411,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   <div class="swwrap">
     <div class="pn swcard">
       <div class="tabs2 sm swchains" id="swChains"></div>
-      <div class="hd"><h3>Swap</h3><div class="dd"><button class="sbtn" id="slipBtn">⚙ Slippage <span id="slipTx">0.50%</span></button>
+      <div class="hd"><h2>Swap</h2><div class="dd"><button class="sbtn" id="slipBtn">⚙ Slippage <span id="slipTx">0.50%</span></button>
         <div class="pop" id="slipPop"><p style="font-size:14px;font-weight:600;margin-bottom:10px">Max slippage</p><div class="chips" id="slipChips"><button class="chip2" data-s="0.1">0.1%</button><button class="chip2 on" data-s="0.5">0.5%</button><button class="chip2" data-s="1">1.0%</button><button class="chip2" data-s="3">3.0%</button></div><p style="font-size:12px;color:var(--mist);margin-top:10px">The swap reverts if the price moves against you by more than this.</p></div></div></div>
       <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="balIn" class="num">—</span> <span class="lnk" id="maxIn">Max</span></span></span><span class="rw"><input id="swIn" inputmode="decimal" value="100"><button class="tk" id="tokIn"></button></span><span class="lb" style="margin-top:4px"><span id="usdIn">—</span></span></label>
       <div class="swflip"><button id="swFlip" aria-label="Flip">⇅</button></div>
@@ -1428,11 +1428,11 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     </div>
     <div class="g">
       <div class="pn">
-        <div class="hd"><div><h3 id="swPairTx">—</h3><small id="swPairPx">—</small></div><div class="tabs2 sm" id="swRange"><button data-r="1h">1H</button><button class="on" data-r="1d">1D</button><button data-r="1w">1W</button><button data-r="1m">1M</button></div></div>
+        <div class="hd"><div><h2 id="swPairTx">—</h2><small id="swPairPx">—</small></div><div class="tabs2 sm" id="swRange"><button data-r="1h">1H</button><button class="on" data-r="1d">1D</button><button data-r="1w">1W</button><button data-r="1m">1M</button></div></div>
         <div class="ch" id="swChart" style="height:230px"><div class="tip" id="swTip"></div></div>
       </div>
       <div class="pn">
-        <div class="hd"><h3>Routes</h3><small>Live quotes via LI.FI</small></div>
+        <div class="hd"><h2>Routes</h2><small>Live quotes via LI.FI</small></div>
         <div class="ch route2" id="routeViz"></div>
         <table class="t vcmp" id="venueTbl" style="margin-top:10px"></table>
       </div>
@@ -1462,7 +1462,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   <div class="swwrap">
     <div class="pn swcard">
       <div class="tabs2 sm swchains" id="otChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="1">Ethereum</button></div>
-      <div class="hd"><h3>New order</h3></div>
+      <div class="hd"><h2>New order</h2></div>
       <label class="inp"><span class="lb"><span>You sell</span><span>Balance <span id="otBal" class="num">—</span> <span class="lnk" id="otMax">Max</span></span></span><span class="rw"><input id="otAmt" inputmode="decimal" placeholder="0"><button class="tk" id="otTokIn"></button></span><span class="lb" style="margin-top:4px"><span id="otUsd">&nbsp;</span></span></label>
       <label class="inp" style="margin-top:10px"><span class="lb"><span>At a price of</span><span class="lnk" id="otMkt">Use market</span></span><span class="rw"><input id="otPx" inputmode="decimal" placeholder="0"><span class="sx" id="otPxU">—</span></span><span class="lb" style="margin-top:4px"><span id="otDiff">&nbsp;</span></span></label>
       <label class="inp" style="margin-top:10px"><span class="lb"><span>You receive at least</span></span><span class="rw"><input id="otOut" readonly><button class="tk" id="otTokOut"></button></span></label>
@@ -1475,7 +1475,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <p class="hint">The first order for a token asks for an approval, on-chain. Placing the order itself is a signature: no gas.</p>
     </div>
     <div class="g">
-      <div class="pn"><div class="hd"><h3>How it fills</h3><small>CoW Protocol</small></div>
+      <div class="pn"><div class="hd"><h2>How it fills</h2><small>CoW Protocol</small></div>
         <ol class="otsteps"><li><b>You sign.</b> The order goes to CoW's order book. Nothing leaves your wallet.</li><li><b>Solvers compete.</b> Every few seconds they look for a way to fill it: other traders' orders, DEX liquidity, their own inventory.</li><li><b>It settles only at your price or better.</b> Gas comes out of the trade, so an order only fills once your price still holds after paying for it.</li><li><b>Or it expires.</b> Or you cancel it here, for free. Either way the tokens never moved.</li></ol>
       </div>
     </div>
@@ -1507,7 +1507,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <p class="hint" id="bwNote"></p>
     </div>
     <div class="g">
-      <div class="pn"><div class="hd"><h3>Your position</h3><small id="bwPosChain">Aave v3 · Arbitrum</small></div>
+      <div class="pn"><div class="hd"><h2>Your position</h2><small id="bwPosChain">Aave v3 · Arbitrum</small></div>
         <div class="hfbig"><b id="bwHfBig">—</b><span>health factor</span></div>
         <div class="meter"><i id="bwMeter" style="width:0%"></i></div>
         <div class="kv2" style="margin-top:12px"><div class="r"><span>Collateral</span><b class="num" id="bwColl">—</b></div><div class="r"><span>Debt</span><b class="num" id="bwDebt">—</b></div><div class="r"><span>You can still borrow</span><b class="num" id="bwAvail">—</b></div></div>
@@ -1528,7 +1528,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 
   <div class="g g2 earn2">
     <div class="pn">
-      <div class="hd"><div><h3>HLP vault</h3><small>Hyperliquid · from your perps balance</small></div></div>
+      <div class="hd"><div><h2>HLP vault</h2><small>Hyperliquid · from your perps balance</small></div></div>
       <div class="ch" id="hlpChart" style="height:150px"><div class="tip" id="hlpTip"></div></div>
       <div class="kv2">
         <div class="r"><span>APR, recent</span><b class="num" id="hlApr">—</b></div>
@@ -1541,7 +1541,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
       <p class="hint">Deposits are locked for 4 days. USDC has to be in your Hyperliquid perps account first.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h3>Lend USDC</h3><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
+      <div class="hd"><div><h2>Lend USDC</h2><small id="eaProto">Aave v3 · lend to borrowers</small></div><div class="tabs2 sm" id="eaChains"><button class="on" data-c="42161">Arbitrum</button><button data-c="8453">Base</button><button data-c="999">HyperEVM</button></div></div>
       <div class="kv2">
         <div class="r"><span>Supply APY</span><b class="num" id="eaApy">—</b></div>
         <div class="r"><span>Pool size · borrowed</span><b class="num" id="eaSize">—</b></div>
@@ -1563,22 +1563,22 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     <div class="kpis"><div class="kpi"><span>Net worth</span><b id="pfTotK">—</b><small class="q">everything below, minus debt</small></div><div class="kpi"><span>Hyperliquid</span><b id="pfHlK">—</b><small class="q">perps, spot, vaults</small></div><div class="kpi"><span>Lending, net</span><b id="pfLnK">—</b><small class="q">collateral minus debt</small></div><div class="kpi"><span>Wallets</span><b id="pfWlK">—</b><small class="q">ETH, HYPE, USDC</small></div></div></div>
 
   <div class="pn pfalloc">
-    <div class="hd"><div><h3>Where it sits</h3><small id="pfAt"></small></div><button class="sbtn" id="pfRefresh">Refresh</button></div>
+    <div class="hd"><div><h2>Where it sits</h2><small id="pfAt"></small></div><button class="sbtn" id="pfRefresh">Refresh</button></div>
     <div class="pfbar" id="pfBar"></div>
     <div class="pfleg" id="pfLeg"></div>
   </div>
 
   <div class="g g2 pfg">
-    <div class="pn"><div class="hd"><div><h3>Perps positions</h3><small>Hyperliquid</small></div><a class="sbtn" href="#/app/perps">Trade</a></div><div class="tw" id="pfPos"></div></div>
-    <div class="pn"><div class="hd"><div><h3>Loans</h3><small>Aave v3 and HyperLend</small></div><a class="sbtn" href="#/app/borrow">Manage</a></div><div class="tw" id="pfLoans"></div></div>
-    <div class="pn"><div class="hd"><div><h3>On Hyperliquid</h3><small>Perps account, spot tokens, vaults</small></div><a class="sbtn" href="#/app/spot">Spot</a></div><div class="tw" id="pfHl"></div></div>
-    <div class="pn"><div class="hd"><div><h3>In your wallet</h3><small>Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><a class="sbtn" href="#/app/swap">Swap</a></div><div class="tw" id="pfWal"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Perps positions</h2><small>Hyperliquid</small></div><a class="sbtn" href="#/app/perps">Trade</a></div><div class="tw" id="pfPos"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Loans</h2><small>Aave v3 and HyperLend</small></div><a class="sbtn" href="#/app/borrow">Manage</a></div><div class="tw" id="pfLoans"></div></div>
+    <div class="pn"><div class="hd"><div><h2>On Hyperliquid</h2><small>Perps account, spot tokens, vaults</small></div><a class="sbtn" href="#/app/spot">Spot</a></div><div class="tw" id="pfHl"></div></div>
+    <div class="pn"><div class="hd"><div><h2>In your wallet</h2><small>Arbitrum, Base, Ethereum, Optimism, HyperEVM</small></div><a class="sbtn" href="#/app/swap">Swap</a></div><div class="tw" id="pfWal"></div></div>
   </div>
 
   <div class="g g2 pfg">
-    <div class="pn"><div class="hd"><div><h3>Open orders</h3><small>Perps, spot and OTC</small></div></div><div class="tw" id="pfOrd"></div></div>
+    <div class="pn"><div class="hd"><div><h2>Open orders</h2><small>Perps, spot and OTC</small></div></div><div class="tw" id="pfOrd"></div></div>
     <div class="pn">
-      <div class="hd"><div><h3>Alerts</h3><small id="alLast">Checked every minute while Halcyon is open</small></div><button class="sw" id="alOn" aria-label="Risk alerts" aria-pressed="false"></button></div>
+      <div class="hd"><div><h2>Alerts</h2><small id="alLast">Checked every minute while Halcyon is open</small></div><button class="sw" id="alOn" aria-label="Risk alerts" aria-pressed="false"></button></div>
       <div class="g g2" style="margin-top:6px">
         <label class="inp s"><span class="lb">Health factor below</span><span class="rw"><input id="alHf" inputmode="decimal" value="1.3"></span></label>
         <label class="inp s"><span class="lb">Perps within</span><span class="rw"><input id="alLiq" inputmode="decimal" value="10"><span class="sx">% of liquidation</span></span></label>
@@ -1604,14 +1604,14 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 
   <div class="g g2 earn2">
     <div class="pn">
-      <div class="hd"><div><h3>Use a code</h3><small>4% off your fees</small></div></div>
+      <div class="hd"><div><h2>Use a code</h2><small>4% off your fees</small></div></div>
       <p class="rwst" id="rwBy">Connect a wallet to see whether your account already has a code.</p>
       <div id="rwUseBox"><label class="inp s"><span class="lb"><span>Referral code</span></span><span class="rw"><input id="rwCode" autocomplete="off" spellcheck="false"></span></label>
       <button class="btn" id="rwUse" style="margin-top:12px">Use this code</button></div>
       <p class="hint">Hyperliquid decides whether a code can still be added to your account. If it can't, it says why.</p>
     </div>
     <div class="pn">
-      <div class="hd"><div><h3>Your code</h3><small>10% of your referrals' fees</small></div></div>
+      <div class="hd"><div><h2>Your code</h2><small>10% of your referrals' fees</small></div></div>
       <div id="rwMine"><p class="rwst">Connect a wallet to see your code.</p></div>
       <div class="kv2" style="margin-top:10px"><div class="r"><span>Unclaimed rewards</span><b class="num" id="rwUn">—</b></div></div>
       <button class="btn dark" id="rwClaim" style="margin-top:12px" disabled>Claim rewards</button>
@@ -1627,7 +1627,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 </section>
 </div>
 
-<div class="modal-bg" id="mdl"><div class="modal"><div class="hd"><h3 id="mdlT">—</h3><button class="x2" id="mdlX" aria-label="Close">✕</button></div><div id="mdlB"></div></div></div>
+<div class="modal-bg" id="mdl"><div class="modal"><div class="hd"><h2 id="mdlT">—</h2><button class="x2" id="mdlX" aria-label="Close">✕</button></div><div id="mdlB"></div></div></div>
 <div class="toast" id="toast"><i></i><span id="toastT">—</span></div>
 
 <div id="site-foot"><footer class="foot">
@@ -1646,10 +1646,10 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
 <script>
 /* Halcyon price feed: snapshot baked in at build time, refreshed live from CoinGecko on load. */
 (function () {
-  var S = {"BTC": {"p": 48059, "ch": 9.612, "v": 48218676428}, "ETH": {"p": 1489.35, "ch": 7.345, "v": 15645419797}, "USDC": {"p": 1, "ch": 0.006, "v": 15849988557}, "SOL": {"p": 61.83, "ch": 5.495, "v": 4152597340}, "HYPE": {"p": 62.35, "ch": 5.183, "v": 1027290514}, "ARB": {"p": 0.109494, "ch": 10.182, "v": 117120555}, "KITE": {"p": 0.093928, "ch": -1.634, "v": 11137561}, "PURR": {"p": 0.060787, "ch": -1.899, "v": 1160393}, "DRIFT": {"p": 0.00740794, "ch": 9.042, "v": 1953233}};           // { BTC: { p, ch, v, hi, lo }, ... }
+  var S = {"BTC": {"p": 48241, "ch": 10.328, "v": 49063097849}, "ETH": {"p": 1494.32, "ch": 7.708, "v": 16595210164}, "USDC": {"p": 1, "ch": 0.027, "v": 15991722394}, "SOL": {"p": 62.04, "ch": 6.084, "v": 4194326477}, "HYPE": {"p": 62.7, "ch": 6.281, "v": 1049862620}, "ARB": {"p": 0.109957, "ch": 10.409, "v": 127477320}, "KITE": {"p": 0.093253, "ch": -1.334, "v": 10833946}, "PURR": {"p": 0.061134, "ch": -1.375, "v": 1116030}, "DRIFT": {"p": 0.00740756, "ch": 8.747, "v": 1945761}};           // { BTC: { p, ch, v, hi, lo }, ... }
   var IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', HYPE: 'hyperliquid', ARB: 'arbitrum', KITE: 'kite-2', PURR: 'purr-2', DRIFT: 'drift-protocol', USDC: 'usd-coin' };
   window.HPRICE = S;
-  window.HPRICE_AT = 1796624571252;
+  window.HPRICE_AT = 1796625748321;
   window.HPRICE_LIVE = false;
   window.HLIVE = new Promise(function (res) {
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
@@ -2077,6 +2077,19 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   var num = function (v) { var n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
   var seedRng = function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
   var addr = function (r) { var h = '0123456789abcdef', a = '0x'; for (var i = 0; i < 4; i++) a += h[Math.floor(r() * 16)]; a += '…'; for (i = 0; i < 4; i++) a += h[Math.floor(r() * 16)]; return a; };
+  // the same look-alike swap as wallet/src/clean.js, for data fetched here (LI.FI) and old saved history
+  var SAFE_CH = { '<': '\u2039', '>': '\u203a', '"': '\u201d', "'": '\u2019', '`': '\u02cb', '&': '\uff06' };
+  function clean(s) { return s == null ? '' : String(s).replace(/[<>"'`&]/g, function (c) { return SAFE_CH[c]; }); }
+  function safeUrl(u) { return typeof u === 'string' && /^https:\/\/[^\s"'<>`\\]+$/.test(u) ? u : ''; }
+  // one CSV line; a text cell that a spreadsheet would run as a formula gets a leading apostrophe
+  function csvCell(v) {
+    if (v == null) return '';
+    if (typeof v !== 'number') { v = String(v); if (/^[=+@\t\r]/.test(v) || (/^-/.test(v) && isNaN(+v))) v = "'" + v; }
+    else v = String(v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function csvRow(r) { return r.map(csvCell).join(','); }
+  function isAddr(a) { return typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a); }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- tokens & wallet ---------- */
@@ -3038,7 +3051,9 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   async function loadTokens(chain) {
     if (S.tokens[chain.id]) return;
     var r = await fetch(LIFI + '/tokens?chains=' + chain.id); var j = await r.json();
-    var list = (j.tokens && j.tokens[chain.id]) || [];
+    // a token list is other people's data: keep well-formed entries only, with inert names and https logos
+    var list = ((j.tokens && j.tokens[chain.id]) || []).filter(function (t) { return t && isAddr(t.address) && t.decimals >= 0 && t.decimals <= 36 && t.symbol; });
+    list.forEach(function (t) { t.symbol = clean(t.symbol).slice(0, 24); t.name = clean(t.name).slice(0, 60); t.logoURI = safeUrl(t.logoURI); t.coinKey = clean(t.coinKey); });
     list.forEach(function (t) { t.rank = POPULAR.indexOf(t.symbol); if (t.rank < 0) t.rank = 999; if (t.verificationStatus !== 'verified') t.rank += 500; });
     // one entry per popular symbol: the verified one with a USD price
     list.sort(function (a, b) { return a.rank - b.rank || (+b.priceUSD > 0) - (+a.priceUSD > 0); });
@@ -3099,7 +3114,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function stepTools(q) {
     var st = (q.includedSteps || []).filter(function (s) { return s.type === 'swap' || s.type === 'cross'; });
-    return st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool];
+    return (st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool]).map(function (x) { return clean(x).slice(0, 40); });
   }
   function renderSwap() {
     var ti = S.tin, to = S.tout, q = S.q;
@@ -3146,7 +3161,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var best = BigInt(rs[0].toAmount);
     top.forEach(function (r, i) {
       var y = ys[i], d = 'M' + x0 + ' ' + H / 2 + ' C ' + (x0 + 80) + ' ' + H / 2 + ', ' + (W / 2 - 90) + ' ' + y + ', ' + W / 2 + ' ' + y + ' S ' + (x1 - 80) + ' ' + H / 2 + ', ' + x1 + ' ' + H / 2;
-      var nm = (r.steps[0].toolDetails || {}).name || 'Route';
+      var nm = clean((r.steps[0].toolDetails || {}).name || 'Route').slice(0, 40);
       out += '<path d="' + d + '" fill="none" stroke="' + (i ? 'rgba(220,213,217,.28)' : '#F2A65A') + '" stroke-width="' + (i ? 2 : 4) + '" stroke-linecap="round"/>' +
         '<path d="' + d + '" fill="none" stroke="#FFE2B8" stroke-width="1.6" stroke-dasharray="4 14" style="animation:dash ' + (1.2 + i * .5) + 's linear infinite" opacity="' + (i ? .45 : .9) + '"/>' +
         '<rect x="' + (W / 2 - 75) + '" y="' + (y - 13) + '" width="150" height="26" rx="13" fill="#23202B" stroke="' + (i ? 'rgba(220,213,217,.18)' : 'rgba(242,166,90,.6)') + '"/>' +
@@ -3156,8 +3171,8 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     var mk2 = function (t, x) { return '<span class="tk" style="position:absolute;top:50%;transform:translateY(-50%);' + x + '">' + tkIcon(t) + t.symbol + '</span>'; };
     box.insertAdjacentHTML('beforeend', mk2(S.tin, 'left:0') + mk2(S.tout, 'right:0'));
     $('#venueTbl').innerHTML = '<thead><tr><th>Route</th><th>You receive</th><th>Network cost</th><th>vs best</th></tr></thead><tbody>' + rs.map(function (r, i) {
-      var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {};
-      var path = r.steps.map(function (s) { return (s.toolDetails || {}).name || s.tool; }).join(' → ');
+      var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {}; td = { name: clean(td.name || '?').slice(0, 40), logoURI: safeUrl(td.logoURI) };
+      var path = r.steps.map(function (s) { return clean((s.toolDetails || {}).name || s.tool).slice(0, 40); }).join(' → ');
       return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt="" onerror="this.remove()"></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
     }).join('') + '</tbody>';
   }
@@ -3200,7 +3215,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     });
   }
   var HKEY = function () { return 'halcyon.swaps.' + ((window.HWallet && HWallet.address) || '').toLowerCase(); };
-  function mySwaps() { try { return JSON.parse(localStorage.getItem(HKEY()) || '[]'); } catch (e) { return []; } }
+  function mySwaps() { try { return JSON.parse(localStorage.getItem(HKEY()) || '[]').map(function (x) { ['c', 'a', 'b', 'r', 's'].forEach(function (k) { if (x[k] != null) x[k] = clean(x[k]); }); if (x.h && !/^0x[0-9a-fA-F]{64}$/.test(x.h)) x.h = ''; if (x.rh && !/^0x[0-9a-fA-F]{64}$/.test(x.rh)) x.rh = ''; return x; }); } catch (e) { return []; } }
   function renderRecent() {
     var list = mySwaps(), conn = !!(window.HWallet && HWallet.address);
     $('#swCount').textContent = conn ? list.length : '—';
@@ -3334,14 +3349,16 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
     if (B.act === 'repay') { var w = r.wallet > gas ? r.wallet - gas : 0n; return w < r.borrowed ? w : r.borrowed; }
     var u = B.acc.availableUsd / m.price * .99; return unitsOf(u.toFixed(Math.min(m.d, 8)), m.d);
   }
-  function bwAfter(m, v) {
-    var a = B.acc, w = a.collateralUsd * a.liqThreshold / 100, l = a.collateralUsd * a.ltv / 100, d = a.debtUsd, usdv = v * m.price;
-    if (B.act === 'supply' && m.ltv > 0) { w += usdv * m.liqThreshold / 100; l += usdv * m.ltv / 100; }
-    if (B.act === 'withdraw' && m.ltv > 0) { w -= usdv * m.liqThreshold / 100; l -= usdv * m.ltv / 100; }
-    if (B.act === 'borrow') d += usdv;
-    if (B.act === 'repay') d = Math.max(0, d - usdv);
+  // health factor and borrow-limit use after an action, from the account totals (pure, unit-tested)
+  function hfAfter(a, m, act, v) {
+    var w = a.collateralUsd * a.liqThreshold / 100, l = a.collateralUsd * a.ltv / 100, d = a.debtUsd, usdv = v * m.price;
+    if (act === 'supply' && m.ltv > 0) { w += usdv * m.liqThreshold / 100; l += usdv * m.ltv / 100; }
+    if (act === 'withdraw' && m.ltv > 0) { w -= usdv * m.liqThreshold / 100; l -= usdv * m.ltv / 100; }
+    if (act === 'borrow') d += usdv;
+    if (act === 'repay') d = Math.max(0, d - usdv);
     return { hf: d <= 0.005 ? Infinity : Math.max(0, w) / d, used: l > 0 ? d / l * 100 : d > 0 ? 100 : 0 };
   }
+  function bwAfter(m, v) { return hfAfter(B.acc, m, B.act, v); }
   function bwRender() {
     var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
     var proto = window.HAave ? HAave.chains[B.chain].proto : 'Aave v3'; $('#bwProtoK').textContent = proto; $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = proto + ' · ' + CNAME[B.chain];
@@ -3855,8 +3872,7 @@ body.in-app>.nav,body.in-app #site-foot{display:none}
   }
   function pfCsv() {
     var h = PF.hist[PF.hk + PF.hr], def = HK[PF.hk]; if (!h) return;
-    var esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [def.cols.join(',')].concat(h.rows.map(function (f) { var r = def.row(f); r[0] = new Date(r[0]).toISOString(); return r.map(esc).join(','); }));
+    var lines = [def.cols.join(',')].concat(h.rows.map(function (f) { var r = def.row(f); r[0] = new Date(r[0]).toISOString(); return csvRow(r); }));
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }), url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'halcyon-' + PF.hk + '-' + short(me()).replace('…', '-') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);

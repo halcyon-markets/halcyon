@@ -22,14 +22,16 @@
     if (B.act === 'repay') { var w = r.wallet > gas ? r.wallet - gas : 0n; return w < r.borrowed ? w : r.borrowed; }
     var u = B.acc.availableUsd / m.price * .99; return unitsOf(u.toFixed(Math.min(m.d, 8)), m.d);
   }
-  function bwAfter(m, v) {
-    var a = B.acc, w = a.collateralUsd * a.liqThreshold / 100, l = a.collateralUsd * a.ltv / 100, d = a.debtUsd, usdv = v * m.price;
-    if (B.act === 'supply' && m.ltv > 0) { w += usdv * m.liqThreshold / 100; l += usdv * m.ltv / 100; }
-    if (B.act === 'withdraw' && m.ltv > 0) { w -= usdv * m.liqThreshold / 100; l -= usdv * m.ltv / 100; }
-    if (B.act === 'borrow') d += usdv;
-    if (B.act === 'repay') d = Math.max(0, d - usdv);
+  // health factor and borrow-limit use after an action, from the account totals (pure, unit-tested)
+  function hfAfter(a, m, act, v) {
+    var w = a.collateralUsd * a.liqThreshold / 100, l = a.collateralUsd * a.ltv / 100, d = a.debtUsd, usdv = v * m.price;
+    if (act === 'supply' && m.ltv > 0) { w += usdv * m.liqThreshold / 100; l += usdv * m.ltv / 100; }
+    if (act === 'withdraw' && m.ltv > 0) { w -= usdv * m.liqThreshold / 100; l -= usdv * m.ltv / 100; }
+    if (act === 'borrow') d += usdv;
+    if (act === 'repay') d = Math.max(0, d - usdv);
     return { hf: d <= 0.005 ? Infinity : Math.max(0, w) / d, used: l > 0 ? d / l * 100 : d > 0 ? 100 : 0 };
   }
+  function bwAfter(m, v) { return hfAfter(B.acc, m, B.act, v); }
   function bwRender() {
     var m = bwM(), a = B.acc, conn = !!me(), usdc = B.mk && B.mk.filter(function (x) { return x.s === 'USDC'; })[0];
     var proto = window.HAave ? HAave.chains[B.chain].proto : 'Aave v3'; $('#bwProtoK').textContent = proto; $('#bwChainK').textContent = CNAME[B.chain]; $('#bwPosChain').textContent = proto + ' · ' + CNAME[B.chain];

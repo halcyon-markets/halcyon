@@ -1,0 +1,55 @@
+name: Live site check
+
+# Opens enterhalcyon.markets in a browser every morning (and on demand). If a page errors,
+# live prices stop loading or a file goes missing, it opens an issue, or comments on the
+# open one, and closes it again once the site is healthy.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Playwright
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Check the live site
+        id: smoke
+        env:
+          SMOKE_URL: https://enterhalcyon.markets/
+        # an API can hiccup; only a failure that survives a retry five minutes later counts
+        run: |
+          set -o pipefail
+          node tests/smoke.mjs 2>&1 | tee smoke.log || (sleep 300 && node tests/smoke.mjs 2>&1 | tee smoke.log)
+      - name: Report
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/github-script@v9
+        env:
+          OUTCOME: ${{ steps.smoke.outcome }}
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.existsSync('smoke.log') ? fs.readFileSync('smoke.log', 'utf8') : '(no output)';
+            const title = 'Live site check failing';
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'monitor' });
+            const issue = open.find((i) => i.title === title);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            if (process.env.OUTCOME === 'success') {
+              if (issue) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `Healthy again: ${run}` });
+                await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
+              }
+              return;
+            }
+            const fails = log.split('\n').filter((l) => /FAIL/.test(l)).join('\n') || log.slice(-3000);
+            const body = `The daily check of https://enterhalcyon.markets failed.\n\n\`\`\`\n${fails.slice(0, 6000)}\n\`\`\`\n\nRun: ${run}`;
+            if (issue) await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['monitor'] });

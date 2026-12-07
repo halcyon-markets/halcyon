@@ -13,6 +13,19 @@
   var num = function (v) { var n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
   var seedRng = function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
   var addr = function (r) { var h = '0123456789abcdef', a = '0x'; for (var i = 0; i < 4; i++) a += h[Math.floor(r() * 16)]; a += '…'; for (i = 0; i < 4; i++) a += h[Math.floor(r() * 16)]; return a; };
+  // the same look-alike swap as wallet/src/clean.js, for data fetched here (LI.FI) and old saved history
+  var SAFE_CH = { '<': '\u2039', '>': '\u203a', '"': '\u201d', "'": '\u2019', '`': '\u02cb', '&': '\uff06' };
+  function clean(s) { return s == null ? '' : String(s).replace(/[<>"'`&]/g, function (c) { return SAFE_CH[c]; }); }
+  function safeUrl(u) { return typeof u === 'string' && /^https:\/\/[^\s"'<>`\\]+$/.test(u) ? u : ''; }
+  // one CSV line; a text cell that a spreadsheet would run as a formula gets a leading apostrophe
+  function csvCell(v) {
+    if (v == null) return '';
+    if (typeof v !== 'number') { v = String(v); if (/^[=+@\t\r]/.test(v) || (/^-/.test(v) && isNaN(+v))) v = "'" + v; }
+    else v = String(v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function csvRow(r) { return r.map(csvCell).join(','); }
+  function isAddr(a) { return typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a); }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- tokens & wallet ---------- */

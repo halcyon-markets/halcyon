@@ -129,8 +129,7 @@
   }
   function pfCsv() {
     var h = PF.hist[PF.hk + PF.hr], def = HK[PF.hk]; if (!h) return;
-    var esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [def.cols.join(',')].concat(h.rows.map(function (f) { var r = def.row(f); r[0] = new Date(r[0]).toISOString(); return r.map(esc).join(','); }));
+    var lines = [def.cols.join(',')].concat(h.rows.map(function (f) { var r = def.row(f); r[0] = new Date(r[0]).toISOString(); return csvRow(r); }));
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }), url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'halcyon-' + PF.hk + '-' + short(me()).replace('…', '-') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);

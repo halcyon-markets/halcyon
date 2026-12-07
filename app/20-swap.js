@@ -44,7 +44,9 @@
   async function loadTokens(chain) {
     if (S.tokens[chain.id]) return;
     var r = await fetch(LIFI + '/tokens?chains=' + chain.id); var j = await r.json();
-    var list = (j.tokens && j.tokens[chain.id]) || [];
+    // a token list is other people's data: keep well-formed entries only, with inert names and https logos
+    var list = ((j.tokens && j.tokens[chain.id]) || []).filter(function (t) { return t && isAddr(t.address) && t.decimals >= 0 && t.decimals <= 36 && t.symbol; });
+    list.forEach(function (t) { t.symbol = clean(t.symbol).slice(0, 24); t.name = clean(t.name).slice(0, 60); t.logoURI = safeUrl(t.logoURI); t.coinKey = clean(t.coinKey); });
     list.forEach(function (t) { t.rank = POPULAR.indexOf(t.symbol); if (t.rank < 0) t.rank = 999; if (t.verificationStatus !== 'verified') t.rank += 500; });
     // one entry per popular symbol: the verified one with a USD price
     list.sort(function (a, b) { return a.rank - b.rank || (+b.priceUSD > 0) - (+a.priceUSD > 0); });
@@ -105,7 +107,7 @@
   }
   function stepTools(q) {
     var st = (q.includedSteps || []).filter(function (s) { return s.type === 'swap' || s.type === 'cross'; });
-    return st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool];
+    return (st.length ? st.map(function (s) { return s.toolDetails ? s.toolDetails.name : s.tool; }) : [q.toolDetails ? q.toolDetails.name : q.tool]).map(function (x) { return clean(x).slice(0, 40); });
   }
   function renderSwap() {
     var ti = S.tin, to = S.tout, q = S.q;
@@ -152,7 +154,7 @@
     var best = BigInt(rs[0].toAmount);
     top.forEach(function (r, i) {
       var y = ys[i], d = 'M' + x0 + ' ' + H / 2 + ' C ' + (x0 + 80) + ' ' + H / 2 + ', ' + (W / 2 - 90) + ' ' + y + ', ' + W / 2 + ' ' + y + ' S ' + (x1 - 80) + ' ' + H / 2 + ', ' + x1 + ' ' + H / 2;
-      var nm = (r.steps[0].toolDetails || {}).name || 'Route';
+      var nm = clean((r.steps[0].toolDetails || {}).name || 'Route').slice(0, 40);
       out += '<path d="' + d + '" fill="none" stroke="' + (i ? 'rgba(211,216,218,.28)' : '#E6D38A') + '" stroke-width="' + (i ? 2 : 4) + '" stroke-linecap="round"/>' +
         '<path d="' + d + '" fill="none" stroke="#FFF7D6" stroke-width="1.6" stroke-dasharray="4 14" style="animation:dash ' + (1.2 + i * .5) + 's linear infinite" opacity="' + (i ? .45 : .9) + '"/>' +
         '<rect x="' + (W / 2 - 75) + '" y="' + (y - 13) + '" width="150" height="26" rx="13" fill="#20272C" stroke="' + (i ? 'rgba(211,216,218,.18)' : 'rgba(230,211,138,.6)') + '"/>' +
@@ -162,8 +164,8 @@
     var mk2 = function (t, x) { return '<span class="tk" style="position:absolute;top:50%;transform:translateY(-50%);' + x + '">' + tkIcon(t) + t.symbol + '</span>'; };
     box.insertAdjacentHTML('beforeend', mk2(S.tin, 'left:0') + mk2(S.tout, 'right:0'));
     $('#venueTbl').innerHTML = '<thead><tr><th>Route</th><th>You receive</th><th>Network cost</th><th>vs best</th></tr></thead><tbody>' + rs.map(function (r, i) {
-      var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {};
-      var path = r.steps.map(function (s) { return (s.toolDetails || {}).name || s.tool; }).join(' → ');
+      var o = fromUnits(r.toAmount, to.decimals), diff = best ? Number(BigInt(r.toAmount) * 100000n / best) / 1000 - 100 : 0, td = r.steps[0].toolDetails || {}; td = { name: clean(td.name || '?').slice(0, 40), logoURI: safeUrl(td.logoURI) };
+      var path = r.steps.map(function (s) { return clean((s.toolDetails || {}).name || s.tool).slice(0, 40); }).join(' → ');
       return '<tr' + (i ? '' : ' class="me"') + '><td><span class="nm">' + (td.logoURI ? '<span class="ic icw sm" data-l="' + (td.name || '?')[0] + '"><img src="' + td.logoURI + '" alt="" onerror="this.remove()"></span>' : '') + path + '</span></td><td>' + fmt(o, o > 1000 ? 2 : o > 1 ? 4 : 6) + ' ' + to.symbol + '</td><td>' + (r.gasCostUSD ? usd(+r.gasCostUSD) : '—') + '</td><td>' + (!i ? '<span class="tag gd">Best</span>' : Math.abs(diff) < .001 ? '<span class="q">same</span>' : '<span class="' + (diff < 0 ? 'down' : 'up') + '">' + pct(diff, 3) + '</span>') + '</td></tr>';
     }).join('') + '</tbody>';
   }
@@ -206,7 +208,7 @@
     });
   }
   var HKEY = function () { return 'halcyon.swaps.' + ((window.HWallet && HWallet.address) || '').toLowerCase(); };
-  function mySwaps() { try { return JSON.parse(localStorage.getItem(HKEY()) || '[]'); } catch (e) { return []; } }
+  function mySwaps() { try { return JSON.parse(localStorage.getItem(HKEY()) || '[]').map(function (x) { ['c', 'a', 'b', 'r', 's'].forEach(function (k) { if (x[k] != null) x[k] = clean(x[k]); }); if (x.h && !/^0x[0-9a-fA-F]{64}$/.test(x.h)) x.h = ''; if (x.rh && !/^0x[0-9a-fA-F]{64}$/.test(x.rh)) x.rh = ''; return x; }); } catch (e) { return []; } }
   function renderRecent() {
     var list = mySwaps(), conn = !!(window.HWallet && HWallet.address);
     $('#swCount').textContent = conn ? list.length : '—';

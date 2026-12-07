@@ -1,0 +1,20 @@
+# Weekly dependency updates, grouped so one pull request covers each folder.
+# Pull requests run the same tests as a push, so a breaking update shows up red before merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /wallet
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      wallet: { patterns: ['*'] }
+  - package-ecosystem: npm
+    directory: /tests
+    schedule: { interval: weekly, day: monday }
+    groups:
+      tests: { patterns: ['*'] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ['*'] }

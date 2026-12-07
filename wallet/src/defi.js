@@ -4,6 +4,7 @@
    (PoolAddressesProvider.getPool, GPv2Settlement.vaultRelayer). */
 import { createPublicClient, http, fallback, encodeFunctionData, parseAbi, maxUint256 } from 'viem';
 import { urls } from './rpc.js';
+import { clean } from './clean.js';
 import { arbitrum, base, mainnet } from 'viem/chains';
 
 // main.jsx sets window.HWallet; imports run first, so look it up on use
@@ -230,8 +231,8 @@ async function signTyped(chainId, primaryType, types, message) {
 async function cowFetch(chainId, path, opt) {
   const r = await fetch(COW[chainId].api + path, opt);
   const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
-  if (!r.ok) throw new Error((j && (j.description || j.errorType)) || t || ('CoW API ' + r.status));
-  return j;
+  if (!r.ok) throw new Error(clean(String((j && (j.description || j.errorType)) || t || ('CoW API ' + r.status))).slice(0, 200));
+  return clean(j);
 }
 
 window.HCow = {

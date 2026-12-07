@@ -2,6 +2,7 @@
    Exposes window.HWallet (connect via Privy, or an injected wallet when no Privy App ID is set)
    and window.HL (Hyperliquid info, websocket and signed trading through an approved agent key). */
 import './rpc.js';
+import { clean, safeUrl, cleaned } from './clean.js';
 import { createWalletClient, custom } from 'viem';
 import { arbitrum, mainnet, base, optimism } from 'viem/chains';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -88,6 +89,7 @@ const W = {
   async rpc(method, params) { return await W.provider().request({ method, params }); },
 };
 window.HWallet = W;
+window.HClean = { clean, safeUrl };
 
 if (!HAS_PRIVY && window.ethereum) {
   // restore an already authorised injected wallet silently
@@ -116,9 +118,9 @@ if (HAS_PRIVY) {
 
 /* ------------------------------------------------------------------ Hyperliquid */
 const http = new HttpTransport();
-const info = new InfoClient({ transport: http });
+const info = cleaned(new InfoClient({ transport: http }));
 let subs = null;
-function getSubs() { if (!subs) subs = new SubscriptionClient({ transport: new WebSocketTransport() }); return subs; }
+function getSubs() { if (!subs) subs = cleaned(new SubscriptionClient({ transport: new WebSocketTransport() })); return subs; }
 
 let metaCache = null;
 async function meta() {

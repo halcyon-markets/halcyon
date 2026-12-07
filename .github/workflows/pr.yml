@@ -1,0 +1,29 @@
+name: Test pull request
+
+# Pull requests (Dependabot's included) rebuild the site from source, then run the same
+# unit and browser tests as a push to main. Nothing is deployed from here.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Unit tests
+        run: node --test tests/unit.mjs
+      - name: Build
+        run: |
+          (cd wallet && npm ci --no-audit --no-fund && npm run build)
+          python3 build.py
+      - name: Install Playwright
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Smoke test
+        run: node tests/smoke.mjs || (sleep 30 && node tests/smoke.mjs)

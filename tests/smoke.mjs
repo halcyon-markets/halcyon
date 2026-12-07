@@ -1,7 +1,8 @@
 /* Smoke test for the built site. Serves site/ and opens every page in Chromium.
    Fails on: a JavaScript error, a Content-Security-Policy violation, a page that never shows
    live Hyperliquid prices, or anything sideways-scrolling on a phone.
-   Usage: node tests/smoke.mjs [port]   (run from the repo root after build.py) */
+   Usage: node tests/smoke.mjs [port]   (run from the repo root after build.py)
+          SMOKE_URL=https://enterhalcyon.markets/ node tests/smoke.mjs   (the live site) */
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -11,13 +12,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const PORT = +(process.argv[2] || 8799);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain' };
-const server = http.createServer(async (req, res) => {
+// SMOKE_URL=https://enterhalcyon.markets/ checks the live site instead of site/
+const LIVE = process.env.SMOKE_URL;
+const server = LIVE ? { close() {} } : http.createServer(async (req, res) => {
   let p = join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   try { if ((await stat(p)).isDirectory()) p = join(p, 'index.html'); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(await readFile(p)); }
   catch { res.writeHead(404); res.end('not found'); }
 }).listen(PORT);
 
-const BASE = `http://localhost:${PORT}/`;
+const BASE = LIVE ? LIVE.replace(/\/?$/, '/') : `http://localhost:${PORT}/`;
 const PAGES = ['perps', 'spot', 'swap', 'otc', 'borrow', 'earn', 'rewards', 'portfolio'];
 const fails = [];
 const fail = (m) => { fails.push(m); console.log('  FAIL ' + m); };
