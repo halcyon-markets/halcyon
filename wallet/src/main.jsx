@@ -176,6 +176,60 @@ window.HL = {
     const s = parseFloat(szi); if (!s) return;
     return window.HL.placeOrder({ coin, isBuy: s < 0, size: Math.abs(s), type: 'market', reduceOnly: true, slippage: 0.02 });
   },
+  /* TP/SL that follows the whole position, whatever its size later */
+  async positionTpsl(coin, szi, tp, sl) {
+    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    const s = parseFloat(szi), isBuy = s < 0, slip = 0.05, sz = fmtSz(Math.abs(s), x.sz);
+    const o = [];
+    if (tp) o.push({ a: x.a, b: isBuy, p: fmtPx(tp * (isBuy ? 1 + slip : 1 - slip), x.sz), s: sz, r: true, t: { trigger: { isMarket: true, triggerPx: fmtPx(tp, x.sz), tpsl: 'tp' } } });
+    if (sl) o.push({ a: x.a, b: isBuy, p: fmtPx(sl * (isBuy ? 1 + slip : 1 - slip), x.sz), s: sz, r: true, t: { trigger: { isMarket: true, triggerPx: fmtPx(sl, x.sz), tpsl: 'sl' } } });
+    if (!o.length) throw new Error('Enter a take profit or a stop loss price.');
+    return orderErr(await ex.order({ orders: o, grouping: 'positionTpsl' }));
+  },
+  /* change price and size of a resting limit order */
+  async modifyOrder(coin, oid, isBuy, price, size, reduceOnly) {
+    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    return ex.modify({ oid, order: { a: x.a, b: isBuy, p: fmtPx(price, x.sz), s: fmtSz(size, x.sz), r: !!reduceOnly, t: { limit: { tif: 'Gtc' } } } });
+  },
+  async twap(coin, isBuy, size, minutes, randomize, reduceOnly) {
+    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    const sz = fmtSz(size, x.sz);
+    if (parseFloat(sz) <= 0) throw new Error('Size is below the minimum step for ' + coin);
+    return ex.twapOrder({ twap: { a: x.a, b: isBuy, s: sz, r: !!reduceOnly, m: Math.round(minutes), t: !!randomize } });
+  },
+  async twapCancel(coin, twapId) { await meta(); const x = assetOf(coin), ex = await agentExchange(); return ex.twapCancel({ a: x.a, t: twapId }); },
+  async twaps(user) {
+    const h = await info.twapHistory({ user });
+    const seen = {}, out = [];
+    // newest status wins; only those still running
+    h.slice().sort((a, b) => b.time - a.time).forEach((r) => { if (r.twapId == null || seen[r.twapId]) return; seen[r.twapId] = 1; if (r.status.status === 'activated') out.push(r); });
+    return out;
+  },
+  /* n limit orders spread evenly between two prices, same size each */
+  async scale(coin, isBuy, totalSize, from, to, n, postOnly, reduceOnly) {
+    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    const each = fmtSz(totalSize / n, x.sz);
+    if (parseFloat(each) <= 0) throw new Error('Each order is below the minimum step for ' + coin);
+    const orders = [];
+    for (let i = 0; i < n; i++) {
+      const px = n === 1 ? from : from + (to - from) * i / (n - 1);
+      orders.push({ a: x.a, b: isBuy, p: fmtPx(px, x.sz), s: each, r: !!reduceOnly, t: { limit: { tif: postOnly ? 'Alo' : 'Gtc' } } });
+    }
+    return orderErr(await ex.order({ orders, grouping: 'na' }));
+  },
+  async isolatedMargin(coin, isBuy, usdDelta) {
+    await meta(); const x = assetOf(coin), ex = await agentExchange();
+    return ex.updateIsolatedMargin({ asset: x.a, isBuy, ntli: Math.round(usdDelta * 1e6) });
+  },
+  /* withdrawals need the main wallet: the trading key can't move funds */
+  async withdraw(amount) {
+    if (!W.address) throw new Error('Connect a wallet first.');
+    const userEx = new ExchangeClient({ transport: http, wallet: await W.walletClient() });
+    return userEx.withdraw3({ destination: W.address, amount: String(amount) });
+  },
+  async watchFills(user, fn) {
+    return getSubs().userFills({ user }, (d) => { if (!d.isSnapshot) fn(d.fills || []); });
+  },
   forgetAgent() { if (W.address) localStorage.removeItem(AGENT_KEY(W.address)); },
 };
 window.dispatchEvent(new Event('hwallet-ready'));

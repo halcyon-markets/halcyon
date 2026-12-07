@@ -50,16 +50,18 @@
     </div>
     <div class="pn tk2 tkp">
       <div class="two"><button class="sd l on" data-sd="long">Long</button><button class="sd s" data-sd="short">Short</button></div>
-      <div class="tabs2 sm" id="otype" style="margin:12px 0"><button class="on" data-o="market">Market</button><button data-o="limit">Limit</button><button data-o="stop">Stop</button></div>
+      <div class="tabs2 sm" id="otype" style="margin:12px 0"><button class="on" data-o="market">Market</button><button data-o="limit">Limit</button><button data-o="stop">Stop</button><button data-o="twap">TWAP</button><button data-o="scale">Scale</button></div>
       <label class="inp s" id="limWrap" style="display:none;margin-bottom:8px"><span class="lb"><span id="limLb">Limit price</span><span class="lnk" id="useMid">Mid</span></span><span class="rw"><input id="limPx" inputmode="decimal"><span class="sx">USD</span></span></label>
+      <div id="twapBox" style="display:none;margin-bottom:8px"><div class="g g2"><label class="inp s"><span class="lb">Run for</span><span class="rw"><input id="twMin" inputmode="numeric" value="30"><span class="sx">min</span></span></label><div class="swl" style="align-self:end"><span>Randomize</span><button class="sw" id="twRnd" aria-label="Randomize"></button></div></div><p class="hint">Hyperliquid sends a slice every 30 seconds, between 5 minutes and 24 hours in total.</p></div>
+      <div id="scaleBox" style="display:none;margin-bottom:8px"><div class="g g2"><label class="inp s"><span class="lb">From price</span><span class="rw"><input id="scFrom" inputmode="decimal"></span></label><label class="inp s"><span class="lb">To price</span><span class="rw"><input id="scTo" inputmode="decimal"></span></label></div><label class="inp s" style="margin-top:8px"><span class="lb"><span>Orders</span><span class="q" id="scEach"></span></span><span class="rw"><input id="scN" inputmode="numeric" value="5"><span class="sx">2 to 20</span></span></label></div>
       <label class="inp s"><span class="lb"><span>Size</span><span>Free margin <span id="availTx" class="num">—</span></span></span><span class="rw"><input id="szIn" placeholder="0" inputmode="decimal" value="5000"><span class="sx">USD</span></span></label>
       <input type="range" id="szPct" min="0" max="100" value="20" style="margin-top:14px" aria-label="Size percent">
       <div class="mk-ticks"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-      <div class="levrow"><span>Leverage</span><b id="levTx">10x</b></div>
+      <div class="levrow"><span>Leverage</span><span class="mmode" id="mmode"><button class="on" data-m="cross">Cross</button><button data-m="isolated">Isolated</button></span><b id="levTx">10x</b></div>
       <input type="range" id="levIn" min="1" max="50" value="10" aria-label="Leverage">
       <div class="mk-ticks"><span>1x</span><span>10x</span><span>20x</span><span>30x</span><span>40x</span><span>50x</span></div>
       <div style="margin-top:12px">
-        <div class="swl"><span>Take profit / Stop loss</span><button class="sw" id="tpslSw" aria-label="TP/SL"></button></div>
+        <div class="swl" id="tpslRow"><span>Take profit / Stop loss</span><button class="sw" id="tpslSw" aria-label="TP/SL"></button></div>
         <div id="tpslBox" style="display:none" class="g g2"><label class="inp s"><span class="lb">TP price</span><span class="rw"><input id="tpIn" inputmode="decimal"></span></label><label class="inp s"><span class="lb">SL price</span><span class="rw"><input id="slIn" inputmode="decimal"></span></label></div>
         <div class="swl"><span>Reduce only</span><button class="sw" id="roSw" aria-label="Reduce only"></button></div>
       </div>
@@ -73,7 +75,7 @@
         <div class="r"><span>Est. fee (Hyperliquid)</span><b class="num" id="sFee">—</b></div>
       </div>
       <div class="acct pn flat" id="acctBox" style="padding:14px">
-        <div class="acct-hd"><b>Hyperliquid account</b><a class="lnk" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit ↗</a></div>
+        <div class="acct-hd"><b>Hyperliquid account</b><span class="acct-a"><a class="lnk" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit ↗</a><button class="lnk" id="wdBtn" type="button">Withdraw</button></span></div>
         <div class="kv2">
           <div class="r"><span>Account equity</span><b class="num" id="aEq">—</b></div>
           <div class="r"><span>Unrealized PnL</span><b class="num" id="aPnl">—</b></div>
@@ -86,7 +88,7 @@
   </div>
 
   <div class="pn" style="margin-top:14px">
-    <div class="ptabs" id="posTabs"><button class="on" data-t="pos">Positions<i id="cPos">0</i></button><button data-t="ord">Open orders<i id="cOrd">0</i></button><button data-t="hist">Trade history<i id="cHist">0</i></button></div>
+    <div class="ptabs" id="posTabs"><button class="on" data-t="pos">Positions<i id="cPos">0</i></button><button data-t="ord">Open orders<i id="cOrd">0</i></button><button data-t="twap">TWAP<i id="cTw">0</i></button><button data-t="hist">Trade history<i id="cHist">0</i></button></div>
     <div class="tw" id="posView"></div>
   </div>
 

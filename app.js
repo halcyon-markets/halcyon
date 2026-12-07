@@ -180,7 +180,7 @@
      PERPS — live on Hyperliquid
      ===================================================================== */
   var TF_MS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
-  var P = { coin: 'BTC', mkts: [], byName: {}, mids: {}, cs: [], tf: '15m', side: 'long', ot: 'market', lev: 10, book: null, trades: [], user: null, subs: [], levSet: {}, busy: false, tradingOn: null };
+  var P = { coin: 'BTC', mkts: [], byName: {}, mids: {}, cs: [], tf: '15m', side: 'long', ot: 'market', lev: 10, book: null, trades: [], user: null, subs: [], levSet: {}, busy: false, tradingOn: null, mm: 'cross', twaps: [], fillSub: null, fillAddr: null };
   function hl() { return window.HL; }
   function whenHL(cb) { if (window.HL) return cb(); window.addEventListener('hwallet-ready', function once() { window.removeEventListener('hwallet-ready', once); cb(); }); }
   function cur() { return P.byName[P.coin]; }
@@ -308,9 +308,9 @@
     var a = window.HWallet && HWallet.address;
     if (!a) { P.user = null; renderPos(); acct(); return; }
     try {
-      var r = await Promise.all([hl().info.clearinghouseState({ user: a }), hl().info.frontendOpenOrders({ user: a }), hl().info.userFills({ user: a })]);
+      var r = await Promise.all([hl().info.clearinghouseState({ user: a }), hl().info.frontendOpenOrders({ user: a }), hl().info.userFills({ user: a }), hl().twaps(a).catch(function () { return []; })]);
       if (a !== HWallet.address) return;
-      P.user = { cs: r[0], orders: r[1], fills: r[2].slice(0, 40) };
+      P.user = { cs: r[0], orders: r[1], fills: r[2].slice(0, 40), twaps: r[3] };
     } catch (e) { console.warn(e); }
     renderPos(); acct(); summary();
   }
@@ -332,36 +332,47 @@
   function summary() {
     var m = cur(); if (!m) return;
     var size = num($('#szIn').value), lev = P.lev, long = P.side === 'long', px = pxOf(m);
-    var entry = P.ot === 'market' ? px * (long ? 1.0003 : .9997) : num($('#limPx').value) || px, d = dec(entry);
+    var sf = num($('#scFrom').value), st = num($('#scTo').value), sn = Math.round(num($('#scN').value));
+    var entry = P.ot === 'market' || P.ot === 'twap' ? px * (long ? 1.0003 : .9997) : P.ot === 'scale' ? (sf && st ? (sf + st) / 2 : px) : num($('#limPx').value) || px, d = dec(entry);
+    $('#scEach').textContent = P.ot === 'scale' && sn > 0 ? usd(size / sn) + ' each' : '';
     var liq = long ? entry * (1 - (1 / lev) * .9) : entry * (1 + (1 / lev) * .9);
     $('#sEntry').textContent = fmt(entry, d); $('#sQty').textContent = (entry ? fmt(size / entry, Math.min(m.szDecimals, 5)) : '0') + ' ' + m.name;
-    $('#sMargin').textContent = usd(size / lev); $('#sLiq').textContent = size > 0 ? '≈ ' + fmt(liq, d) : '—'; $('#sFee').textContent = usd(size * (P.ot === 'limit' ? .00015 : .00045));
+    $('#sMargin').textContent = usd(size / lev); $('#sLiq').textContent = size > 0 ? '≈ ' + fmt(liq, d) : '—'; $('#sFee').textContent = usd(size * (P.ot === 'limit' || P.ot === 'scale' ? .00015 : .00045));
     var btn = $('#placeBtn'), W8 = window.HWallet;
     btn.className = 'btn ' + (long ? 'green' : ''); btn.style.background = long ? '' : '#FF9A90';
     if (!W8 || !W8.address) { btn.disabled = false; btn.textContent = 'Connect wallet'; btn.dataset.act = 'connect'; return; }
     if (P.tradingOn === false) { btn.disabled = false; btn.textContent = 'Enable trading'; btn.dataset.act = 'enable'; btn.className = 'btn'; btn.style.background = ''; return; }
     btn.dataset.act = 'order';
     var over = P.user && size / lev > freeMargin() + .01, small = size > 0 && size < 10;
-    btn.disabled = P.busy || size <= 0 || over || small;
-    btn.textContent = P.busy ? 'Signing…' : over ? 'Insufficient margin' : small ? 'Minimum order is $10' : (P.ot === 'market' ? '' : P.ot === 'limit' ? 'Limit ' : 'Stop ') + (long ? 'Long ' : 'Short ') + m.name;
+    var bad = '';
+    if (P.ot === 'scale') { if (!sf || !st) bad = 'Set both prices'; else if (sn < 2 || sn > 20) bad = 'Between 2 and 20 orders'; else if (size / sn < 10) bad = 'Each order must be $10 or more'; }
+    if (P.ot === 'twap') { var mins = num($('#twMin').value); if (mins < 5 || mins > 1440) bad = 'Run for 5 to 1440 minutes'; }
+    btn.disabled = P.busy || size <= 0 || over || small || !!bad;
+    btn.textContent = P.busy ? 'Signing…' : over ? 'Insufficient margin' : small ? 'Minimum order is $10' : bad ? bad : ({ market: '', limit: 'Limit ', stop: 'Stop ', twap: 'TWAP ', scale: 'Scale ' })[P.ot] + (long ? 'Long ' : 'Short ') + m.name;
   }
   function renderPos() {
     var tab = onTab($('#posTabs')).dataset.t, h = '', u = P.user;
     var pos = u ? u.cs.assetPositions.map(function (x) { return x.position; }).filter(function (p) { return +p.szi !== 0; }) : [];
     var ords = u ? u.orders : [], fills = u ? u.fills : [];
-    $('#cPos').textContent = pos.length; $('#cOrd').textContent = ords.length; $('#cHist').textContent = fills.length;
+    $('#cPos').textContent = pos.length; $('#cOrd').textContent = ords.length; $('#cHist').textContent = fills.length; var tws = u ? u.twaps || [] : []; $('#cTw').textContent = tws.length;
     if (!u) h = '<div class="empty">' + (window.HWallet && HWallet.address ? 'Loading your Hyperliquid account…' : 'Connect a wallet to see your positions, orders and fills.') + '</div>';
     else if (tab === 'pos') {
       if (!pos.length) h = '<div class="empty">No open positions.</div>';
       else h = '<table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>PnL (ROE)</th><th>Liq. price</th><th>Margin</th><th></th></tr></thead><tbody>' + pos.map(function (p) {
         var s = +p.szi, m = P.byName[p.coin], mark = m ? pxOf(m) : +p.entryPx, d = dec(mark), pnl = +p.unrealizedPnl, roe = +p.returnOnEquity * 100;
-        return '<tr><td><span class="nm">' + ic(p.coin) + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x ' + (p.leverage.type === 'cross' ? 'cross' : 'isolated') + '</small></span></span></td><td>' + fmt(Math.abs(s), Math.min(m ? m.szDecimals : 4, 5)) + ' ' + p.coin + '<small class="q" style="display:block">' + usd(+p.positionValue) + '</small></td><td>' + fmt(+p.entryPx, d) + '</td><td>' + fmt(mark, d) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '<small style="display:block">' + pct(roe) + '</small></td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, d) : '—') + '</td><td>' + usd(+p.marginUsed) + '</td><td><button class="sbtn r" data-close="' + p.coin + '" data-szi="' + p.szi + '">Close</button></td></tr>';
+        return '<tr><td><span class="nm">' + ic(p.coin) + '<span>' + p.coin + '<small class="' + (s > 0 ? 'up' : 'down') + '">' + (s > 0 ? 'Long ' : 'Short ') + p.leverage.value + 'x ' + (p.leverage.type === 'cross' ? 'cross' : 'isolated') + '</small></span></span></td><td>' + fmt(Math.abs(s), Math.min(m ? m.szDecimals : 4, 5)) + ' ' + p.coin + '<small class="q" style="display:block">' + usd(+p.positionValue) + '</small></td><td>' + fmt(+p.entryPx, d) + '</td><td>' + fmt(mark, d) + '</td><td class="' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + usd(pnl) + '<small style="display:block">' + pct(roe) + '</small></td><td>' + (p.liquidationPx ? fmt(+p.liquidationPx, d) : '—') + '</td><td>' + usd(+p.marginUsed) + '</td><td><span class="acts"><button class="sbtn" data-tpsl="' + p.coin + '" data-szi="' + p.szi + '">TP/SL</button>' + (p.leverage.type === 'isolated' ? '<button class="sbtn" data-mg="' + p.coin + '" data-szi="' + p.szi + '">Margin</button>' : '') + '<button class="sbtn r" data-close="' + p.coin + '" data-szi="' + p.szi + '">Close</button></span></td></tr>';
       }).join('') + '</tbody></table>';
     } else if (tab === 'ord') {
       if (!ords.length) h = '<div class="empty">No open orders.</div>';
       else h = '<table class="t"><thead><tr><th>Market</th><th>Type</th><th>Side</th><th>Price</th><th>Size</th><th>Trigger</th><th></th></tr></thead><tbody>' + ords.map(function (o) {
         var buy = o.side === 'B';
-        return '<tr><td><span class="nm">' + ic(o.coin) + o.coin + '</span></td><td>' + (o.orderType || 'Limit') + (o.reduceOnly ? ' <span class="tag mu">reduce</span>' : '') + '</td><td class="' + (buy ? 'up' : 'down') + '">' + (buy ? 'Buy' : 'Sell') + '</td><td>' + fmt(+o.limitPx, dec(+o.limitPx)) + '</td><td>' + o.sz + '</td><td>' + (o.isTrigger ? o.triggerCondition : '—') + '</td><td><button class="sbtn" data-cancel="' + o.oid + '" data-coin="' + o.coin + '">Cancel</button></td></tr>';
+        return '<tr><td><span class="nm">' + ic(o.coin) + o.coin + '</span></td><td>' + (o.orderType || 'Limit') + (o.reduceOnly ? ' <span class="tag mu">reduce</span>' : '') + '</td><td class="' + (buy ? 'up' : 'down') + '">' + (buy ? 'Buy' : 'Sell') + '</td><td>' + fmt(+o.limitPx, dec(+o.limitPx)) + '</td><td>' + o.sz + '</td><td>' + (o.isTrigger ? o.triggerCondition : '—') + '</td><td><span class="acts">' + (!o.isTrigger && /limit/i.test(o.orderType || 'Limit') ? '<button class="sbtn" data-edit="' + o.oid + '">Edit</button>' : '') + '<button class="sbtn" data-cancel="' + o.oid + '" data-coin="' + o.coin + '">Cancel</button></span></td></tr>';
+      }).join('') + '</tbody></table>';
+    } else if (tab === 'twap') {
+      if (!tws.length) h = '<div class="empty">No TWAP running.</div>';
+      else h = '<table class="t"><thead><tr><th>Market</th><th>Side</th><th>Done</th><th>Average price</th><th>Runs for</th><th>Started</th><th></th></tr></thead><tbody>' + tws.map(function (t) {
+        var s = t.state, done = +s.sz ? +s.executedSz / +s.sz * 100 : 0, avg = +s.executedSz ? +s.executedNtl / +s.executedSz : 0;
+        return '<tr><td><span class="nm">' + ic(s.coin) + s.coin + '</span></td><td class="' + (s.side === 'B' ? 'up' : 'down') + '">' + (s.side === 'B' ? 'Buy' : 'Sell') + '</td><td>' + s.executedSz + ' / ' + s.sz + '<small class="q" style="display:block">' + done.toFixed(0) + '%</small></td><td>' + (avg ? fmt(avg, dec(avg)) : '—') + '</td><td>' + s.minutes + ' min</td><td class="q">' + new Date(s.timestamp || t.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</td><td><button class="sbtn" data-twcx="' + t.twapId + '" data-coin="' + s.coin + '">Stop</button></td></tr>';
       }).join('') + '</tbody></table>';
     } else {
       if (!fills.length) h = '<div class="empty">No fills yet.</div>';
@@ -437,11 +448,85 @@
     catch (e) { console.error(e); toast(errMsg(e)); }
     finally { P.busy = false; summary(); setTimeout(loadUser, 600); }
   }
+  /* ---------- dialogs: TP/SL, margin, edit, withdraw ---------- */
+  function field(id, label, val, sx) { return '<label class="inp s"><span class="lb">' + label + '</span><span class="rw"><input id="' + id + '" inputmode="decimal" value="' + (val == null ? '' : val) + '">' + (sx ? '<span class="sx">' + sx + '</span>' : '') + '</span></label>'; }
+  function posOf(coin) { var p = P.user && P.user.cs.assetPositions.map(function (x) { return x.position; }).filter(function (x) { return x.coin === coin; })[0]; return p || null; }
+  function tpslDlg(coin, szi) {
+    var p = posOf(coin); if (!p) return;
+    var long = +szi > 0, e = +p.entryPx, d = dec(e);
+    var b = modal('TP/SL for ' + coin, '<div class="fm"><p>' + (long ? 'Long' : 'Short') + ' ' + Math.abs(+szi) + ' ' + coin + ' from ' + fmt(e, d) + '. These follow the whole position: if it grows or shrinks, they still close all of it.</p>' +
+      '<div class="row2">' + field('ptTp', 'Take profit', '', 'USD') + field('ptSl', 'Stop loss', '', 'USD') + '</div><p class="hint" id="ptHint"></p>' +
+      '<button class="btn" id="ptGo">Set TP/SL</button></div>');
+    function hint() {
+      var tp = num($('#ptTp').value), sl = num($('#ptSl').value), q = Math.abs(+szi), t = [];
+      if (tp) { var a = (tp - e) * (long ? 1 : -1) * q; t.push('At ' + fmt(tp, d) + ': ' + (a >= 0 ? '+' : '') + usd(a)); }
+      if (sl) { var c = (sl - e) * (long ? 1 : -1) * q; t.push('At ' + fmt(sl, d) + ': ' + (c >= 0 ? '+' : '') + usd(c)); }
+      $('#ptHint').textContent = t.join(' · ');
+    }
+    $('#ptTp', b).addEventListener('input', hint); $('#ptSl', b).addEventListener('input', hint);
+    $('#ptGo', b).addEventListener('click', function () {
+      var tp = num($('#ptTp').value) || null, sl = num($('#ptSl').value) || null;
+      if (!tp && !sl) return toast('Enter a take profit or a stop loss price.');
+      closeModal(); act(function () { return hl().positionTpsl(coin, szi, tp, sl); }, 'TP/SL set on ' + coin);
+    });
+  }
+  function marginDlg(coin, szi) {
+    var p = posOf(coin); if (!p) return;
+    var b = modal('Isolated margin, ' + coin, '<div class="fm"><p>Margin in this position: ' + usd(+p.marginUsed) + '. Liquidation price: ' + (p.liquidationPx ? fmt(+p.liquidationPx, dec(+p.liquidationPx)) : '—') + '. Adding margin moves it further away.</p>' +
+      field('mgAmt', 'Amount', '', 'USD') + '<div class="row2"><button class="btn" id="mgAdd">Add</button><button class="btn dark" id="mgRm">Remove</button></div></div>');
+    function go(sign) { var v = num($('#mgAmt').value); if (!v) return; closeModal(); act(function () { return hl().isolatedMargin(coin, +szi > 0, sign * v); }, (sign > 0 ? 'Added ' : 'Removed ') + usd(v) + ' margin'); }
+    $('#mgAdd', b).addEventListener('click', function () { go(1); }); $('#mgRm', b).addEventListener('click', function () { go(-1); });
+  }
+  function editDlg(oid) {
+    var o = P.user && P.user.orders.filter(function (x) { return x.oid === oid; })[0]; if (!o) return;
+    var b = modal('Edit order', '<div class="fm"><p>' + (o.side === 'B' ? 'Buy' : 'Sell') + ' ' + o.coin + ', limit. Saving a change can move it to the back of the queue.</p>' +
+      '<div class="row2">' + field('edPx', 'Price', o.limitPx, 'USD') + field('edSz', 'Size', o.sz, o.coin) + '</div><button class="btn" id="edGo">Save</button></div>');
+    $('#edGo', b).addEventListener('click', function () {
+      var px = num($('#edPx').value), sz = num($('#edSz').value); if (!px || !sz) return;
+      closeModal(); act(function () { return hl().modifyOrder(o.coin, oid, o.side === 'B', px, sz, o.reduceOnly); }, 'Order updated');
+    });
+  }
+  function withdrawDlg() {
+    if (!window.HWallet || !HWallet.address) return connectWallet();
+    var wd = P.user ? +P.user.cs.withdrawable : 0;
+    var b = modal('Withdraw USDC', '<div class="fm"><p>Sends USDC from your Hyperliquid account to ' + HWallet.address.slice(0, 6) + '…' + HWallet.address.slice(-4) + ' on Arbitrum. Hyperliquid charges $1, and it usually arrives within a few minutes. Your wallet asks you to sign this one; the trading key can\'t.</p>' +
+      field('wdAmt', '<span>Amount</span><span>Available ' + usd(wd) + '</span>', '', 'USDC') + '<button class="btn" id="wdGo">Withdraw</button></div>');
+    $('#wdGo', b).addEventListener('click', function () {
+      var v = num($('#wdAmt').value);
+      if (!(v > 1)) return toast('Withdraw more than $1, the fee.');
+      if (v > wd + 1e-6) return toast('That\'s more than you can withdraw right now.');
+      closeModal(); act(function () { return hl().withdraw(v); }, 'Withdrawal sent. It should reach Arbitrum in a few minutes.');
+    });
+  }
+  /* ---------- fills: a toast, and a system notification when the tab is in the background ---------- */
+  async function watchFills() {
+    var a = window.HWallet && HWallet.address;
+    if (a === P.fillAddr) return;
+    if (P.fillSub) { try { P.fillSub.unsubscribe(); } catch (e) {} P.fillSub = null; }
+    P.fillAddr = a; if (!a) return;
+    try {
+      P.fillSub = await hl().watchFills(a, function (fills) {
+        fills.forEach(function (f) {
+          var msg = 'Filled: ' + f.dir + ' ' + f.sz + ' ' + f.coin + ' at ' + fmt(+f.px, dec(+f.px));
+          toast(msg);
+          if (document.hidden && 'Notification' in window && Notification.permission === 'granted') try { new Notification('Halcyon', { body: msg, tag: 'fill-' + f.tid }); } catch (e) {}
+        });
+        loadUser();
+      });
+    } catch (e) { console.warn('fill feed unavailable', e); }
+  }
   async function placeOrder() {
     var m = cur(), size = num($('#szIn').value), long = P.side === 'long', px = pxOf(m);
-    var price = P.ot === 'market' ? px : num($('#limPx').value);
+    var price = P.ot === 'market' || P.ot === 'twap' || P.ot === 'scale' ? px : num($('#limPx').value);
     if (!price) throw new Error('Enter a price.');
-    if (P.levSet[m.name] !== P.lev) { await hl().setLeverage(m.name, P.lev, true); P.levSet[m.name] = P.lev; }
+    var lk = P.lev + P.mm;
+    if (P.levSet[m.name] !== lk) { await hl().setLeverage(m.name, P.lev, P.mm === 'cross'); P.levSet[m.name] = lk; }
+    var ro = $('#roSw').classList.contains('on');
+    if (P.ot === 'twap') return hl().twap(m.name, long, size / price, num($('#twMin').value), $('#twRnd').classList.contains('on'), ro);
+    if (P.ot === 'scale') {
+      var a = num($('#scFrom').value), b = num($('#scTo').value);
+      return hl().scale(m.name, long, size / ((a + b) / 2), a, b, Math.round(num($('#scN').value)), false, ro);
+    }
     var tpOn = $('#tpslSw').classList.contains('on');
     await hl().placeOrder({
       coin: m.name, isBuy: long, size: size / price, type: P.ot, price: price, trigger: price,
@@ -468,7 +553,25 @@
       else if (k === '/') { e.preventDefault(); $('#szIn').focus(); $('#szIn').select(); return; }
       if (b) { e.preventDefault(); b.click(); }
     });
-    tabs($('#otype'), function (b) { P.ot = b.dataset.o; $('#limWrap').style.display = P.ot === 'market' ? 'none' : ''; $('#limLb').textContent = P.ot === 'limit' ? 'Limit price' : 'Trigger price'; if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
+    tabs($('#otype'), function (b) {
+      P.ot = b.dataset.o;
+      $('#limWrap').style.display = P.ot === 'limit' || P.ot === 'stop' ? '' : 'none';
+      $('#twapBox').style.display = P.ot === 'twap' ? '' : 'none';
+      $('#scaleBox').style.display = P.ot === 'scale' ? '' : 'none';
+      var tp = P.ot === 'twap' || P.ot === 'scale';
+      $('#tpslRow').style.display = tp ? 'none' : ''; if (tp) { $('#tpslSw').classList.remove('on'); $('#tpslBox').style.display = 'none'; }
+      $('#limLb').textContent = P.ot === 'limit' ? 'Limit price' : 'Trigger price';
+      var m = cur();
+      if (m) {
+        var p0 = pxOf(m), d0 = dec(p0); $('#limPx').value = String(p0);
+        if (P.ot === 'scale' && !num($('#scFrom').value)) { var lo = P.side === 'long'; $('#scFrom').value = (p0 * (lo ? .995 : 1.005)).toFixed(d0); $('#scTo').value = (p0 * (lo ? .97 : 1.03)).toFixed(d0); }
+      }
+      summary();
+    });
+    tabs($('#mmode'), function (b) { P.mm = b.dataset.m; summary(); });
+    ['#twMin', '#scFrom', '#scTo', '#scN'].forEach(function (s) { $(s).addEventListener('input', summary); });
+    $('#twRnd').addEventListener('click', function () { this.classList.toggle('on'); });
+    $('#wdBtn').addEventListener('click', withdrawDlg);
     $('#useMid').addEventListener('click', function () { if (cur()) $('#limPx').value = String(pxOf(cur())); summary(); });
     var syncPct = function () { var mxs = freeMargin() * P.lev; $('#szPct').value = mxs ? clamp(num($('#szIn').value) / mxs * 100, 0, 100) : 0; rangeFill($('#szPct')); };
     $('#szIn').addEventListener('input', function () { syncPct(); summary(); });
@@ -482,13 +585,19 @@
       if (a === 'connect') return connectWallet();
       if (a === 'enable') return act(async function () { await hl().enableTrading(); P.tradingOn = true; }, 'Trading enabled for this browser');
       var m = cur();
-      act(placeOrder, (P.ot === 'market' ? 'Order sent: ' : 'Order placed: ') + (P.side === 'long' ? 'Long ' : 'Short ') + m.name);
+      act(placeOrder, (P.ot === 'market' ? 'Order sent: ' : P.ot === 'twap' ? 'TWAP started: ' : 'Order placed: ') + (P.side === 'long' ? 'Long ' : 'Short ') + m.name);
+      if ('Notification' in window && Notification.permission === 'default') try { Notification.requestPermission(); } catch (er) {}
     });
     tabs($('#posTabs'), renderPos);
     $('#posView').addEventListener('click', function (e) {
       var c = e.target.dataset.close, k = e.target.dataset.cancel;
       if (c) act(function () { return hl().closePosition(c, e.target.dataset.szi); }, 'Close order sent: ' + c);
       if (k) act(function () { return hl().cancel(e.target.dataset.coin, +k); }, 'Order cancelled');
+      var ds = e.target.dataset;
+      if (ds.tpsl) tpslDlg(ds.tpsl, ds.szi);
+      if (ds.mg) marginDlg(ds.mg, ds.szi);
+      if (ds.edit) editDlg(+ds.edit);
+      if (ds.twcx) act(function () { return hl().twapCancel(ds.coin, +ds.twcx); }, 'TWAP stopped');
     });
     $('#pairBtn').addEventListener('click', function (e) { e.stopPropagation(); $('#pairList').classList.toggle('on'); $('#pairSearch').focus(); });
     $('#pairSearch').addEventListener('input', renderPairs);
@@ -512,7 +621,7 @@
     setInterval(async function () { try { await loadMarkets(); if (curPage === 'perps') { header(); renderMkts(); } } catch (e) {} }, 15000);
     setInterval(function () { if (curPage === 'perps' && $('#pairList').classList.contains('on')) renderPairs(); }, 3000);
     setInterval(function () { if (window.HWallet && HWallet.address) loadUser(); }, 6000);
-    if (window.HWallet) HWallet.on(function () { loadUser(); checkTrading(); });
+    if (window.HWallet) HWallet.on(function () { loadUser(); checkTrading(); watchFills(); });
   }
 
   /* =====================================================================

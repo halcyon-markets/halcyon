@@ -377,3 +377,20 @@ button.tk:hover{background:#333D45}
 .ack ul li{list-style:disc}
 .ack-b .btn{flex:0 0 auto;width:auto;padding:0 26px}
 .ack-b .lnk{white-space:nowrap;font-size:14px}
+
+/* margin mode, TWAP, scale, account actions */
+.levrow{display:flex;align-items:center;gap:10px}
+.levrow b{margin-left:auto}
+.mmode{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:6px}
+.mmode button{font-size:12px;padding:3px 9px;color:var(--quiet)}
+.mmode button.on{background:rgba(244,238,234,.08);color:var(--pearl)}
+.hint{font-size:12.5px;color:var(--quiet);margin:8px 0 0;line-height:1.5}
+.acct-a{display:inline-flex;gap:14px;align-items:baseline}
+button.lnk{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.t td .acts{display:inline-flex;gap:6px;justify-content:flex-end}
+.fm{display:grid;gap:10px}
+.fm .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fm p{margin:0;color:var(--body);font-size:14px;line-height:1.55}
+.fm .btn{margin-top:6px}
+.fm .row2>*,#twapBox .g2>*,#scaleBox .g2>*{min-width:0}
+.fm .inp input,#twapBox input,#scaleBox input{min-width:0;width:100%}
